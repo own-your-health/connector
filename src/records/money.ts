@@ -23,7 +23,7 @@ export function units(raw: string): bigint | undefined {
 }
 
 /** Ten-thousandths as a decimal with two places, or four when it has them. */
-function decimal(u: bigint): string {
+export function decimal(u: bigint): string {
   const sign = u < 0n ? '-' : '';
   const abs = u < 0n ? -u : u;
   const int = abs / 10_000n;

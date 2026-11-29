@@ -24,7 +24,7 @@ import type { LabelsFile } from './provider-labels';
 import type { NoSchedule, ScheduleView } from './schedule';
 import type { Standings } from './standing';
 import { ToolError } from '../mcp/errors';
-import type { DocumentEntry, Household, JsonObject, ListedRecord, Note, Person, PersonIndex, RecordEntry } from './model';
+import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, PersonIndex, RecordEntry } from './model';
 import { sourcesOf } from './sources';
 import { clip, cmpOpt, cmpStr, day, fold } from './text';
 import { claimVaccines } from './vaccines';
@@ -114,6 +114,24 @@ export interface Bills {
   lost: ReadonlyMap<string, boolean>;
   /** How many payments are kept on the bill a paper entered in error is of, and not applied. */
   kept(paper: string): number;
+  /** A source's own bills (rows with `record`, medrec 0.9.15 and later), in bills.json's order. */
+  sources: readonly SourceBillRow[];
+}
+
+/** A source's bill as bills.json has it (a row with `record`): what the answers show of it, each as given. */
+export interface SourceBillRow {
+  /** Its key, the record's id. */
+  id: string;
+  date?: string;
+  organization?: string;
+  title?: string;
+  currency?: string;
+  status?: string;
+  settled: boolean;
+  left?: string;
+  amount_due?: string;
+  /** The statements that name it; absent when the row has none. */
+  papers?: Json;
 }
 
 /** A person's events, from their events.json. */

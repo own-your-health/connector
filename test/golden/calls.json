@@ -6307,6 +6307,138 @@
       "arguments": {
         "query": "Maplewood"
       }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "name": "Example"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "since": "2026-03-01",
+        "until": "2026-04-30"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "limit": 2
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "documents",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "claims",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_summary",
+      "arguments": {}
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Synthetic follow-up"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Synthetic follow-up",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Sample Clinic East"
+      }
     }
   ]
 }

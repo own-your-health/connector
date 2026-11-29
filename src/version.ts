@@ -6,7 +6,7 @@ export const VERSION = '0.1.0';
  * views whose `reader` (views.json) is this one or older, and GET /version
  * says it.
  */
-export const MEDREC_CONTRACT = '0.9.14';
+export const MEDREC_CONTRACT = '0.9.15';
 
 /**
  * The oldest medrec contract a reader must follow to read the views this
@@ -14,4 +14,4 @@ export const MEDREC_CONTRACT = '0.9.14';
  * above writes in its own. What is newer in its views is in files and fields
  * a reader of this one does not read.
  */
-export const VIEWS_READER = '0.9.14';
+export const VIEWS_READER = '0.9.15';

@@ -19,7 +19,7 @@ import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Pe
 import { isObject, parseExact } from '../records/numbers';
 import { OpenText, nameOf, notShown, shownClaim, type Parts, type SearchParts } from '../records/parts';
 import { atBase, sourcesOf } from '../records/sources';
-import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Bills, type Candidate, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
+import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Bills, type Candidate, type SourceBillRow, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
 import type { PaperFields } from '../records/fields';
 import type { Privacy } from '../records/private';
 import { SCHEDULE_SCHEMA, SCHEDULE_SINCE, type NoSchedule, type ScheduleView } from '../records/schedule';
@@ -204,7 +204,7 @@ export function privacyOf(view: PrivateView): Privacy {
 }
 
 /** bills.json as a reader needs it (medrec-bills/v1). */
-export type BillsView = { bills?: Record<string, { settled?: unknown; left?: unknown; conflict?: { event?: unknown } | null }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
+export type BillsView = { bills?: Record<string, { settled?: unknown; left?: unknown; conflict?: { event?: unknown } | null; record?: unknown; date?: unknown; organization?: unknown; title?: unknown; currency?: unknown; status?: unknown; amount_due?: unknown; papers?: Json }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
 
 /** What bills.json gives of a person's bills, by document id. */
 export function billsOf(view: BillsView): Bills {
@@ -217,6 +217,17 @@ export function billsOf(view: BillsView): Bills {
       const of = gone.get(paper)?.bill;
       return kept(typeof of === 'string' ? of : paper).length;
     },
+    sources: Object.entries(view.bills ?? {}).flatMap(([id, b]): SourceBillRow[] => {
+      if (!Object.hasOwn(b, 'record')) return [];
+      const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
+      const row: SourceBillRow = { id, settled: b.settled === true };
+      for (const k of ['date', 'organization', 'title', 'currency', 'status', 'left', 'amount_due'] as const) {
+        const v = text(b[k]);
+        if (v !== undefined) row[k] = v;
+      }
+      if (Object.hasOwn(b, 'papers')) row.papers = b.papers;
+      return [row];
+    }),
   };
 }
 

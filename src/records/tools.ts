@@ -17,6 +17,7 @@ import { each, mapped, standingRows, type ListRows } from './standing-rows';
 import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type Standing, type Store, type Why } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
+import { decimal, units } from './money';
 import { isObject } from './numbers';
 import { valueText } from './values';
 import { clip, cmpOpt as cmpOptRaw, cmpStr as cmpS, day, firstLine, fold, printable, trim } from './text';
@@ -41,6 +42,7 @@ import {
   type Listed,
   type Range,
   type ResultRow,
+  type SourceBill,
   type Summary,
   type SummaryLine,
 } from './views';
@@ -396,7 +398,7 @@ function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string
       date: b.statement_date,
       detail: `${b.amount_due} due${inferred(b) !== undefined ? ` (${inferred(b)})` : ''}${b.due_date !== undefined ? ` ${b.due_date}` : ''}${b.past_due ? ', past due' : ''}`,
       source: b.organization,
-      id: b.document,
+      id: b.document ?? b.record,
     })),
   );
   return { person: s.person.name, as_of: s.as_of, counts: s.counts, sources: s.sources.map((x) => ordered(x as unknown as Record<string, unknown>, ['source', 'records', 'newest'])), sections: out };
@@ -434,12 +436,21 @@ async function summaryTool(a: Args, ctx: Context): Promise<Record<string, unknow
  * is cut before they are known: when it holds more than it lists and any is
  * settled, the list is made again from the person's documents.
  */
-async function unsettled(ctx: Context, h: Household, p: Person, b: Summary['bills'], { standing }: Bills): Promise<Summary['bills']> {
+async function unsettled(ctx: Context, h: Household, p: Person, b: Summary['bills'], { standing, sources }: Bills): Promise<Summary['bills']> {
   const settled = new Set([...standing].filter(([, x]) => x.settled).map(([id]) => id));
   if (settled.size === 0) return b;
-  if (b.more === 0) return { items: b.items.filter((x) => !settled.has(x.document)), more: 0 };
+  // A source's bill is settled under its record, a paper bill under its document.
+  const isSettled = (x: Summary['bills']['items'][number]) => (x.record !== undefined ? settled.has(x.record) : x.document !== undefined && settled.has(x.document));
+  if (b.more === 0) return { items: b.items.filter((x) => !isSettled(x)), more: 0 };
   const papers = withoutPapers(await ctx.store.documents(h, p), allOf(await ctx.store.errors(h, p)));
-  return cut(billsOf(papers, ctx.today, settled), SUMMARY_LINES);
+  // A source's bills by their rows: the views' records do not say which statements name them.
+  const ofSource = sources.flatMap((x): SourceBill[] => {
+    const owed = x.amount_due === undefined ? undefined : units(x.amount_due);
+    if (owed === undefined) return [];
+    const listed = Array.isArray(x.papers) ? x.papers.filter((d): d is string => typeof d === 'string') : [];
+    return [{ record: x.id, title: x.title ?? '', organization: x.organization, date: x.date, amount_due: decimal(owed), currency: x.currency ?? 'USD', status: x.status, papers: listed }];
+  });
+  return cut(billsOf(papers, ofSource, ctx.today, settled), SUMMARY_LINES);
 }
 
 /** A person's plain names of codes; none when they cannot be read, as a label is never worth an answer. */
@@ -811,7 +822,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const recordKind = KINDS[kind];
   const household = person === undefined;
   const left = new LeftOut(household);
-  const hint = kind === 'schedule' ? 'name' : 'person, since/until, active or name';
+  // Only what the kind takes: `active` is refused for messages.
+  const hint = kind === 'schedule' ? 'name' : kind === 'messages' ? 'person, since/until or name' : 'person, since/until, active or name';
   const said: Warning[] = [];
   const gate = (await gateOf(ctx, h, chosen, household, kind))();
   const filterOf = (p: Person): RecordFilter => ({ range: r, active, name, errors: gate.errorsOf(p), parts: gate.parts(p) });
@@ -922,6 +934,19 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         const it = documentItem(p.name, d, title, ctx.today, standing, conflict);
         rows.push({ p, it: errors.has(d.id) ? it : { ...it, ...differ(d.says) }, wrong: of?.lost.get(d.id) ? 'paid' : undefined });
       }
+      // A source's own bills (`bill` records, medrec 0.9.15 and later), by their rows.
+      for (const b of of?.sources ?? []) {
+        const title = b.title ?? 'Bill';
+        if (!holdsRange(r, b.date) || !named(title)) continue;
+        const currency = b.currency ?? 'USD';
+        let detail = 'bill';
+        if (b.status === 'cancelled') detail += ', cancelled';
+        else if (b.settled) detail += ', paid';
+        else if (b.left !== undefined) detail += `, ${b.left} ${currency} left`;
+        const papers = b.papers === undefined ? undefined : household ? withoutHeld(gate, p, { papers: b.papers }) : { papers: b.papers };
+        const it: Item = { kind: 'bill', person: p.name, date: b.date, title: clip(title, CLIP), detail, not_shown: notShown(gate.part(p, b.id)), source: b.organization, id: b.id, amount_due: b.amount_due === undefined ? undefined : `${b.amount_due} ${currency}`, doc_type: 'bill' };
+        rows.push({ p, it: papers === undefined ? it : { ...it, fields: papers } });
+      }
     }
   }
   rows.sort((x, y) => (x.group ?? 0) - (y.group ?? 0) || cmpOptS(y.it.date, x.it.date) || cmpS(x.it.title as string, y.it.title as string));
@@ -929,7 +954,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const items = kept.map(({ p, it, members }) => marked(p, it, members));
   const gaps = await addLabels(ctx, h, gate, household, page, items, (i) => {
     const { p, it } = kept[i]!;
-    return { p, printed: it.kind === 'document' ? printedOfDocument(it.source as string | undefined) : [] };
+    // A source's bill prints who billed it, as a paper does.
+    return { p, printed: it.kind === 'document' || it.kind === 'bill' ? printedOfDocument(it.source as string | undefined) : [] };
   });
   return gatedPage(page, gate, chosen, left, household, items, hint, { notes: [...said, ...aside], extra, gaps, bills: kind === 'bills' });
 }

@@ -1,0 +1,35 @@
+Hep B, adolescent or pediatric
+2020-02-03 Unspecified asthma, uncomplicated
+2025-06-01 2025-06-01 2025-06-01 Allergy to peanut
+2025-09-10 2025-09-10 Hives Sample Clinic East
+2026-01-01 99.0 USD Sample Clinic East 2026-01-01 2026-12-31 urn:example:payment|0000041 Medical
+2026-01-01 Example Health Plan 2026-01-01 2026-12-31 MEMBER-0000000001 Sample Clinic East
+2026-01-15 Sample Clinic East 15.0 USD 15.0 USD 0.0 USD Synthetic nurse call 15.0 USD Example Health
+2026-03-04 10.0 USD Example Health urn:example:payment|0000022 payment Encounter/enc-0001 10.0 USD Example Health
+2026-03-04 Example Health 2026-03-04 2026-03-04 120.0 USD 80.0 USD 10.0 USD 30.0 USD 30.0 USD 0000012 Example Payer 2026-03-04 Synthetic office visit Example Clinician 120.0 USD 80.0 USD 10.0 USD 30.0 USD 0000001 Office visit · Example Health
+2026-03-04 Example Health complete 2026-03-04 2026-03-04 submitted 150.0 USD 110.0 USD professional claim Example Health Clinic visit 150.0 USD 110.0 USD 25.0 USD 1 visit 150.0 USD 110.0 USD 25.0 USD http://www.ama-assn.org/go/cpt 99213 Office visit 2026-03-04 150.0 USD Billed 150.0 USD Plan paid 110.0 USD Copay 25.0 USD Medical In network Individual Annual Deductible 1500.0 USD 250.0 USD Out of pocket maximum 5000.0 USD 400.0 USD CBC panel
+2026-03-04T09:45:00Z Within normal limits. 1 albuterol inhaler
+2026-03-04 2 puffs every 4 hours as needed order request Hemoglobin [Mass/volume] in Blood
+2026-03-04T09:45:00Z 12.5 g/dL http://unitsofmeasure.org 11.5 g/dL – 15.5 g/dL Normal laboratory laboratory Office visit
+2026-03-04T09:30:00Z ambulatory Example Health 2026-03-04T09:30:00Z 2026-03-04T10:00:00Z Visit summary
+Example Health Visit summary
+Example Health
+Visit summary
+Date of service: 2026-03-04
+Synthetic record for tests
+Explanation of benefits
+Example Health Explanation of benefits
+Example Health Plan
+Explanation of benefits
+Claim CLM-0001
+Synthetic record for tests
+Statement
+Example Health Other
+Example Health Plan
+Explanation of benefits
+Claim CLM-0001
+Synthetic record for tests
+Example Health
+2026-03-20 20.0 USD Example Health urn:example:payment|0000021 payment Invoice/inv-0001 20.0 USD Sample Clinic East
+2026-04-02 Sample Clinic East 25.0 USD 25.0 USD Synthetic lab draw 25.0 USD Sample Clinic East
+2026-05-10 Sample Clinic East 2026-05-10 2026-05-10 60.0 USD 45.0 USD 45.0 USD 2026-05-10 Synthetic follow-up Example Clinician Two 60.0 USD 45.0 USD 

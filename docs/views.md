@@ -17,9 +17,9 @@ The reference writer is `src/views/write.ts`. Its output for the demo folder,
 the large synthetic folder and medrec's own folder for provider labels, with
 the views only medrec makes as it wrote them for each (`events.json`,
 `bills.json`, `private.json`, `code-names.json`, `providers.json` and
-`standing.json`, in `test/fixtures`), and all of medrec's own views for its twelve
+`standing.json`, in `test/fixtures`), and all of medrec's own views for its thirteen
 other folders (`words`, `errors`, `given`, `questionnaires`, `child`, `parts`,
-`vaccines`, `fills`, `papers`, `schedule`, `invoices` and `messages`), answer all the recorded calls
+`vaccines`, `fills`, `papers`, `schedule`, `invoices`, `messages` and `payments`), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
@@ -94,7 +94,7 @@ MD5 (hex) of each source file, exactly as stored, that the views were made
 from, and of every view it describes:
 
 ```json
-{"schema":"medrec-views/v2","medrec":"0.9.14","reader":"0.9.14","household":"<md5>",
+{"schema":"medrec-views/v2","medrec":"0.9.15","reader":"0.9.15","household":"<md5>",
  "people":{"p_…":{"index":"<md5>","text":"<md5>", …,
                   "files":{"summary.json":"<md5>","records-result-0.json":"<md5>", …}}}}
 ```
@@ -113,12 +113,13 @@ that adds a field a reader must not ignore: from 0.9.11, `from_claim` of a
 vaccine and of a fill, below; from 0.9.13, `amount_due_from` of a bill's
 statement and `conflict` of a bill (`documents.json`, `bills.json` and
 `summary.json`, below); from 0.9.14, `same_visit` and `place` differences in
-`events.json`, and `message` records. medrec 0.9.12 added none, and named
-0.9.11. This connector follows 0.9.14's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+`events.json`, and `message` records; from 0.9.15, a source's bills in
+`bills.json`, keyed by record id. medrec 0.9.12 added none, and named
+0.9.11. This connector follows 0.9.15's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
-`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.14).
+`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.15).
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -203,6 +204,11 @@ From medrec 0.9.14 a portal's message is a record of kind `message`
 `active`. Its `detail` is `from <sender>: <line>`, the line being the first of
 its first text with any words, trimmed and clipped at 80 characters with `…`;
 without a sender it is the line alone, and without a text `from <sender>`.
+From medrec 0.9.15 a source's bill is a record of kind `bill` and its payment
+one of kind `payment` (`records-bill-<n>.json`, `records-payment-<n>.json`).
+Their `detail` is `owes <owed>` and `paid <amount>`, the amount with two
+places (four when it has them) and its currency, after `cancelled: ` when its
+status is `cancelled`.
 
 `records-immunization-<n>.json` also holds the vaccines the person's claims tell
 of (medrec 0.9.11 and later). Each is the claim's `id` and `provenance`, `kind`
@@ -476,7 +482,16 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   its own. A reader says so, whatever the `reason` and settled or not: a bill's
   `detail` adds (medrec 0.9.14 wording) `what was paid equals the share of
   another visit's claim (<event>), so it may not be for this one`. An answer about the whole household that holds the event back
-  (`private.json`) leaves out `(<event>)`.
+  (`private.json`) leaves out `(<event>)`. From medrec 0.9.15 a source's
+  bill is a row by its record id, with `record`. `kind: "bills"` lists it
+  as kind `bill` from the row's `title` (else `Bill`), `date`,
+  `organization`, `amount_due` and `currency` (else `USD`), with `detail`
+  `bill` and then `, cancelled` (its `status`), `, paid` (`settled`) or
+  `, <left> <currency> left`, and the row's `papers` as `fields.papers`, less
+  those an answer about the whole household holds back. A statement in
+  `papers` has no row of its own. `payments`, `self_paid`,
+  `marked_on_source` and a `not_billed` row's `paid_total` and `paid_from`
+  are in no answer.
 - **`private.json`**, by id within `records`, `documents`, `events` and, from
   medrec 0.9.5, `studies`: the person's private items, each with its `area`
   and why (`from`). `marks_unreadable` says medrec could not read the
@@ -523,6 +538,12 @@ any bill is settled, this connector makes the bills section again from
 with an amount due). From medrec 0.9.13 a bill whose amount due is an
 invoice's only amount carries `amount_due_from`, as its statement does, and
 its line says `(inferred: the invoice's only amount)` after the amount.
+From medrec 0.9.15 a source's bill that is not cancelled or balanced and
+still owes is listed by its `owed`, with `record` and, when a statement names
+it, `document`; its line's `id` is the document's, else the record's, and
+`bills.json` settles it under `record`. In that remade section a source's
+bills come from their `bills.json` rows, since the views' records do not say
+which statements name them.
 
 ## `code-names.json` (medrec 0.9.4 and later)
 

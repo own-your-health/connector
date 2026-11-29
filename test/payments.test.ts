@@ -1,0 +1,137 @@
+// A source's own bills and payments (medrec 0.9.15, its data contract's "Bills
+// and payments from a source" and "Bills"). test/golden.test.ts holds every
+// answer over medrec's own views of test/fixtures/payments to medrec's. These
+// are what those answers say, the same bills and payments read from their
+// files and from this connector's own views script, and the pieces.
+
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { ownFolder } from '../scripts/own-folder.mjs';
+import { ParsedCache } from '../src/records/folder';
+import type { DocumentEntry, RecordEntry } from '../src/records/model';
+import { parseExact } from '../src/records/numbers';
+import { RawStore, type Store } from '../src/records/store';
+import { callTool } from '../src/records/tools';
+import { bills, recordDetail, sourceBills } from '../src/records/views';
+import { writeViewsAt } from '../src/views/local';
+import { ViewsStore, billsOf } from '../src/views/store';
+import { folderAt } from './support';
+
+interface Result {
+  folder: string;
+  name: string;
+  arguments?: Record<string, unknown>;
+  answer: { result: { isError?: boolean; content: { text: string }[]; structuredContent: Record<string, unknown> } };
+}
+interface Item {
+  kind: string;
+  id: string;
+  private?: string;
+  title: string;
+  detail?: string;
+  amount_due?: string;
+  fields?: Record<string, unknown>;
+}
+interface Section {
+  section: string;
+  items: { id?: string; detail?: string; private?: string }[];
+}
+const golden = parseExact(readFileSync(join(import.meta.dirname, 'golden/medrec.json'), 'utf8')) as { as_of: string; results: Result[] };
+const answer = (folder: string, name: string, args: Record<string, unknown>) => golden.results.find((g) => g.folder === folder && g.name === name && JSON.stringify(g.arguments) === JSON.stringify(args))!.answer.result;
+const items = (args: Record<string, unknown>) => answer('payments', 'medrec_records', args).structuredContent.items as Item[];
+const billSection = (args: Record<string, unknown>) => ((answer('payments', 'medrec_summary', args).structuredContent.summary as { sections: Section[] }).sections.find((s) => s.section === 'bills')!);
+
+describe("medrec's answers", () => {
+  it("list a source's bills by their records, with what is left and their statements", () => {
+    const rows = items({ kind: 'bills', person: 'Robin' }).map((i) => [i.kind, i.detail, i.amount_due, i.fields?.papers]);
+    expect(rows).toEqual([
+      ['bill', 'bill, 45.00 USD left', '45.00 USD', undefined],
+      ['bill', 'bill, cancelled', '25.00 USD', undefined],
+      ['bill', 'bill, 30.00 USD left', '30.00 USD', [expect.stringMatching(/^d_/)]],
+      ['bill', 'bill, paid', '0.00 USD', undefined],
+    ]);
+  });
+
+  it('leave a private bill out of an answer about the whole household', () => {
+    const [held] = items({ kind: 'bills', person: 'Robin' }).filter((i) => i.private !== undefined);
+    expect(held!.detail).toBe('bill, 45.00 USD left');
+    expect(items({ kind: 'bills' }).map((i) => i.id)).not.toContain(held!.id);
+  });
+
+  it('show bills and payments on the timeline by their amounts', () => {
+    const details = items({ kind: 'timeline', person: 'Robin' })
+      .filter((i) => i.kind === 'bill' || i.kind === 'payment')
+      .map((i) => i.detail);
+    expect(details).toEqual(expect.arrayContaining(['owes 45.00 USD', 'cancelled: owes 25.00 USD', 'owes 30.00 USD', 'owes 0.00 USD', 'paid 20.00 USD', 'paid 10.00 USD', 'paid 99.00 USD']));
+  });
+
+  it("list a source's bills in the summary by their statement, else their record", () => {
+    const ids = billSection({ person: 'Robin' }).items.map((i) => i.id);
+    expect(ids).toEqual([expect.stringMatching(/^r_/), expect.stringMatching(/^d_/)]);
+  });
+
+  it('page messages with a hint that does not name active', () => {
+    expect(answer('messages', 'medrec_records', { kind: 'messages', person: 'Robin', limit: 2 }).structuredContent.hint).toMatch(/narrow with person, since\/until or name\.$/);
+  });
+});
+
+describe('the bills and payments', () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'oyh-payments-'));
+  afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+  const files = ownFolder('payments', join(scratch, 'files'));
+  const own = ownFolder('payments', join(scratch, 'own'));
+  writeViewsAt(own);
+  const stores: [string, () => Store][] = [
+    ['the files', () => new RawStore(folderAt(files, new ParsedCache()))],
+    ["this connector's own views", () => new ViewsStore(folderAt(own, new ParsedCache()))],
+  ];
+  // Neither has medrec's private.json, so neither says which are private.
+  const open = <T extends { private?: string }>(xs: T[]) => xs.map(({ private: _, ...x }) => x);
+  for (const [from, store] of stores) {
+    it(`are on the timeline from ${from} as medrec has them`, async () => {
+      const args = { kind: 'timeline', person: 'Robin' };
+      const got = (await callTool('medrec_records', args, { store: store(), today: golden.as_of }))!.structuredContent as { items: Item[] };
+      expect(got.items).toEqual(open(items(args)));
+    });
+    it(`are in the summary from ${from} as medrec lists them`, async () => {
+      const got = (await callTool('medrec_summary', { person: 'Robin' }, { store: store(), today: golden.as_of }))!.structuredContent as { summary: { sections: Section[] } };
+      expect(got.summary.sections.find((s) => s.section === 'bills')).toEqual({ ...billSection({ person: 'Robin' }), items: open(billSection({ person: 'Robin' }).items) });
+    });
+  }
+});
+
+describe('the pieces', () => {
+  const rec = (kind: string, status: string, fields: Record<string, unknown>) => ({ id: 'r_example', kind, key: 'k', display: 'Example', status, fields }) as unknown as RecordEntry;
+
+  // medrec's src/views.rs a_bill_or_payment_says_its_amount_and_whether_cancelled.
+  it("give a bill's and a payment's detail as medrec's record_detail", () => {
+    expect(recordDetail(rec('bill', 'issued', { owed: { amount: '30.0', currency: 'USD' } }))).toBe('owes 30.00 USD');
+    expect(recordDetail(rec('bill', 'cancelled', { owed: { amount: '30.0', currency: 'USD' } }))).toBe('cancelled: owes 30.00 USD');
+    expect(recordDetail(rec('payment', 'cancelled', { amount: { amount: '12', currency: 'USD' } }))).toBe('cancelled: paid 12.00 USD');
+    expect(recordDetail(rec('payment', 'active', { amount: { amount: '1.2345' } }))).toBe('paid 1.2345 USD');
+    expect(recordDetail(rec('bill', 'issued', { owed: { amount: 'about 5', currency: 'EUR' } }))).toBe('owes about 5 EUR');
+    expect(recordDetail(rec('bill', 'issued', { owed: { amount: 30 } }))).toBeUndefined();
+    expect(recordDetail(rec('payment', 'active', {}))).toBeUndefined();
+  });
+
+  it("list a source's bill among the statements by its date, and not a statement it lists", () => {
+    const doc = (id: string, date: string) => ({ id, path: `${id}.pdf`, doc_type: 'bill', date, organization: id, statement: { amount_due: { amount: '10.00', currency: 'USD' } } }) as unknown as DocumentEntry;
+    const bill = (id: string, date: string, status: string, owed: string, documents: string[] = []) => ({ ...rec('bill', status, { owed: { amount: owed, currency: 'USD' }, provider: 'Example Health' }), id, date, documents }) as unknown as RecordEntry;
+    const records = [bill('r_new', '2025-03-01', 'issued', '5', ['d_paper']), bill('r_gone', '2025-04-01', 'cancelled', '5'), bill('r_done', '2025-04-01', 'balanced', '5'), bill('r_zero', '2025-04-01', 'issued', '0')];
+    const got = bills([doc('d_old', '2025-01-01'), doc('d_paper', '2025-03-01'), doc('d_late', '2025-05-01')], sourceBills(records, new Set()), '2025-06-01');
+    expect(got.map((b) => [b.document, b.record, b.amount_due, b.statements])).toEqual([
+      ['d_late', undefined, '10.00 USD', 1],
+      ['d_paper', 'r_new', '5.00 USD', 1],
+      ['d_old', undefined, '10.00 USD', 1],
+    ]);
+    expect(bills([], sourceBills(records, new Set(['d_paper'])), '2025-06-01')[0]!.document).toBeUndefined();
+    expect(bills([], sourceBills(records, new Set()), '2025-06-01', new Set(['r_new']))).toEqual([]);
+  });
+
+  it("read a source's bill rows from bills.json, and only those with record", () => {
+    const got = billsOf({ bills: { d_x: { settled: false }, r_x: { record: 'r_x', title: 'Example Health', date: '2025-03-01', currency: 'USD', status: 'issued', amount_due: '5.00', left: '5.00', settled: false, papers: ['d_y'] } } });
+    expect(got.sources).toEqual([{ id: 'r_x', settled: false, date: '2025-03-01', title: 'Example Health', currency: 'USD', status: 'issued', left: '5.00', amount_due: '5.00', papers: ['d_y'] }]);
+  });
+});

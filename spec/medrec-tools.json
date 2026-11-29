@@ -317,7 +317,7 @@
     {
       "name": "medrec_records",
       "title": "List records",
-      "description": "One kind of record, newest first. events: one per visit, stay or fill, with you_owe; id gives one in full. results with name: one test over time.",
+      "description": "One kind, newest first. events: per visit, stay or fill, with you_owe; id gives one. results with name: one test over time.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -343,7 +343,7 @@
               "events",
               "schedule"
             ],
-            "description": "tests: each test's latest result. bills: statements. timeline: all. schedule: vaccines by age."
+            "description": "tests: each test's latest. bills: papers; kind bill: open fields.papers. timeline: all. schedule: vaccines by age."
           },
           "person": {
             "type": "string",
