@@ -858,8 +858,9 @@ without it, the warning is `private-labels-unreadable` alone, as medrec's own
 is. Without a current
 `bills.json`, bills are shown by their statements with a
 `bills-not-prepared` warning. A source's bills (medrec 0.9.15 and later) are
-then listed by their `bill` records: each owes what it says (`left`), and is
-`paid` when balanced, cancelled or owing nothing. Read from the files, the
+then listed by their `bill` records: each is `cancelled` when its status
+says so, else `paid` when balanced or owing nothing, else it owes what it says
+(`left`). Read from the files, the
 statements they name are not listed as bills; the views' records name no
 statements, so from views those are listed too, and the warning says not to
 add the two. medrec's own reader judges from the files, so
