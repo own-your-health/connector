@@ -469,7 +469,8 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   where what was paid equals the share of a claim of another visit and not of
   its own. A reader says so, whatever the `reason` and settled or not: a bill's
   `detail` adds `what was paid equals a claim of another visit (<event>), not
-  this one's`.
+  this one's`. An answer about the whole household that holds the event back
+  (`private.json`) leaves out `(<event>)`.
 - **`private.json`**, by id within `records`, `documents`, `events` and, from
   medrec 0.9.5, `studies`: the person's private items, each with its `area`
   and why (`from`). `marks_unreadable` says medrec could not read the

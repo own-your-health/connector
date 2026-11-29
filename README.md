@@ -131,7 +131,8 @@ that names the person lacks that vaccine and that name, which `medrec mcp` gives
 
 A document's `labeled` lines (from medrec 0.9.12, in place of `amount_due` and
 `due_date`) say what its text says on the lines that label it: a bill's amount
-due and due date, each follow-up with the day it tells and how, and each drug
+due and due date (from medrec 0.9.13 an invoice's only amount may be its amount
+due with no label, and the line says it is inferred), each follow-up with the day it tells and how, and each drug
 with its directions, its codes and the id of the person's medicine of an equal
 RxNorm code or NDC. There are at most 20, then a line that says how many more
 the text has. They come from the paper's `fields`, which medrec 0.9.12 reads as
@@ -346,7 +347,8 @@ At the limits:
   warning on `kind: "bills"`, and in the summary as medrec 0.9.0 showed
   them. From medrec 0.9.13 a bill whose payment equals the share of another
   visit's claim says so in its `detail`, naming that visit's event, paid or
-  not.
+  not. An answer about the whole household that holds that event back says
+  so without naming it, where `medrec mcp` names it.
 - **Inferred amounts.** From medrec 0.9.13 an invoice no label gives an amount
   due for may take its only amount as one (`amount_due_from`). The connector
   says it is inferred, "the invoice's only amount", in the document's

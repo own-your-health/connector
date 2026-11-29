@@ -18,6 +18,7 @@ import { callTool } from '../src/records/tools';
 import { bills } from '../src/records/views';
 import { writeViewsAt } from '../src/views/local';
 import { ViewsStore, billsOf, type BillsView } from '../src/views/store';
+import type { Privacy } from '../src/records/private';
 import { folderAt } from './support';
 
 interface Result {
@@ -76,6 +77,27 @@ describe("an invoice's only amount", () => {
       expect(summary).toContain('35.00 USD due 2025-05-31');
     });
   }
+});
+
+describe("a conflict's other visit", () => {
+  const scratch = mkdtempSync(join(tmpdir(), 'oyh-conflict-'));
+  afterAll(() => rmSync(scratch, { recursive: true, force: true }));
+  const root = ownFolder('invoices', join(scratch, 'medrec'), { views: true });
+  const store = new ViewsStore(folderAt(root, new ParsedCache()));
+  const detail = async (privacy: Privacy | undefined, args: Record<string, unknown>) => {
+    const s = privacy === undefined ? store : (Object.assign(Object.create(store), { privacy: async () => privacy }) as ViewsStore);
+    const items = ((await callTool('medrec_records', { kind: 'bills', ...args }, { store: s, today: golden.as_of }))!.structuredContent as { items: { id: string; detail: string }[] }).items;
+    return items.find((x) => x.id === PAID)?.detail;
+  };
+
+  it('is named unless an answer about the whole household holds its event back', async () => {
+    const event = (await detail(undefined, {}))!.match(/another visit \((e_[a-z2-7]{20})\)/)![1]!;
+    const held: Privacy = { areas: new Map([[event, 'mental_health']]) };
+    expect(await detail(held, {})).toBe(`Bill, amount due ${INFERRED}, what was paid equals a claim of another visit, not this one's, paid`);
+    expect(await detail(held, { person: 'Robin' })).toBe(`Bill, amount due ${INFERRED}, what was paid equals a claim of another visit (${event}), not this one's, paid`);
+    // Whose private items are not known has every bill held back with its event.
+    expect(await detail({ areas: new Map(), unknown: { why: 'marks-unreadable' } }, {})).toBeUndefined();
+  });
 });
 
 describe('the pieces', () => {

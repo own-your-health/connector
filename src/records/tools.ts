@@ -914,7 +914,10 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         if (!listed || (docType !== undefined && d.doc_type !== docType) || !holdsRange(r, d.date)) continue;
         const title = d.title ?? d.original_name ?? label(d.doc_type);
         if (!named(title)) continue;
-        const it = documentItem(p.name, d, title, ctx.today, of?.standing.get(d.id));
+        const standing = of?.standing.get(d.id);
+        // The other visit's event is named only where the answer would show it.
+        const conflict = standing?.conflict === undefined ? undefined : household && gate.heldBack(p, standing.conflict) ? null : standing.conflict;
+        const it = documentItem(p.name, d, title, ctx.today, standing, conflict);
         rows.push({ p, it: errors.has(d.id) ? it : { ...it, ...differ(d.says) }, wrong: of?.lost.get(d.id) ? 'paid' : undefined });
       }
     }
@@ -1152,8 +1155,13 @@ async function* tag<T>(p: Person, xs: AsyncIterable<T>): AsyncIterable<{ p: Pers
 
 const cmpOptS = (a: unknown, b: unknown) => cmpOptRaw(a as string | undefined, b as string | undefined);
 
-/** A document as a list item; a bill with `standing` from bills.json says it is paid or what is left, and a settled one is never past due. */
-function documentItem(person: string, d: DocumentEntry, title: string, today: string, standing?: Standing): Item {
+/**
+ * A document as a list item; a bill with `standing` from bills.json says it is
+ * paid or what is left, and a settled one is never past due. `conflict` is the
+ * event of another visit whose claim is what was paid, `null` when the answer
+ * holds that event back.
+ */
+function documentItem(person: string, d: DocumentEntry, title: string, today: string, standing?: Standing, conflict?: string | null): Item {
   const s = d.statement ?? undefined;
   const due = s?.due_date ?? undefined;
   const settled = standing?.settled === true;
@@ -1161,7 +1169,7 @@ function documentItem(person: string, d: DocumentEntry, title: string, today: st
   let detail = label(d.doc_type);
   const how = inferred(s);
   if (how !== undefined) detail += `, amount due ${how}`;
-  if (standing?.conflict !== undefined) detail += `, what was paid equals a claim of another visit (${standing.conflict}), not this one's`;
+  if (conflict !== undefined) detail += `, what was paid equals a claim of another visit${conflict === null ? '' : ` (${conflict})`}, not this one's`;
   if (pastDue) detail += ', past due';
   if (settled) detail += ', paid';
   else if (standing?.left !== undefined && s?.amount_due && s.amount_due.amount !== standing.left) detail += `, ${standing.left} left`;
