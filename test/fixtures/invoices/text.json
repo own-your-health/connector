@@ -1,0 +1,10 @@
+{
+ "schema": "medrec-text/v1",
+ "person": "p_robinaaaaaaaaaaaaaaa",
+ "texts": {
+  "d_invoicepaidaaaaaaaaa": "INVOICE\nExample Lab Services\nInvoice date 11.05.2024\n\nSpecimen handling                       60.00\n\nPayment due upon receipt.\nQuestions? Call 555-010-0177\n",
+  "d_invoiceopenaaaaaaaaa": "INVOICE\nSample Pathology Group\nInvoice date 03.02.2025\n\nSpecimen handling                       80.00\nTotal                                   80.00\n\nPayment due upon receipt. Make payments to Sample Pathology Group.\nQuestions? Call 555-010-0178\n",
+  "d_invoiceappliedaaaaaa": "INVOICE\nExample Specimen Lab\nInvoice date 04.08.2025\n\nSpecimen handling                       80.00\nPayment applied 04.15.2025              80.00\n\nQuestions? Call 555-010-0179\n",
+  "d_statementaaaaaaaaaaa": "STATEMENT\nExample Imaging Center\nStatement date 05/01/2025\nAmount due $35.00\nDue date 05/31/2025\nAccount number 0000123\n"
+ }
+}

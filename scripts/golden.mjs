@@ -3,8 +3,8 @@
 // folder, the large synthetic one (scripts/synth.mjs) and medrec's own, for
 // provider labels (scripts/labels-folder.mjs), and for what sources say, what is
 // entered in error, what a source gave and what a questionnaire asks, of a grown
-// person and in a child's chart, and for the follow-ups and drugs of papers and a
-// vaccine schedule (scripts/own-folder.mjs), into
+// person and in a child's chart, and for the follow-ups and drugs of papers, a
+// vaccine schedule and an invoice's only amount (scripts/own-folder.mjs), into
 // test/golden/medrec.json, a call a line. test/golden.test.ts then holds this
 // connector's answers to the same calls equal to medrec's.
 //

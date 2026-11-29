@@ -6063,6 +6063,104 @@
         "kind": "Schedule",
         "person": "Robin"
       }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_invoicepaidaaaaaaaaa"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_invoicepaidaaaaaaaaa",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_invoiceopenaaaaaaaaa"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_invoiceopenaaaaaaaaa",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_invoiceappliedaaaaaa"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_invoiceappliedaaaaaa",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_statementaaaaaaaaaaa"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_statementaaaaaaaaaaa",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "documents",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "invoices",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "specimen"
+      }
     }
   ]
 }

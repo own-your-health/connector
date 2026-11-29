@@ -1,4 +1,4 @@
-export type Own = 'words' | 'errors' | 'given' | 'questionnaires' | 'child' | 'parts' | 'vaccines' | 'fills' | 'papers' | 'schedule';
+export type Own = 'words' | 'errors' | 'given' | 'questionnaires' | 'child' | 'parts' | 'vaccines' | 'fills' | 'papers' | 'schedule' | 'invoices';
 export const OWN: readonly Own[];
 /** The fixtures whose files a folder holds: test/fixtures/<this>. */
 export function filesOf(name: Own): string;

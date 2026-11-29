@@ -102,6 +102,8 @@ export function upTo<T extends { held?: Why }>(ranked: T[], want: number, skip?:
 export interface Standing {
   settled: boolean;
   left?: string;
+  /** The event of another visit whose claim's share is what was paid (bills.json `conflict`, medrec 0.9.13 and later); any reason is a conflict. */
+  conflict?: string;
 }
 
 /** A person's bills, from their bills.json. */

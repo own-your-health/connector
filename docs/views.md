@@ -17,20 +17,21 @@ The reference writer is `src/views/write.ts`. Its output for the demo folder,
 the large synthetic folder and medrec's own folder for provider labels, with
 the views only medrec makes as it wrote them for each (`events.json`,
 `bills.json`, `private.json`, `code-names.json`, `providers.json` and
-`standing.json`, in `test/fixtures`), and all of medrec's own views for its ten
+`standing.json`, in `test/fixtures`), and all of medrec's own views for its eleven
 other folders (`words`, `errors`, `given`, `questionnaires`, `child`, `parts`,
-`vaccines`, `fills`, `papers` and `schedule`), answer all the recorded calls
+`vaccines`, `fills`, `papers`, `schedule` and `invoices`), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
 what they say (`documents.json`), and of a schedule's doses on file
 (`schedule.json`). Over the reference writer's views, the `no-schedule` warning
 also says a schedule needs medrec 0.9.12 or later (`schedule.json`). Another
-writer (medrec's) is right
-when its views pass the same calls:
+writer is right when its views pass the same calls. For medrec's
+(`scripts/medrec-views.sh`, from a throwaway profile; `MEDREC` names the binary,
+else the one on `PATH`), the `no-schedule` warning is medrec's own:
 
 ```sh
-VIEWS_WRITER='medrec views write --folder {folder}' npx vitest run test/golden.test.ts
+VIEWS_WRITER='sh scripts/medrec-views.sh {folder}' npx vitest run test/golden.test.ts
 ```
 
 The test copies each folder, runs the command with `{folder}` replaced by the
@@ -93,7 +94,7 @@ MD5 (hex) of each source file, exactly as stored, that the views were made
 from, and of every view it describes:
 
 ```json
-{"schema":"medrec-views/v2","medrec":"0.9.12","reader":"0.9.11","household":"<md5>",
+{"schema":"medrec-views/v2","medrec":"0.9.13","reader":"0.9.13","household":"<md5>",
  "people":{"p_…":{"index":"<md5>","text":"<md5>", …,
                   "files":{"summary.json":"<md5>","records-result-0.json":"<md5>", …}}}}
 ```
@@ -109,12 +110,14 @@ reader must follow to read the views: `MAJOR.MINOR.PATCH`, three decimal
 integers, compared as numbers part by part (`0.9.9` is older than `0.9.10`).
 Where it is absent, `medrec` stands in its place. medrec raises it in a release
 that adds a field a reader must not ignore: from 0.9.11, `from_claim` of a
-vaccine and of a fill, below. medrec 0.9.12 adds none, and names 0.9.11. This
-connector follows 0.9.12's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+vaccine and of a fill, below; from 0.9.13, `amount_due_from` of a bill's
+statement and `conflict` of a bill (`documents.json`, `bills.json` and
+`summary.json`, below). medrec 0.9.12 added none, and named 0.9.11. This
+connector follows 0.9.13's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
-`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.11).
+`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.13).
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -328,6 +331,12 @@ added:
   the person's `private.json` holds back, and all of them when there are no ids
   and any record of theirs is private or may be. With `person`, whose document
   it is, it is an answer about them and has every name.
+- `statement`: a bill's or receipt's statement, as `index.json` has it. From
+  medrec 0.9.13, `amount_due_from` (`only_amount`) says its `amount_due` is an
+  invoice's only amount, which no label gives. A reader says it is inferred,
+  and so takes any value it does not know: `medrec_document`'s amount-due line
+  adds `(inferred: the invoice's only amount)`, and a bill's `detail` in a list
+  `amount due inferred: the invoice's only amount`.
 - `fields` (medrec 0.9.12 and later): what the paper's text says on the lines
   that label it, `follow_up` and `drugs` (medrec's data contract, "Fields of a
   paper"), as `index.json` has them but without any field whose lines are among
@@ -455,6 +464,13 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   what is left, from receipts and the household's payments. A reader shows
   a `settled` bill as paid and never past due, leaves it out of the
   summary, and shows `left` when it differs from what the statement asked.
+  From medrec 0.9.13 a bill carries the statement's `amount_due_from`, and
+  `conflict` (`{reason, claim, event}`, `reason` `paid_equals_another_claim`)
+  where what was paid equals the share of a claim of another visit and not of
+  its own. A reader says so, whatever the `reason` and settled or not: a bill's
+  `detail` adds `what was paid equals a claim of another visit (<event>), not
+  this one's`. An answer about the whole household that holds the event back
+  (`private.json`) leaves out `(<event>)`.
 - **`private.json`**, by id within `records`, `documents`, `events` and, from
   medrec 0.9.5, `studies`: the person's private items, each with its `area`
   and why (`from`). `marks_unreadable` says medrec could not read the
@@ -498,7 +514,9 @@ medrec writes both views for every person, even with nothing in them.
 a reader leaves the settled ones out. When it holds more than it lists and
 any bill is settled, this connector makes the bills section again from
 `documents.json`, by medrec's rule (the newest statement of each account
-with an amount due).
+with an amount due). From medrec 0.9.13 a bill whose amount due is an
+invoice's only amount carries `amount_due_from`, as its statement does, and
+its line says `(inferred: the invoice's only amount)` after the amount.
 
 ## `code-names.json` (medrec 0.9.4 and later)
 

@@ -21,7 +21,7 @@ import { isObject } from './numbers';
 import { valueText } from './values';
 import { clip, cmpOpt as cmpOptRaw, cmpStr as cmpS, day, firstLine, fold, printable, trim } from './text';
 import { NO_MEDREC, NO_TABLES, scheduleRows } from './schedule';
-import { capped, drugLine, dueLine, followUpLine, leftOut, type Place } from './fields';
+import { capped, drugLine, dueLine, followUpLine, inferred, leftOut, type Place } from './fields';
 import {
   CLIP,
   FROM_CLAIM,
@@ -394,7 +394,7 @@ function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string
     s.bills.items.map((b) => ({
       name: b.title ?? 'Bill',
       date: b.statement_date,
-      detail: `${b.amount_due} due${b.due_date !== undefined ? ` ${b.due_date}` : ''}${b.past_due ? ', past due' : ''}`,
+      detail: `${b.amount_due} due${inferred(b) !== undefined ? ` (${inferred(b)})` : ''}${b.due_date !== undefined ? ` ${b.due_date}` : ''}${b.past_due ? ', past due' : ''}`,
       source: b.organization,
       id: b.document,
     })),
@@ -914,7 +914,10 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         if (!listed || (docType !== undefined && d.doc_type !== docType) || !holdsRange(r, d.date)) continue;
         const title = d.title ?? d.original_name ?? label(d.doc_type);
         if (!named(title)) continue;
-        const it = documentItem(p.name, d, title, ctx.today, of?.standing.get(d.id));
+        const standing = of?.standing.get(d.id);
+        // The other visit's event is named only where the answer would show it.
+        const conflict = standing?.conflict === undefined ? undefined : household && gate.heldBack(p, standing.conflict) ? null : standing.conflict;
+        const it = documentItem(p.name, d, title, ctx.today, standing, conflict);
         rows.push({ p, it: errors.has(d.id) ? it : { ...it, ...differ(d.says) }, wrong: of?.lost.get(d.id) ? 'paid' : undefined });
       }
     }
@@ -1152,13 +1155,21 @@ async function* tag<T>(p: Person, xs: AsyncIterable<T>): AsyncIterable<{ p: Pers
 
 const cmpOptS = (a: unknown, b: unknown) => cmpOptRaw(a as string | undefined, b as string | undefined);
 
-/** A document as a list item; a bill with `standing` from bills.json says it is paid or what is left, and a settled one is never past due. */
-function documentItem(person: string, d: DocumentEntry, title: string, today: string, standing?: Standing): Item {
+/**
+ * A document as a list item; a bill with `standing` from bills.json says it is
+ * paid or what is left, and a settled one is never past due. `conflict` is the
+ * event of another visit whose claim is what was paid, `null` when the answer
+ * holds that event back.
+ */
+function documentItem(person: string, d: DocumentEntry, title: string, today: string, standing?: Standing, conflict?: string | null): Item {
   const s = d.statement ?? undefined;
   const due = s?.due_date ?? undefined;
   const settled = standing?.settled === true;
   const pastDue = !settled && due !== undefined && cmpS(due, today) < 0;
   let detail = label(d.doc_type);
+  const how = inferred(s);
+  if (how !== undefined) detail += `, amount due ${how}`;
+  if (conflict !== undefined) detail += `, what was paid equals a claim of another visit${conflict === null ? '' : ` (${conflict})`}, not this one's`;
   if (pastDue) detail += ', past due';
   if (settled) detail += ', paid';
   else if (standing?.left !== undefined && s?.amount_due && s.amount_due.amount !== standing.left) detail += `, ${standing.left} left`;
@@ -1329,7 +1340,7 @@ async function documentTool(a: Args, ctx: Context): Promise<Record<string, unkno
   const shown = (lines: Place[]) => !leftOut(lines, places as number[][]);
   const fields = await ctx.store.paperFields(h, p, d);
   const labeled = capped([
-    ...[dueLine(s?.amount_due, s?.due_date)].filter((x) => x !== undefined),
+    ...[dueLine(s?.amount_due, s?.due_date, inferred(s))].filter((x) => x !== undefined),
     ...(fields?.follow_up ?? []).filter((x) => shown(x.lines)).map(followUpLine),
     ...(fields?.drugs ?? []).filter((x) => shown(x.lines)).map((x) => drugLine(x, x.medicine !== undefined && !(household && gate.heldBack(p, x.medicine)) ? x.medicine : undefined)),
   ]);
