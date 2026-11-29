@@ -378,8 +378,8 @@ describe('the contract a reader of the views must follow (views.json reader, med
 
   it('refuses the whole folder when the views need a newer contract, and reads none of its files instead', async () => {
     await refused(
-      saying('reader-newer', (v) => (v.reader = '0.9.15')),
-      /medrec prepared the household's records for readers that follow its contract of 0\.9\.15 or later, and this connector follows 0\.9\.14's, so it reads none of them/,
+      saying('reader-newer', (v) => (v.reader = '0.9.16')),
+      /medrec prepared the household's records for readers that follow its contract of 0\.9\.16 or later, and this connector follows 0\.9\.15's, so it reads none of them/,
       UPDATE,
     );
   });
@@ -388,9 +388,9 @@ describe('the contract a reader of the views must follow (views.json reader, med
     await refused(
       saying('reader-absent-newer', (v) => {
         delete v.reader;
-        v.medrec = '0.9.15';
+        v.medrec = '0.9.16';
       }),
-      /contract of 0\.9\.15 or later/,
+      /contract of 0\.9\.16 or later/,
       UPDATE,
     );
     await answers(
@@ -403,7 +403,7 @@ describe('the contract a reader of the views must follow (views.json reader, med
 
   it('compares versions as numbers, part by part', async () => {
     for (const newer of ['0.10.0', '1.0.0', '0.9.100']) await refused(saying(`reader-${newer}`, (v) => (v.reader = newer)), new RegExp(`contract of ${newer.replaceAll('.', '\\.')} or later`), UPDATE);
-    for (const older of ['0.9.9', '0.9.10', '0.9.11', '0.9.12', '0.9.13', '0.8.20', MEDREC_CONTRACT]) await answers(saying(`reader-${older}`, (v) => (v.reader = older)));
+    for (const older of ['0.9.9', '0.9.10', '0.9.11', '0.9.12', '0.9.13', '0.9.14', '0.8.20', MEDREC_CONTRACT]) await answers(saying(`reader-${older}`, (v) => (v.reader = older)));
   });
 
   it('refuses a version it cannot read, and says what views.json says', async () => {

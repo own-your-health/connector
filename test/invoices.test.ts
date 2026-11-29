@@ -111,7 +111,7 @@ describe('the pieces', () => {
 
   it("carry a summary bill's amount_due_from from its statement", () => {
     const doc = (id: string, from?: string) => ({ id, path: `${id}.pdf`, doc_type: 'bill', date: '2025-01-02', organization: id, statement: { amount_due: { amount: '10.00', currency: 'USD' }, ...(from === undefined ? {} : { amount_due_from: from }) } });
-    const [a, b] = bills([doc('d_a', 'only_amount'), doc('d_b')] as never, '2025-01-01');
+    const [a, b] = bills([doc('d_a', 'only_amount'), doc('d_b')] as never, [], '2025-01-01');
     expect([a!.amount_due_from, b!.amount_due_from]).toEqual(['only_amount', undefined]);
   });
 

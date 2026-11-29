@@ -8,7 +8,7 @@ import type { DocumentEntry, Household, Json, JsonObject, Note, Person, PersonIn
 import { conditionKey } from './code-names';
 import { HEADING, heads } from './panels';
 import { withoutPapers } from './papers';
-import { memberShare } from './money';
+import { decimal, memberShare, units } from './money';
 import { isExact, isObject } from './numbers';
 import { sourcesOf, type SourceOf } from './sources';
 import { clip, cmpOpt, cmpStr, collapse, day, firstLine, fold, lines, rawOffset, trim } from './text';
@@ -169,6 +169,17 @@ export function recordDetail(r: RecordEntry): string | undefined {
       const from = str(f, 'from');
       if (from !== undefined) return said === undefined ? `from ${from}` : `from ${from}: ${said}`;
       return said;
+    }
+    case 'bill':
+    case 'payment': {
+      // What a source's bill says is owed, and what a payment paid (medrec 0.9.15 and later).
+      const a = f[r.kind === 'bill' ? 'owed' : 'amount'];
+      const amount = isObject(a) ? a.amount : undefined;
+      if (typeof amount !== 'string') return undefined;
+      const u = units(amount);
+      const currency = isObject(a) && typeof a.currency === 'string' ? a.currency : 'USD';
+      const line = `${r.kind === 'bill' ? 'owes' : 'paid'} ${u === undefined ? amount : decimal(u)} ${currency}`;
+      return status === 'cancelled' ? `cancelled: ${line}` : line;
     }
     case 'immunization':
       return fromClaim(r) ? FROM_CLAIM : status;
@@ -402,7 +413,10 @@ export function latestResults(records: RecordEntry[], from: SourceOf): ResultRow
 }
 
 export interface Bill {
-  document: string;
+  /** The statement's id; of a source's bill, its first statement's, absent when it has none. */
+  document?: string;
+  /** A source's bill's record id (medrec 0.9.15 and later). */
+  record?: string;
   title?: string;
   organization?: string;
   statement_date?: string;
@@ -425,15 +439,54 @@ export function owes(amountDue: string): boolean {
   return DECIMAL.test(a) && Number(a) > 0;
 }
 
+/** A source's bill (a `bill` record, medrec 0.9.15 and later), as the summary lists it. */
+export interface SourceBill {
+  record: string;
+  title: string;
+  organization?: string;
+  date?: string;
+  /** What it says is still owed, with two places or four. */
+  amount_due: string;
+  currency: string;
+  status?: string;
+  /** The statements that name it. */
+  papers: readonly string[];
+}
+
+/** A person's `bill` records as the summary lists them; `gone` is what is entered in error. */
+export function sourceBills(records: readonly RecordEntry[], gone: ReadonlySet<string>): SourceBill[] {
+  return records.flatMap((r) => {
+    if (r.kind !== 'bill' || gone.has(r.id)) return [];
+    const owed = r.fields?.owed;
+    const amount = isObject(owed) && typeof owed.amount === 'string' ? units(owed.amount) : undefined;
+    if (amount === undefined) return [];
+    const provider = r.fields?.provider;
+    return [{
+      record: r.id,
+      title: r.display,
+      ...(typeof provider === 'string' ? { organization: provider } : {}),
+      ...(r.date !== null && r.date !== undefined ? { date: r.date } : {}),
+      amount_due: decimal(amount),
+      currency: isObject(owed) && typeof owed.currency === 'string' ? owed.currency : 'USD',
+      ...(r.status !== null && r.status !== undefined ? { status: r.status } : {}),
+      papers: (r.documents ?? []).filter((d) => !gone.has(d)),
+    }];
+  });
+}
+
 /**
- * The newest statement of each account with an amount due over zero, unless
- * bills.json has it `settled` (medrec 0.9.1 and later).
+ * The newest statement of each account with an amount due over zero, and
+ * each of a source's bills by what it says is still owed, newest first,
+ * unless bills.json has it `settled` (medrec 0.9.1 and later). A statement a
+ * source's bill lists is that bill's, not a bill of its own.
  */
-export function bills(documents: DocumentEntry[], today: string, settled: ReadonlySet<string> = new Set()): Bill[] {
+export function bills(documents: DocumentEntry[], ofSource: readonly SourceBill[], today: string, settled: ReadonlySet<string> = new Set()): Bill[] {
+  const papers = new Set(ofSource.flatMap((b) => b.papers));
   const when = (d: DocumentEntry) => d.statement?.statement_date ?? d.date ?? undefined;
   const docs = documents
-    .filter((d) => d.doc_type === 'bill' && (d.same_statement_as === null || d.same_statement_as === undefined) && d.statement)
+    .filter((d) => d.doc_type === 'bill' && (d.same_statement_as === null || d.same_statement_as === undefined) && d.statement && !papers.has(d.id))
     .sort((a, b) => cmpOpt(when(b), when(a)));
+  const whenOf = new Map<string, string | undefined>(docs.map((d) => [d.id, when(d)]));
   const out = new Map<string, Bill>();
   for (const d of docs) {
     const s = d.statement!;
@@ -460,7 +513,25 @@ export function bills(documents: DocumentEntry[], today: string, settled: Readon
       statements: 1,
     });
   }
-  return [...out.values()].filter((b) => owes(b.amount_due) && !settled.has(b.document));
+  const listed = [...out.values()].filter((b) => owes(b.amount_due) && !(b.document !== undefined && settled.has(b.document)));
+  for (const b of ofSource) {
+    const due = `${b.amount_due} ${b.currency}`;
+    if (b.status === 'cancelled' || b.status === 'balanced' || !owes(due) || settled.has(b.record)) continue;
+    whenOf.set(b.record, b.date);
+    listed.push({
+      document: b.papers[0],
+      record: b.record,
+      title: clip(b.title, CLIP),
+      organization: b.organization,
+      statement_date: b.date,
+      amount_due: due,
+      past_due: false,
+      statements: Math.max(b.papers.length, 1),
+    });
+  }
+  // Newest first, as the statements are: a stable sort keeps their order.
+  const key = (b: Bill) => whenOf.get(b.record ?? b.document!);
+  return listed.sort((a, b) => cmpOpt(key(b), key(a)));
 }
 
 export interface SourceRow {
@@ -530,7 +601,7 @@ export function summarize(h: Household, p: Person, idx: PersonIndex, notes: numb
       records.filter((r) => r.kind === 'encounter').map((r) => line(r, from(r))),
       perList,
     ),
-    bills: cut(bills(withoutPapers(idx.documents ?? [], gone), today), perList),
+    bills: cut(bills(withoutPapers(idx.documents ?? [], gone), sourceBills(idx.records ?? [], gone), today), perList),
   };
 }
 

@@ -7,9 +7,9 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.14 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.15 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 782 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 799 recorded calls of `medrec mcp` to
 this connector's answers, to the character. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
@@ -191,7 +191,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
   Drive's own messages.
 - **One public page.** `GET /version` answers anyone, with no sign-in, the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.14"}`. It says nothing of the
+  `{"version": "0.1.0", "medrec_contract": "0.9.15"}`. It says nothing of the
   folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -352,6 +352,20 @@ At the limits:
   not (from 0.9.14: "what was paid equals the share of another visit's claim
   (<event>), so it may not be for this one"). An answer about the whole household that holds that event back says
   so without naming it, where `medrec mcp` names it.
+- **A source's bills.** From medrec 0.9.15 a billing site that gives its bills
+  as FHIR gives each as a `bill` record and each payment as a `payment`
+  record. `kind: "bills"` lists such a bill by its record id, as kind
+  `bill`, from its `bills.json` row: its `detail` is `bill` and then
+  `, cancelled`, `, paid` or `, <left> <currency> left`, and `fields.papers`
+  has the ids of the statements that name it. Such a statement is no bill of
+  its own. The summary lists a source's bill by what it says is still owed,
+  with the id of its first statement, else its record's. The timeline shows a
+  bill as `owes 30.00 USD` and a payment as `paid 20.00 USD`, with
+  `cancelled: ` before a cancelled one. Without a current `bills.json` (with the
+  `bills-not-prepared` warning), `kind: "bills"` lists a source's bills by
+  their records, as owing what each says. When the person is read from views
+  (medrec's or `npm run views`'), whose records name no statements, they come
+  with no `fields.papers` and those statements are listed as papers too.
 - **Inferred amounts.** From medrec 0.9.13 an invoice no label gives an amount
   due for may take its only amount as one (`amount_due_from`). The connector
   says it is inferred, "the invoice's only amount", in the document's
@@ -494,12 +508,15 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.14's. Of views that name a later one, or a value it
+This version follows 0.9.15's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.14's
+a script can check it before a newer medrec writes the views. medrec 0.9.15's
+views name 0.9.15: a connector of an earlier contract would not find a
+source's bills, which `bills.json` keys by record id, so it reads none of them
+and asks to be updated. medrec 0.9.14's
 views name 0.9.14: a connector of an earlier contract would name a member it
 leaves out of an event in the others' `same_visit` and in a `place`
 difference, and would list a portal's messages without their rules, so it

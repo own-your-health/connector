@@ -14,9 +14,10 @@ import { HEADING, heads } from './panels';
 import { withoutPapers } from './papers';
 import { STANDING_KINDS, differ, paperNote, type Line as StandingLine, type Standings } from './standing';
 import { each, mapped, standingRows, type ListRows } from './standing-rows';
-import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type Standing, type Store, type Why } from './store';
+import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
+import { decimal, units } from './money';
 import { isObject } from './numbers';
 import { valueText } from './values';
 import { clip, cmpOpt as cmpOptRaw, cmpStr as cmpS, day, firstLine, fold, printable, trim } from './text';
@@ -41,6 +42,9 @@ import {
   type Listed,
   type Range,
   type ResultRow,
+  owes,
+  sourceBills,
+  type SourceBill,
   type Summary,
   type SummaryLine,
 } from './views';
@@ -396,7 +400,7 @@ function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string
       date: b.statement_date,
       detail: `${b.amount_due} due${inferred(b) !== undefined ? ` (${inferred(b)})` : ''}${b.due_date !== undefined ? ` ${b.due_date}` : ''}${b.past_due ? ', past due' : ''}`,
       source: b.organization,
-      id: b.document,
+      id: b.document ?? b.record,
     })),
   );
   return { person: s.person.name, as_of: s.as_of, counts: s.counts, sources: s.sources.map((x) => ordered(x as unknown as Record<string, unknown>, ['source', 'records', 'newest'])), sections: out };
@@ -434,12 +438,39 @@ async function summaryTool(a: Args, ctx: Context): Promise<Record<string, unknow
  * is cut before they are known: when it holds more than it lists and any is
  * settled, the list is made again from the person's documents.
  */
-async function unsettled(ctx: Context, h: Household, p: Person, b: Summary['bills'], { standing }: Bills): Promise<Summary['bills']> {
+async function unsettled(ctx: Context, h: Household, p: Person, b: Summary['bills'], { standing, sources }: Bills): Promise<Summary['bills']> {
   const settled = new Set([...standing].filter(([, x]) => x.settled).map(([id]) => id));
   if (settled.size === 0) return b;
-  if (b.more === 0) return { items: b.items.filter((x) => !settled.has(x.document)), more: 0 };
-  const papers = withoutPapers(await ctx.store.documents(h, p), allOf(await ctx.store.errors(h, p)));
-  return cut(billsOf(papers, ctx.today, settled), SUMMARY_LINES);
+  // A source's bill is settled under its record, a paper bill under its document.
+  const isSettled = (x: Summary['bills']['items'][number]) => (x.record !== undefined ? settled.has(x.record) : x.document !== undefined && settled.has(x.document));
+  if (b.more === 0) return { items: b.items.filter((x) => !isSettled(x)), more: 0 };
+  const gone = allOf(await ctx.store.errors(h, p));
+  const papers = withoutPapers(await ctx.store.documents(h, p), gone);
+  // A source's bills by their rows, as sourceBills has its records: the views' records do not say which statements name them.
+  const ofSource = sources.flatMap((x): SourceBill[] => {
+    const owed = x.amount_due === undefined ? undefined : units(x.amount_due);
+    if (owed === undefined || gone.has(x.id)) return [];
+    const listed = Array.isArray(x.papers) ? x.papers.filter((d): d is string => typeof d === 'string' && !gone.has(d)) : [];
+    return [{ record: x.id, title: x.title ?? BILL, organization: x.organization, date: x.date, amount_due: decimal(owed), currency: x.currency ?? 'USD', status: x.status, papers: listed }];
+  });
+  return cut(billsOf(papers, ofSource, ctx.today, settled), SUMMARY_LINES);
+}
+
+/** What a source's bill is called where its row names it nothing, as medrec lists it. */
+const BILL = 'Bill';
+
+/**
+ * A person's `bill` records as bills.json rows, for a person without a
+ * current bills.json: by what each says, as medrec's rows are made, without
+ * the payments it knows of. The views' records name no statements.
+ */
+async function sourceRows(ctx: Context, h: Household, p: Person, gone: ReadonlySet<string>): Promise<SourceBillRow[]> {
+  const records: RecordEntry[] = [];
+  for await (const r of ctx.store.records(h, p, 'bill', { range: {}, active: false }, true)) records.push(r);
+  return sourceBills(records, gone).map((b) => {
+    const settled = b.status === 'balanced' || b.status === 'cancelled' || !owes(b.amount_due);
+    return { id: b.record, title: b.title, organization: b.organization, date: b.date, currency: b.currency, status: b.status, settled, left: b.amount_due, amount_due: b.amount_due, ...(b.papers.length > 0 ? { papers: [...b.papers] } : {}) };
+  });
 }
 
 /** A person's plain names of codes; none when they cannot be read, as a label is never worth an answer. */
@@ -811,7 +842,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const recordKind = KINDS[kind];
   const household = person === undefined;
   const left = new LeftOut(household);
-  const hint = kind === 'schedule' ? 'name' : 'person, since/until, active or name';
+  // Only what the kind takes: `active` is refused for messages.
+  const hint = kind === 'schedule' ? 'name' : kind === 'messages' ? 'person, since/until or name' : 'person, since/until, active or name';
   const said: Warning[] = [];
   const gate = (await gateOf(ctx, h, chosen, household, kind))();
   const filterOf = (p: Person): RecordFilter => ({ range: r, active, name, errors: gate.errorsOf(p), parts: gate.parts(p) });
@@ -907,9 +939,12 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
       if (docs === null) continue;
       // What is paid and left on each bill; without bills.json, bills show what their statements asked.
       const of = bills ? await ctx.store.bills(h, p) : undefined;
-      if (of === null) extra.push(billsNotPrepared(p));
       const errors = gate.errorsOf(p) ?? NONE_IN_ERROR;
-      const unpaid = of === null ? new Set(withoutPapers(docs, errors).filter(isBill).map((d) => d.id)) : undefined;
+      // Without it, a source's bills are listed by their records, and a statement one names is not a bill of its own.
+      const fallback = of === null ? await sourceRows(ctx, h, p, errors) : [];
+      const theirs = new Set(fallback.flatMap((b) => (Array.isArray(b.papers) ? b.papers : [])));
+      if (of === null) extra.push(billsNotPrepared(p, fallback.length > 0));
+      const unpaid = of === null ? new Set(withoutPapers(docs, errors).filter((d) => isBill(d) && !theirs.has(d.id)).map((d) => d.id)) : undefined;
       for (const d of docs) {
         // A bill is there by the first of its papers that stands, else to be counted.
         const listed = !bills || (of ? of.standing.has(d.id) || of.lost.has(d.id) : unpaid!.has(d.id) || (isBill(d) && errors.has(d.id)));
@@ -922,6 +957,19 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         const it = documentItem(p.name, d, title, ctx.today, standing, conflict);
         rows.push({ p, it: errors.has(d.id) ? it : { ...it, ...differ(d.says) }, wrong: of?.lost.get(d.id) ? 'paid' : undefined });
       }
+      // A source's own bills (`bill` records, medrec 0.9.15 and later), by their rows.
+      for (const b of of?.sources ?? fallback) {
+        const title = b.title ?? BILL;
+        if (!holdsRange(r, b.date) || !named(title)) continue;
+        const currency = b.currency ?? 'USD';
+        let detail = 'bill';
+        if (b.status === 'cancelled') detail += ', cancelled';
+        else if (b.settled) detail += ', paid';
+        else if (b.left !== undefined) detail += `, ${b.left} ${currency} left`;
+        const papers = b.papers === undefined ? undefined : household ? withoutHeld(gate, p, { papers: b.papers }) : { papers: b.papers };
+        const it: Item = { kind: 'bill', person: p.name, date: b.date, title: clip(title, CLIP), detail, not_shown: notShown(gate.part(p, b.id)), source: b.organization, id: b.id, amount_due: b.amount_due === undefined ? undefined : `${b.amount_due} ${currency}`, doc_type: 'bill' };
+        rows.push({ p, it: papers === undefined ? it : { ...it, fields: papers } });
+      }
     }
   }
   rows.sort((x, y) => (x.group ?? 0) - (y.group ?? 0) || cmpOptS(y.it.date, x.it.date) || cmpS(x.it.title as string, y.it.title as string));
@@ -929,7 +977,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const items = kept.map(({ p, it, members }) => marked(p, it, members));
   const gaps = await addLabels(ctx, h, gate, household, page, items, (i) => {
     const { p, it } = kept[i]!;
-    return { p, printed: it.kind === 'document' ? printedOfDocument(it.source as string | undefined) : [] };
+    // A source's bill prints who billed it, as a paper does.
+    return { p, printed: it.kind === 'document' || it.kind === 'bill' ? printedOfDocument(it.source as string | undefined) : [] };
   });
   return gatedPage(page, gate, chosen, left, household, items, hint, { notes: [...said, ...aside], extra, gaps, bills: kind === 'bills' });
 }
@@ -953,10 +1002,14 @@ async function listRows(ctx: Context, h: Household, p: Person, kind: string, fil
 }
 
 /** The warning for a person whose bills.json this connector cannot read now. */
-function billsNotPrepared(p: Person): Warning {
+function billsNotPrepared(p: Person, ofSource = false): Warning {
+  // A billing site's own bills (medrec 0.9.15 and later) show what each says, and their statements may be listed too.
+  const sources = ofSource
+    ? ` A bill of kind bill is a billing site's own and shows what it says is owed; a statement may list the same bill again, so do not add the two.`
+    : '';
   return {
     code: 'bills-not-prepared',
-    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments may be missing. Tell the user medrec 0.9.1 or later prepares them on its next pass on the household's computer (medrec refresh)`,
+    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments may be missing.${sources} Tell the user medrec ${ofSource ? '0.9.15' : '0.9.1'} or later prepares them on its next pass on the household's computer (medrec refresh)`,
   };
 }
 
