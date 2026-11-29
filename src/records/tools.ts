@@ -721,6 +721,7 @@ const KINDS: Record<string, string | null> = {
   immunizations: 'immunization',
   visits: 'encounter',
   procedures: 'procedure',
+  messages: 'message',
   results: 'result',
   tests: 'result',
   reports: 'report',
@@ -779,6 +780,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   if (kind === 'schedule' && (person === undefined || active || r.since !== undefined || r.until !== undefined)) {
     throw ToolError.usage('kind `schedule` takes a person, and not active, since or until');
   }
+  if (active && kind === 'messages') throw ToolError.usage('active does not apply to kind `messages`: a message is not current or ended');
   if (active && kind === 'events') throw ToolError.usage('active does not apply to kind `events`; status says which are still waiting');
   if (docType !== undefined) {
     if (kind !== 'documents') throw ToolError.usage('doc_type applies to kind `documents` only');
@@ -1085,7 +1087,54 @@ function shownFields(h: Household, judge: Gate, p: Person, fields: JsonObject, h
     if (k === 'members') out.push([k, left], ['private_members', v.length - left.length]);
     else if (left.length > 0) out.push([k, left]);
   }
-  return Object.fromEntries(out);
+  return namingKept(Object.fromEntries(out));
+}
+
+/**
+ * An event's fields with what its members and differences say of a member
+ * left out taken out too (medrec 0.9.14 and later): its id from the others'
+ * `same_visit`, and its value from a difference, which goes with fewer than
+ * two values left. As medrec's `PrivateItems::members`, whose map removes a
+ * member's key by moving its last one into its place; an event's fields keep
+ * their own order.
+ */
+export function namingKept(fields: JsonObject): JsonObject {
+  const members = Array.isArray(fields.members) ? fields.members : [];
+  const kept = new Set(
+    members.flatMap((m) => {
+      if (!isObject(m)) return [];
+      const id = Object.hasOwn(m, 'record') ? m.record : m.document;
+      return typeof id === 'string' ? [id] : [];
+    }),
+  );
+  const out: JsonObject = { ...fields };
+  if (Array.isArray(fields.members)) {
+    out.members = fields.members.map((m) => {
+      if (!isObject(m) || !Array.isArray(m.same_visit)) return m;
+      const ids = m.same_visit.filter((id) => typeof id === 'string' && kept.has(id));
+      return ids.length > 0 ? { ...m, same_visit: ids } : swapRemove(m, 'same_visit');
+    });
+  }
+  if (Array.isArray(fields.differences)) {
+    const diffs = fields.differences.flatMap((d) => {
+      if (!isObject(d) || !Array.isArray(d.values)) return [d];
+      const values = d.values.filter((v) => !isObject(v) || typeof v.record !== 'string' || kept.has(v.record));
+      return values.length > 1 ? [{ ...d, values }] : [];
+    });
+    if (diffs.length > 0) out.differences = diffs;
+    else delete out.differences;
+  }
+  return out;
+}
+
+/** An object without `key`, the last key moved into its place (serde_json's `remove` with `preserve_order`). */
+function swapRemove(o: JsonObject, key: string): JsonObject {
+  const entries = Object.entries(o);
+  const at = entries.findIndex(([k]) => k === key);
+  if (at < 0) return o;
+  const last = entries.pop()!;
+  if (at < entries.length) entries[at] = last;
+  return Object.fromEntries(entries);
 }
 
 const EXPECTED: Record<string, string> = { doctor_claims: "doctors' claims", facility_claim: "the facility's claim", claim: 'a claim', bill: 'a bill' };
@@ -1169,7 +1218,7 @@ function documentItem(person: string, d: DocumentEntry, title: string, today: st
   let detail = label(d.doc_type);
   const how = inferred(s);
   if (how !== undefined) detail += `, amount due ${how}`;
-  if (conflict !== undefined) detail += `, what was paid equals a claim of another visit${conflict === null ? '' : ` (${conflict})`}, not this one's`;
+  if (conflict !== undefined) detail += `, what was paid equals the share of another visit's claim${conflict === null ? '' : ` (${conflict})`}, so it may not be for this one`;
   if (pastDue) detail += ', past due';
   if (settled) detail += ', paid';
   else if (standing?.left !== undefined && s?.amount_due && s.amount_due.amount !== standing.left) detail += `, ${standing.left} left`;

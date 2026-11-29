@@ -54,7 +54,7 @@ describe("an invoice's only amount", () => {
     expect(labeled(LABELLED)).toEqual(['Amount due: 35.00 USD, by 2025-05-31']);
     const list = ofInvoices.find((g) => g.name === 'medrec_records' && g.arguments?.kind === 'bills' && g.arguments.person === 'Robin')!;
     const detail = (id: string) => (list.answer.result.structuredContent.items as { id: string; detail: string }[]).find((x) => x.id === id)?.detail;
-    expect(detail(PAID)).toMatch(new RegExp(`^Bill, amount due ${INFERRED}, what was paid equals a claim of another visit \\(e_[a-z2-7]{20}\\), not this one's, paid$`));
+    expect(detail(PAID)).toMatch(new RegExp(`^Bill, amount due ${INFERRED}, what was paid equals the share of another visit's claim \\(e_[a-z2-7]{20}\\), so it may not be for this one, paid$`));
     expect(detail(OPEN)).toMatch(new RegExp(`^Bill, amount due ${INFERRED}`));
     expect(detail(LABELLED)).not.toMatch(/inferred/);
   });
@@ -91,10 +91,10 @@ describe("a conflict's other visit", () => {
   };
 
   it('is named unless an answer about the whole household holds its event back', async () => {
-    const event = (await detail(undefined, {}))!.match(/another visit \((e_[a-z2-7]{20})\)/)![1]!;
+    const event = (await detail(undefined, {}))!.match(/another visit's claim \((e_[a-z2-7]{20})\)/)![1]!;
     const held: Privacy = { areas: new Map([[event, 'mental_health']]) };
-    expect(await detail(held, {})).toBe(`Bill, amount due ${INFERRED}, what was paid equals a claim of another visit, not this one's, paid`);
-    expect(await detail(held, { person: 'Robin' })).toBe(`Bill, amount due ${INFERRED}, what was paid equals a claim of another visit (${event}), not this one's, paid`);
+    expect(await detail(held, {})).toBe(`Bill, amount due ${INFERRED}, what was paid equals the share of another visit's claim, so it may not be for this one, paid`);
+    expect(await detail(held, { person: 'Robin' })).toBe(`Bill, amount due ${INFERRED}, what was paid equals the share of another visit's claim (${event}), so it may not be for this one, paid`);
     // Whose private items are not known has every bill held back with its event.
     expect(await detail({ areas: new Map(), unknown: { why: 'marks-unreadable' } }, {})).toBeUndefined();
   });

@@ -1,0 +1,389 @@
+{
+  "schema": "medrec-index/v1",
+  "person": "p_robinaaaaaaaaaaaaaaa",
+  "rev": 2,
+  "documents": [],
+  "records": [
+    {
+      "id": "r_galsoxsuh2ktq6btsh6k",
+      "kind": "encounter",
+      "key": "encounter|office visit|2024-06-10",
+      "date": "2024-06-10",
+      "code": {
+        "display": "Office Visit"
+      },
+      "display": "Office Visit",
+      "status": "finished",
+      "fields": {
+        "when": "2024-06-10T13:00:00Z",
+        "class": "ambulatory",
+        "location": "Sample Maplewood Family Practice",
+        "period": {
+          "start": "2024-06-10T13:00:00Z"
+        }
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "north",
+            "fhir_base": "https://north.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Encounter",
+            "id": "enc-n1",
+            "version_id": "1",
+            "last_updated": "2024-07-01T11:00:00Z"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:29Z",
+          "raw_path": "Robin Example/Records/fakeprov-north/Encounter/enc-n1.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    },
+    {
+      "id": "r_rzeecbaafhweblwvokxw",
+      "kind": "encounter",
+      "key": "encounter|office visit|2024-06-20",
+      "date": "2024-06-20",
+      "code": {
+        "display": "Office Visit"
+      },
+      "display": "Office Visit",
+      "status": "finished",
+      "fields": {
+        "when": "2024-06-20T15:00:00Z",
+        "class": "ambulatory",
+        "location": "Sample Maplewood Family Practice",
+        "period": {
+          "start": "2024-06-20T15:00:00Z"
+        }
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "north",
+            "fhir_base": "https://north.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Encounter",
+            "id": "enc-n2",
+            "version_id": "1",
+            "last_updated": "2024-07-01T11:00:00Z"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:29Z",
+          "raw_path": "Robin Example/Records/fakeprov-north/Encounter/enc-n2.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    },
+    {
+      "id": "r_3g655kclhceawuh4r4mh",
+      "kind": "message",
+      "key": "message|id|https://north.example.test/fhir|fakeprov|north|msg-0001|2024-06-11",
+      "date": "2024-06-11",
+      "display": "Example follow-up question",
+      "status": "completed",
+      "fields": {
+        "when": "2024-06-11T14:00:00Z",
+        "sent": "2024-06-11T14:00:00Z",
+        "from": "Dana Sample, MD",
+        "to": [
+          "Robin Example"
+        ],
+        "category": "Visit follow-up",
+        "text": [
+          "\n  \nExample reply about the visit, with a first line long enough that a list row clips it short.\nA second line."
+        ],
+        "attachments": [
+          "Example handout"
+        ],
+        "visit": "r_galsoxsuh2ktq6btsh6k"
+      },
+      "lists": {
+        "Robin Example/Records/fakeprov-north/Communication/msg-0001.json": [
+          "Encounter/enc-n1.json"
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "north",
+            "fhir_base": "https://north.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Communication",
+            "id": "msg-0001"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:29Z",
+          "raw_path": "Robin Example/Records/fakeprov-north/Communication/msg-0001.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    },
+    {
+      "id": "r_ph7smzb67g2edgjnm6zd",
+      "kind": "message",
+      "key": "message|id|https://north.example.test/fhir|fakeprov|north|msg-0002|2024-06-12",
+      "date": "2024-06-12",
+      "display": "Message",
+      "status": "completed",
+      "fields": {
+        "when": "2024-06-12T09:00:00Z",
+        "sent": "2024-06-12T09:00:00Z",
+        "from": "Example Health",
+        "to": [
+          "Robin Example"
+        ],
+        "text": [
+          "Example reminder with no visit named."
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "north",
+            "fhir_base": "https://north.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Communication",
+            "id": "msg-0002"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:29Z",
+          "raw_path": "Robin Example/Records/fakeprov-north/Communication/msg-0002.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    },
+    {
+      "id": "r_on7nflpsg2znaubjpiol",
+      "kind": "message",
+      "key": "message|id|https://north.example.test/fhir|fakeprov|north|msg-0003|2024-06-13",
+      "date": "2024-06-13",
+      "display": "Message",
+      "status": "completed",
+      "fields": {
+        "when": "2024-06-13T10:00:00Z",
+        "received": "2024-06-13T10:00:00Z",
+        "text": [
+          "Example note with no sender."
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "north",
+            "fhir_base": "https://north.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Communication",
+            "id": "msg-0003"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:29Z",
+          "raw_path": "Robin Example/Records/fakeprov-north/Communication/msg-0003.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    },
+    {
+      "id": "r_wgqzmzasgljnq2sqccbo",
+      "kind": "message",
+      "key": "message|id|https://north.example.test/fhir|fakeprov|north|msg-0004|2024-06-21",
+      "date": "2024-06-21",
+      "display": "Example medicine question",
+      "status": "completed",
+      "fields": {
+        "when": "2024-06-21T08:00:00Z",
+        "sent": "2024-06-21T08:00:00Z",
+        "from": "Dana Sample, MD",
+        "to": [
+          "Robin Example"
+        ],
+        "text": [
+          "Started Lexapro"
+        ],
+        "visit": "r_rzeecbaafhweblwvokxw"
+      },
+      "lists": {
+        "Robin Example/Records/fakeprov-north/Communication/msg-0004.json": [
+          "Encounter/enc-n2.json"
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "north",
+            "fhir_base": "https://north.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Communication",
+            "id": "msg-0004"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:29Z",
+          "raw_path": "Robin Example/Records/fakeprov-north/Communication/msg-0004.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    },
+    {
+      "id": "r_ajob4hcmo23ybhyj3kv3",
+      "kind": "message",
+      "key": "message|id|https://north.example.test/fhir|fakeprov|north|msg-0005|2024-06-22",
+      "date": "2024-06-22",
+      "display": "Example attachment only",
+      "status": "completed",
+      "fields": {
+        "when": "2024-06-22T08:00:00Z",
+        "sent": "2024-06-22T08:00:00Z",
+        "from": "Example Health",
+        "attachments": [
+          "Attachment"
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "north",
+            "fhir_base": "https://north.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Communication",
+            "id": "msg-0005"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:29Z",
+          "raw_path": "Robin Example/Records/fakeprov-north/Communication/msg-0005.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    },
+    {
+      "id": "r_5t5pcfg46xktxbvychq6",
+      "kind": "encounter",
+      "key": "encounter|follow up visit|2024-06-10",
+      "date": "2024-06-10",
+      "code": {
+        "display": "Follow-up Visit"
+      },
+      "display": "Follow-up Visit",
+      "status": "finished",
+      "fields": {
+        "when": "2024-06-10T13:40:00Z",
+        "class": "ambulatory",
+        "service_provider": "SAMPLE MAPLEWOOD FAMILY PRACTICE, LLC",
+        "period": {
+          "start": "2024-06-10T13:40:00Z"
+        }
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "east",
+            "fhir_base": "https://east.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Encounter",
+            "id": "enc-e1",
+            "version_id": "1",
+            "last_updated": "2024-07-01T11:00:00Z"
+          },
+          "fetched_at": "2024-07-01T12:00:00Z",
+          "filed_at": "2026-11-29T11:34:30Z",
+          "raw_path": "Robin Example/Records/fakeprov-east/Encounter/enc-e1.json",
+          "filed_by": "medrec 0.9.14"
+        }
+      ]
+    }
+  ],
+  "studies": [],
+  "imports": [
+    {
+      "id": "i_l2qqqycwru7z5ia3uqzm",
+      "source_dir": "Robin Example/Records/fakeprov-north",
+      "stream_sha256": "d2dd256ccc6cd800e880008b20feea33d70eec30d1f369f5cb3b09379b2ba265",
+      "stream_bytes": 3259,
+      "cli": "fakeprov",
+      "cli_version": "0.0.1",
+      "organization": "north",
+      "patient_id": "pat-0001",
+      "pulled_at": "2024-07-01T12:00:00Z",
+      "from_files": false,
+      "imported_at": "2026-11-29T11:34:29Z",
+      "counts": {
+        "Communication": 5,
+        "Encounter": 2,
+        "Patient": 1
+      },
+      "records_added": 7,
+      "records_updated": 0,
+      "records_unchanged": 0,
+      "records_older": 0,
+      "records_not_served": 0,
+      "resources_written": 8,
+      "resources_unchanged": 0,
+      "documents_added": 0
+    },
+    {
+      "id": "i_eodoukcvbf4h7xdpqpfu",
+      "source_dir": "Robin Example/Records/fakeprov-east",
+      "stream_sha256": "1d8980574249505a0bede4345c46eb00c9324628debfb66c85e718dae91cbd57",
+      "stream_bytes": 1081,
+      "cli": "fakeprov",
+      "cli_version": "0.0.1",
+      "organization": "east",
+      "patient_id": "pat-0001",
+      "pulled_at": "2024-07-01T12:00:00Z",
+      "from_files": false,
+      "imported_at": "2026-11-29T11:34:30Z",
+      "counts": {
+        "Encounter": 1,
+        "Patient": 1
+      },
+      "records_added": 1,
+      "records_updated": 0,
+      "records_unchanged": 0,
+      "records_older": 0,
+      "records_not_served": 0,
+      "resources_written": 2,
+      "resources_unchanged": 0,
+      "documents_added": 0
+    }
+  ]
+}

@@ -162,6 +162,14 @@ export function recordDetail(r: RecordEntry): string | undefined {
       }
       return str(f, 'dosage') ?? status;
     }
+    case 'message': {
+      // Who sent it, and the first line it says, at most 80 characters (medrec 0.9.14 and later).
+      const first = Array.isArray(f.text) ? f.text[0] : undefined;
+      const said = typeof first === 'string' ? messageLine(first) : undefined;
+      const from = str(f, 'from');
+      if (from !== undefined) return said === undefined ? `from ${from}` : `from ${from}: ${said}`;
+      return said;
+    }
     case 'immunization':
       return fromClaim(r) ? FROM_CLAIM : status;
     case 'claim': {
@@ -191,6 +199,13 @@ export function recordDetail(r: RecordEntry): string | undefined {
     default:
       return status;
   }
+}
+
+/** A message's first line with any text, trimmed, and clipped at 80 characters with `…` after them. */
+function messageLine(text: string): string {
+  const line = trim(lines(text).find((l) => trim(l) !== '') ?? '');
+  const chars = Array.from(line);
+  return chars.length > 80 ? `${chars.slice(0, 80).join('')}…` : line;
 }
 
 /** `q` is the record's code, or words of its name, case-insensitive. */

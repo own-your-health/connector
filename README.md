@@ -7,9 +7,9 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.13 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.14 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 763 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 782 recorded calls of `medrec mcp` to
 this connector's answers, to the character. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
@@ -17,7 +17,7 @@ medrec's views alone, and without those an answer differs as said below.
 |---|---|
 | `medrec_summary` | The household's people; with `person`, their current medicines, conditions, allergies, vaccines, latest results, recent visits and bills |
 | `medrec_search` | Every document, record, study and note holding all the query's words |
-| `medrec_records` | One kind of record (medications, results, tests, visits, claims, bills, documents, notes, the timeline…), filtered and paged; `events`: what happened, one per visit, ER trip, stay or fill, with what the household owes; `bills`: whether each is paid, or what is left; `schedule`: a person's vaccine schedule |
+| `medrec_records` | One kind of record (medications, results, tests, visits, messages, claims, bills, documents, notes, the timeline…), filtered and paged; `events`: what happened, one per visit, ER trip, stay or fill, with what the household owes; `bills`: whether each is paid, or what is left; `schedule`: a person's vaccine schedule |
 | `medrec_document` | A document's extracted text, a part at a time, and what it labels: a bill's amount due, follow-ups and drugs |
 
 Records, documents, events and imaging studies about mental health,
@@ -33,7 +33,9 @@ An event that is not private can have a private record or document. Where an
 event's `fields` list its members (with `response_format: "detailed"`, or by
 its id), an answer about the whole household leaves those out of `members`,
 which can then be empty, and names no private event it is linked to or could
-join: `links` or `could_join` is absent when nothing is left of it.
+join: `links` or `could_join` is absent when nothing is left of it. Nor do
+the other members (`same_visit`) or the event's `differences` name a member left
+out, and a difference with one value left goes.
 `fields.private_members`, a number, says how many members were left out. It is
 absent when none were. An answer about one person lists all of that person's
 own. Another person's private document or event is in no answer about the
@@ -189,7 +191,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
   Drive's own messages.
 - **One public page.** `GET /version` answers anyone, with no sign-in, the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.13"}`. It says nothing of the
+  `{"version": "0.1.0", "medrec_contract": "0.9.14"}`. It says nothing of the
   folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -347,7 +349,8 @@ At the limits:
   warning on `kind: "bills"`, and in the summary as medrec 0.9.0 showed
   them. From medrec 0.9.13 a bill whose payment equals the share of another
   visit's claim says so in its `detail`, naming that visit's event, paid or
-  not. An answer about the whole household that holds that event back says
+  not (from 0.9.14: "what was paid equals the share of another visit's claim
+  (<event>), so it may not be for this one"). An answer about the whole household that holds that event back says
   so without naming it, where `medrec mcp` names it.
 - **Inferred amounts.** From medrec 0.9.13 an invoice no label gives an amount
   due for may take its only amount as one (`amount_due_from`). The connector
@@ -491,13 +494,16 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.13's. Of views that name a later one, or a value it
+This version follows 0.9.14's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.13's
-views name 0.9.13: a connector of an earlier contract would show an inferred
+a script can check it before a newer medrec writes the views. medrec 0.9.14's
+views name 0.9.14: a connector of an earlier contract would name a member it
+leaves out of an event in the others' `same_visit` and in a `place`
+difference, and would list a portal's messages without their rules, so it
+reads none of them and asks to be updated. medrec 0.9.13's views name 0.9.13: a connector of an earlier contract would show an inferred
 amount due as one the paper labels, and a bill paid another visit's share as
 its own visit's, so it reads none of them and asks to be updated. Update the
 connector before the household's medrec. medrec 0.9.12's views name 0.9.11, so

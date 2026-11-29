@@ -6161,6 +6161,152 @@
       "arguments": {
         "query": "specimen"
       }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "messages"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "messages",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "messages",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "messages",
+        "name": "reminder"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "messages",
+        "active": true
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "messages",
+        "since": "2024-06-12",
+        "until": "2024-06-13"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "messages",
+        "person": "Robin",
+        "limit": 2
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "visits"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "visits",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_summary",
+      "arguments": {}
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "reminder"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Lexapro"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Lexapro",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "messages",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Maplewood"
+      }
     }
   ]
 }
