@@ -1,0 +1,1 @@
+{"schema":"medrec-standing/v1","person":"p_robinaaaaaaaaaaaaaaa","sources":["Example Health"],"order":{"medication":["r_prescriptionaaaaaaa"]},"records":{"r_prescriptionaaaaaaa":{"kind":"medication","is":"current","line":"http://www.nlm.nih.gov/research/umls/rxnorm|000001","words":[{"source":0,"read":"2024-12-02","is":"current","status":"active"}]}}}

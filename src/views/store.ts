@@ -10,6 +10,7 @@
 
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
+import { MEDICINES_SCHEMA, type MedicinesView } from '../records/medicines';
 import { ToolError } from '../mcp/errors';
 import { MEDREC_CONTRACT } from '../version';
 import { NO_NAMES, codeNamesOf, type CodeNames, type CodeNamesView } from '../records/code-names';
@@ -177,6 +178,7 @@ const DEPENDS = {
   'code-names.json': ['marks', 'provider_state'],
   'providers.json': ['marks', 'provider_state'],
   'schedule.json': ['marks', 'provider_state'],
+  'medicines.json': ['marks', 'provider_state'],
 } as const satisfies Record<string, readonly (keyof typeof MADE_FROM)[]>;
 
 /** private.json as a reader needs it (medrec-private/v1). */
@@ -454,6 +456,11 @@ export class ViewsStore implements Store {
   async bills(h: Household, p: Person): Promise<Bills | null> {
     const got = await this.derived<BillsView>(h, p, 'bills.json', BILLS_SCHEMA);
     return 'not' in got ? null : billsOf(got.view);
+  }
+
+  async medicines(h: Household, p: Person): Promise<MedicinesView | null> {
+    const got = await this.derived<MedicinesView>(h, p, 'medicines.json', MEDICINES_SCHEMA);
+    return 'not' in got ? null : got.view;
   }
 
   async codeNames(h: Household, p: Person): Promise<CodeNames> {

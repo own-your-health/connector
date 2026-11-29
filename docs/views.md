@@ -16,10 +16,11 @@ so readers read it as it is.
 The reference writer is `src/views/write.ts`. Its output for the demo folder,
 the large synthetic folder and medrec's own folder for provider labels, with
 the views only medrec makes as it wrote them for each (`events.json`,
-`bills.json`, `private.json`, `code-names.json`, `providers.json` and
-`standing.json`, in `test/fixtures`), and all of medrec's own views for its thirteen
+`bills.json`, `private.json`, `code-names.json`, `providers.json`,
+`standing.json` and `medicines.json`, in `test/fixtures`), and all of medrec's own views for its fourteen
 other folders (`words`, `errors`, `given`, `questionnaires`, `child`, `parts`,
-`vaccines`, `fills`, `papers`, `schedule`, `invoices`, `messages` and `payments`), answer all the recorded calls
+`vaccines`, `fills`, `papers`, `schedule`, `invoices`, `messages`, `payments` and
+`refills`, medrec's `medicines`), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
@@ -67,6 +68,7 @@ views/<person id>/providers.json          medrec 0.9.7 on; medrec's own, below
 views/<person id>/standing.json           medrec 0.9.9 on; medrec's own, below
 views/<person id>/search-parts.json       medrec 0.9.9 on; medrec's own, below
 views/<person id>/schedule.json           medrec 0.9.12 on; medrec's own, below
+views/<person id>/medicines.json          medrec 0.9.18 on; medrec's own, below
 ```
 
 `views/` is at the top of the records folder, beside `household.json`. A
@@ -94,7 +96,7 @@ MD5 (hex) of each source file, exactly as stored, that the views were made
 from, and of every view it describes:
 
 ```json
-{"schema":"medrec-views/v2","medrec":"0.9.17","reader":"0.9.15","household":"<md5>",
+{"schema":"medrec-views/v2","medrec":"0.9.18","reader":"0.9.18","household":"<md5>",
  "people":{"p_…":{"index":"<md5>","text":"<md5>", …,
                   "files":{"summary.json":"<md5>","records-result-0.json":"<md5>", …}}}}
 ```
@@ -114,12 +116,13 @@ vaccine and of a fill, below; from 0.9.13, `amount_due_from` of a bill's
 statement and `conflict` of a bill (`documents.json`, `bills.json` and
 `summary.json`, below); from 0.9.14, `same_visit` and `place` differences in
 `events.json`, and `message` records; from 0.9.15, a source's bills in
-`bills.json`, keyed by record id. medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and name 0.9.15. This connector follows 0.9.17's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+`bills.json`, keyed by record id; from 0.9.18, `medicines.json`, whose private
+fills a reader leaves out one by one. medrec 0.9.12 added none, and named
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.18's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
-`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.15).
+`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.18).
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -753,6 +756,27 @@ summary. With `active`, it reads all of the person's records of the kind, since
 a line's records may be of any date. Without a current `standing.json` it lists
 by status, as views from 0.9.8 and earlier are, and says nothing of sources
 that differ.
+
+## `medicines.json` (medrec 0.9.18 and later)
+
+Each of a person's medicines with its prescriptions and fills, and what they
+work out to, in medrec's layout `medrec-medicines/v1` (medrec's
+`docs/data-contract.md`, "Medicines"). The reference writer here does not write
+it. It is current as `private.json` is: by `overrides`, `linked`, `marks` and
+`provider_state`.
+
+On each item of `kind: "medications"` whose record is one of a medicine's
+`records` or fills, the connector adds medrec's fields after the record's own:
+`derived` (`runs_out`, `next_refill`, `gaps`, `paid_by_year`), and in a
+detailed answer `fills` (always, even empty) and `changes` (when there are
+any). An answer about the whole household takes `derived.open` without its
+`changes` and `name` as `derived` and its `changes` as `changes`, says nothing
+of a medicine with `private: true`, leaves out a fill the view marks private or
+whose `record`, `claim` or `also_claims` it holds back, and removes a fill's
+`prescription` that names a private prescription or one it holds back. An
+answer about one person has them all, without `derived.open`. Keys removed keep
+medrec's order, which moves the last key into the removed key's place. Without
+a current `medicines.json` the items have none of these fields.
 
 ## `schedule.json` (medrec 0.9.12 and later)
 

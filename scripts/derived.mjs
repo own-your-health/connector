@@ -26,7 +26,7 @@ import { OWN, TABLED, ownFolder } from './own-folder.mjs';
 import { synth } from './synth.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
-const VIEWS = ['events.json', 'bills.json', 'private.json', 'providers.json', 'standing.json'];
+const VIEWS = ['events.json', 'bills.json', 'private.json', 'providers.json', 'standing.json', 'medicines.json'];
 const OPTIONAL = new Set(['providers.json']);
 
 const scratch = mkdtempSync(join(tmpdir(), 'derived-'));

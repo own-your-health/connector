@@ -1,0 +1,6 @@
+Examplomycin 10 mg tablet
+request Example Prescriber 1 tablet daily 3 2024-01-05 2025-01-05 urn:example:rx|0000101 Examplomycin 10 mg tablet
+dispense Example Pharmacy Examplomycin 10 mg tablet 00000-0001-01 30 TAB 30 MedicationRequest/rx-1 5.00 USD 20.00 USD Example Plan Examplomycin 20 mg tablet · Example Pharmacy
+Example Pharmacy Example Health Plan pharmacy pharmacy 1 http://www.nlm.nih.gov/research/umls/rxnorm 000001 30 1 Generic 5.00 USD 18.00 USD Examplomycin 20 mg tablet
+dispense Example Store Pharmacy Examplomycin 20 mg tablet 14 TAB 14 #rx Example Prescriber Example Prescriber 1 urn:example:rx|0000202 2024-03-20 Examplomycin 20 mg tablet
+dispense 30 

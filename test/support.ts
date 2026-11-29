@@ -9,6 +9,7 @@ import { HAY_ITEMS, ITEMS_HEADER, VIEWS_INDEX, personDir, storedName, type SlimS
 import type { Household, JsonObject, Person, PersonIndex } from '../src/records/model';
 import { sourcesOf } from '../src/records/sources';
 import { fold, wordStarts } from '../src/records/text';
+import type { MedicinesView } from '../src/records/medicines';
 import { standingsOf, type StandingView, type Standings } from '../src/records/standing';
 import { line, type Summary } from '../src/records/views';
 import type { Privacy } from '../src/records/private';
@@ -133,7 +134,7 @@ export class MemoryD1 {
  * The views only medrec makes, each in test/fixtures/<view>/<folder>/<person id>.json
  * (scripts/derived.mjs; code-names.json is not rebuilt, see its README).
  */
-export const DERIVED = ['events.json', 'bills.json', 'private.json', 'code-names.json', 'providers.json', 'standing.json'] as const;
+export const DERIVED = ['events.json', 'bills.json', 'private.json', 'code-names.json', 'providers.json', 'standing.json', 'medicines.json'] as const;
 
 /** A summary's `standing`, as medrec writes it: what standing.json has as current or on hold, in its order. */
 function standingLines(h: Household, p: Person, idx: PersonIndex, v: StandingView): Summary['standing'] {
@@ -147,7 +148,8 @@ function standingLines(h: Household, p: Person, idx: PersonIndex, v: StandingVie
 /**
  * Gives views this connector wrote what medrec adds beside them: each
  * person's events.json (0.9.0), bills.json and private.json (0.9.1),
- * code-names.json (0.9.4), providers.json (0.9.7) and standing.json (0.9.9),
+ * code-names.json (0.9.4), providers.json (0.9.7), standing.json (0.9.9) and
+ * medicines.json (0.9.18),
  * from test/fixtures/<view>/`folder` as medrec wrote them for that folder,
  * stored under content-addressed names and listed in `files`, the summary's
  * `standing` and what is `in_error`, and the `overrides`, `marks`,
@@ -208,7 +210,7 @@ export function addCodeNames(root: string, folder: 'records' | 'large'): void {
 /**
  * The files read whole, with what only medrec's views say beside them: the
  * private items, bill standing, provider labels and the sources' words medrec
- * wrote for `folder` (test/fixtures/private, bills, providers and standing). The parity test's files pass,
+ * wrote for `folder` (test/fixtures/private, bills, providers, standing and medicines). The parity test's files pass,
  * so it checks the tools' answers from the files, privacy and payments
  * included, against medrec's.
  */
@@ -222,7 +224,7 @@ export class RawWithDerived extends RawStore {
     super(folder);
   }
 
-  private fixture<T>(view: 'private' | 'bills' | 'code-names' | 'providers' | 'standing', p: Person): T | undefined {
+  private fixture<T>(view: 'private' | 'bills' | 'code-names' | 'providers' | 'standing' | 'medicines', p: Person): T | undefined {
     const index = this.root === undefined ? undefined : join(this.root, VIEWS_INDEX);
     const sum = index !== undefined && existsSync(index) ? (JSON.parse(readFileSync(index, 'utf8')) as ViewsIndex).people[p.id]?.files[`${view}.json`] : undefined;
     const file = sum !== undefined ? join(this.root!, personDir(p.id) + storedName(`${view}.json`, sum)) : join(import.meta.dirname, 'fixtures', view, this.which, `${p.id}.json`);
@@ -247,6 +249,10 @@ export class RawWithDerived extends RawStore {
   override async providerLabels(_h: Household, p: Person): Promise<LabelsFile | null> {
     const v = this.fixture<ProvidersView>('providers', p);
     return v ? { size: JSON.stringify(v).length, read: async () => providerLabelsOf(v, p.id) } : null;
+  }
+
+  override async medicines(_h: Household, p: Person): Promise<MedicinesView | null> {
+    return this.fixture<MedicinesView>('medicines', p) ?? null;
   }
 
   override async standings(_h: Household, p: Person): Promise<Standings | null> {
