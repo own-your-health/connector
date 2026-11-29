@@ -392,6 +392,8 @@ export interface Bill {
   organization?: string;
   statement_date?: string;
   amount_due: string;
+  /** The statement's, where the amount due is an invoice's only amount (medrec 0.9.13 and later). */
+  amount_due_from?: string;
   due_date?: string;
   past_due: boolean;
   statements: number;
@@ -437,6 +439,7 @@ export function bills(documents: DocumentEntry[], today: string, settled: Readon
       organization: d.organization ?? undefined,
       statement_date: s.statement_date ?? undefined,
       amount_due: `${s.amount_due.amount} ${s.amount_due.currency}`,
+      ...(s.amount_due_from !== undefined && s.amount_due_from !== null ? { amount_due_from: s.amount_due_from } : {}),
       due_date: s.due_date ?? undefined,
       past_due: s.due_date !== null && s.due_date !== undefined && cmpStr(s.due_date, today) < 0,
       statements: 1,

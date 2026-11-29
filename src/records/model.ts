@@ -132,6 +132,8 @@ export interface Statement {
   amount_due?: Amount | null;
   due_date?: string | null;
   account?: string | null;
+  /** Where `amount_due` was read from when no label gives it: `only_amount`, an invoice's only amount (medrec 0.9.13 and later); a value not known is inferred too. */
+  amount_due_from?: string | null;
 }
 
 export interface DocumentEntry {

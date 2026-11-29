@@ -235,7 +235,9 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
             expect(g.answer.error).toEqual({ code: -32602, message: unknownTool(g.name) });
             return;
           }
-          const want = asTheConnectorSays(g, over === 'views' ? asTheViewsSay(g, g.answer.result!) : g.answer.result!);
+          const asTheViews = over === 'views' ? asTheViewsSay(g, g.answer.result!) : g.answer.result!;
+          // Another writer's views are medrec's own, which give medrec's no-schedule message.
+          const want = over === 'views' && process.env.VIEWS_WRITER ? asTheViews : asTheConnectorSays(g, asTheViews);
           expect(ours).not.toBeNull();
           if (over === 'files' && g.name === 'medrec_records' && g.arguments?.kind === 'events' && JSON.stringify(ours!.content) !== JSON.stringify(want.content)) {
             expect(ours!.isError).toBe(true);

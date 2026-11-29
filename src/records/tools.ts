@@ -21,7 +21,7 @@ import { isObject } from './numbers';
 import { valueText } from './values';
 import { clip, cmpOpt as cmpOptRaw, cmpStr as cmpS, day, firstLine, fold, printable, trim } from './text';
 import { NO_MEDREC, NO_TABLES, scheduleRows } from './schedule';
-import { capped, drugLine, dueLine, followUpLine, leftOut, type Place } from './fields';
+import { capped, drugLine, dueLine, followUpLine, inferred, leftOut, type Place } from './fields';
 import {
   CLIP,
   FROM_CLAIM,
@@ -394,7 +394,7 @@ function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string
     s.bills.items.map((b) => ({
       name: b.title ?? 'Bill',
       date: b.statement_date,
-      detail: `${b.amount_due} due${b.due_date !== undefined ? ` ${b.due_date}` : ''}${b.past_due ? ', past due' : ''}`,
+      detail: `${b.amount_due} due${inferred(b) !== undefined ? ` (${inferred(b)})` : ''}${b.due_date !== undefined ? ` ${b.due_date}` : ''}${b.past_due ? ', past due' : ''}`,
       source: b.organization,
       id: b.document,
     })),
@@ -1159,6 +1159,9 @@ function documentItem(person: string, d: DocumentEntry, title: string, today: st
   const settled = standing?.settled === true;
   const pastDue = !settled && due !== undefined && cmpS(due, today) < 0;
   let detail = label(d.doc_type);
+  const how = inferred(s);
+  if (how !== undefined) detail += `, amount due ${how}`;
+  if (standing?.conflict !== undefined) detail += `, what was paid equals a claim of another visit (${standing.conflict}), not this one's`;
   if (pastDue) detail += ', past due';
   if (settled) detail += ', paid';
   else if (standing?.left !== undefined && s?.amount_due && s.amount_due.amount !== standing.left) detail += `, ${standing.left} left`;
@@ -1329,7 +1332,7 @@ async function documentTool(a: Args, ctx: Context): Promise<Record<string, unkno
   const shown = (lines: Place[]) => !leftOut(lines, places as number[][]);
   const fields = await ctx.store.paperFields(h, p, d);
   const labeled = capped([
-    ...[dueLine(s?.amount_due, s?.due_date)].filter((x) => x !== undefined),
+    ...[dueLine(s?.amount_due, s?.due_date, inferred(s))].filter((x) => x !== undefined),
     ...(fields?.follow_up ?? []).filter((x) => shown(x.lines)).map(followUpLine),
     ...(fields?.drugs ?? []).filter((x) => shown(x.lines)).map((x) => drugLine(x, x.medicine !== undefined && !(household && gate.heldBack(p, x.medicine)) ? x.medicine : undefined)),
   ]);

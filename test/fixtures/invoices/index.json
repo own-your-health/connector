@@ -1,0 +1,289 @@
+{
+ "schema": "medrec-index/v1",
+ "person": "p_robinaaaaaaaaaaaaaaa",
+ "rev": 3,
+ "documents": [
+  {
+   "id": "d_invoicepaidaaaaaaaaa",
+   "path": "Robin Example/Papers/2024/d_invoicepaidaaaaaaaaa.pdf",
+   "sha256": "d_invoicepaidaaaaaaaaa",
+   "md5": "d_invoicepaidaaaaaaaaa",
+   "size": 10,
+   "media_type": "application/pdf",
+   "title": "Invoice",
+   "doc_type": "bill",
+   "date": "2024-11-05",
+   "organization": "Example Lab Services",
+   "filed_at": "2025-06-04T10:00:00Z",
+   "origin": {
+    "kind": "file",
+    "action": "copied"
+   },
+   "text": {
+    "chars": 156
+   },
+   "statement": {
+    "amount_due": {
+     "amount": "60.00",
+     "currency": "USD"
+    },
+    "phone": "555-010-0177",
+    "amount_due_from": "only_amount"
+   },
+   "provenance": {
+    "source": {
+     "kind": "fhir",
+     "cli": "fakeprov",
+     "organization_id": "north",
+     "fhir_base": "https://north.example.test/fhir"
+    },
+    "method": "fhir-api",
+    "fetched_at": "2025-06-02T10:00:00Z",
+    "filed_at": "2025-06-04T10:00:00Z",
+    "raw_path": "Robin Example/Records/north/DocumentReference/d_invoicepaidaaaaaaaaa.json",
+    "filed_by": "medrec 0.9.12"
+   }
+  },
+  {
+   "id": "d_invoiceopenaaaaaaaaa",
+   "path": "Robin Example/Papers/2025/d_invoiceopenaaaaaaaaa.pdf",
+   "sha256": "d_invoiceopenaaaaaaaaa",
+   "md5": "d_invoiceopenaaaaaaaaa",
+   "size": 10,
+   "media_type": "application/pdf",
+   "title": "Invoice",
+   "doc_type": "bill",
+   "date": "2025-03-02",
+   "organization": "Sample Pathology Group",
+   "filed_at": "2025-06-04T10:00:00Z",
+   "origin": {
+    "kind": "file",
+    "action": "copied"
+   },
+   "text": {
+    "chars": 245
+   },
+   "statement": {
+    "amount_due": {
+     "amount": "80.00",
+     "currency": "USD"
+    },
+    "phone": "555-010-0177",
+    "amount_due_from": "only_amount"
+   },
+   "provenance": {
+    "source": {
+     "kind": "fhir",
+     "cli": "fakeprov",
+     "organization_id": "north",
+     "fhir_base": "https://north.example.test/fhir"
+    },
+    "method": "fhir-api",
+    "fetched_at": "2025-06-02T10:00:00Z",
+    "filed_at": "2025-06-04T10:00:00Z",
+    "raw_path": "Robin Example/Records/north/DocumentReference/d_invoiceopenaaaaaaaaa.json",
+    "filed_by": "medrec 0.9.12"
+   }
+  },
+  {
+   "id": "d_invoiceappliedaaaaaa",
+   "path": "Robin Example/Papers/2025/d_invoiceappliedaaaaaa.pdf",
+   "sha256": "d_invoiceappliedaaaaaa",
+   "md5": "d_invoiceappliedaaaaaa",
+   "size": 10,
+   "media_type": "application/pdf",
+   "title": "Invoice",
+   "doc_type": "bill",
+   "date": "2025-04-08",
+   "organization": "Example Specimen Lab",
+   "filed_at": "2025-06-04T10:00:00Z",
+   "origin": {
+    "kind": "file",
+    "action": "copied"
+   },
+   "text": {
+    "chars": 176
+   },
+   "statement": {
+    "phone": "555-010-0177"
+   },
+   "provenance": {
+    "source": {
+     "kind": "fhir",
+     "cli": "fakeprov",
+     "organization_id": "north",
+     "fhir_base": "https://north.example.test/fhir"
+    },
+    "method": "fhir-api",
+    "fetched_at": "2025-06-02T10:00:00Z",
+    "filed_at": "2025-06-04T10:00:00Z",
+    "raw_path": "Robin Example/Records/north/DocumentReference/d_invoiceappliedaaaaaa.json",
+    "filed_by": "medrec 0.9.12"
+   }
+  },
+  {
+   "id": "d_statementaaaaaaaaaaa",
+   "path": "Robin Example/Papers/2025/d_statementaaaaaaaaaaa.pdf",
+   "sha256": "d_statementaaaaaaaaaaa",
+   "md5": "d_statementaaaaaaaaaaa",
+   "size": 10,
+   "media_type": "application/pdf",
+   "title": "Statement",
+   "doc_type": "bill",
+   "date": "2025-05-01",
+   "organization": "Example Imaging Center",
+   "filed_at": "2025-06-04T10:00:00Z",
+   "origin": {
+    "kind": "file",
+    "action": "copied"
+   },
+   "text": {
+    "chars": 120
+   },
+   "statement": {
+    "statement_date": "2025-05-01",
+    "amount_due": {
+     "amount": "35.00",
+     "currency": "USD"
+    },
+    "due_date": "2025-05-31",
+    "account": "0000123"
+   },
+   "provenance": {
+    "source": {
+     "kind": "fhir",
+     "cli": "fakeprov",
+     "organization_id": "north",
+     "fhir_base": "https://north.example.test/fhir"
+    },
+    "method": "fhir-api",
+    "fetched_at": "2025-06-02T10:00:00Z",
+    "filed_at": "2025-06-04T10:00:00Z",
+    "raw_path": "Robin Example/Records/north/DocumentReference/d_statementaaaaaaaaaaa.json",
+    "filed_by": "medrec 0.9.12"
+   }
+  }
+ ],
+ "records": [
+  {
+   "id": "r_earlierclaimaaaaaaaa",
+   "kind": "claim",
+   "key": "claim|r_earlierclaimaaaaaaaa",
+   "date": "2024-09-10",
+   "code": {
+    "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+    "code": "professional",
+    "display": "Professional"
+   },
+   "display": "Office visit · Example Family Practice",
+   "status": "active",
+   "fields": {
+    "when": "2024-09-10",
+    "provider": "Example Family Practice",
+    "insurer": "Example Health Plan",
+    "outcome": "complete",
+    "billable_period": {
+     "start": "2024-09-10",
+     "end": "2024-09-10"
+    },
+    "type": "Professional",
+    "use": "claim",
+    "category": "visit",
+    "amounts": {
+     "billed": {
+      "amount": "200.00",
+      "currency": "USD"
+     },
+     "allowed": {
+      "amount": "120.00",
+      "currency": "USD"
+     },
+     "plan_paid": {
+      "amount": "60.00",
+      "currency": "USD"
+     },
+     "you_owe": {
+      "amount": "60.00",
+      "currency": "USD"
+     }
+    }
+   },
+   "provenance": [
+    {
+     "source": {
+      "kind": "fhir",
+      "cli": "fakeprov",
+      "organization_id": "north",
+      "fhir_base": "https://north.example.test/fhir"
+     },
+     "method": "fhir-api",
+     "fetched_at": "2025-06-02T10:00:00Z",
+     "filed_at": "2025-06-04T10:00:00Z",
+     "raw_path": "Robin Example/Records/north/ExplanationOfBenefit/r_earlierclaimaaaaaaaa.json",
+     "filed_by": "medrec 0.9.12"
+    }
+   ]
+  },
+  {
+   "id": "r_dayonlyclaimaaaaaaaa",
+   "kind": "claim",
+   "key": "claim|r_dayonlyclaimaaaaaaaa",
+   "date": "2024-11-05",
+   "code": {
+    "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+    "code": "professional",
+    "display": "Professional"
+   },
+   "display": "Office visit · Example Family Practice",
+   "status": "active",
+   "fields": {
+    "when": "2024-11-05",
+    "provider": "Example Family Practice",
+    "insurer": "Example Health Plan",
+    "outcome": "complete",
+    "billable_period": {
+     "start": "2024-11-05",
+     "end": "2024-11-05"
+    },
+    "type": "Professional",
+    "use": "claim",
+    "category": "visit",
+    "amounts": {
+     "billed": {
+      "amount": "200.00",
+      "currency": "USD"
+     },
+     "allowed": {
+      "amount": "120.00",
+      "currency": "USD"
+     },
+     "plan_paid": {
+      "amount": "100.00",
+      "currency": "USD"
+     },
+     "you_owe": {
+      "amount": "20.00",
+      "currency": "USD"
+     }
+    }
+   },
+   "provenance": [
+    {
+     "source": {
+      "kind": "fhir",
+      "cli": "fakeprov",
+      "organization_id": "north",
+      "fhir_base": "https://north.example.test/fhir"
+     },
+     "method": "fhir-api",
+     "fetched_at": "2025-06-02T10:00:00Z",
+     "filed_at": "2025-06-04T10:00:00Z",
+     "raw_path": "Robin Example/Records/north/ExplanationOfBenefit/r_dayonlyclaimaaaaaaaa.json",
+     "filed_by": "medrec 0.9.12"
+    }
+   ]
+  }
+ ],
+ "studies": [],
+ "imports": []
+}

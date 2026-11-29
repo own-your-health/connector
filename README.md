@@ -7,9 +7,9 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.12 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.13 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 750 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 763 recorded calls of `medrec mcp` to
 this connector's answers, to the character. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
@@ -188,7 +188,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
   Drive's own messages.
 - **One public page.** `GET /version` answers anyone, with no sign-in, the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.12"}`. It says nothing of the
+  `{"version": "0.1.0", "medrec_contract": "0.9.13"}`. It says nothing of the
   folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -344,7 +344,13 @@ At the limits:
   the summary leaves it out. A person without a current `bills.json` has
   their bills listed as their statements asked, with a `bills-not-prepared`
   warning on `kind: "bills"`, and in the summary as medrec 0.9.0 showed
-  them.
+  them. From medrec 0.9.13 a bill whose payment equals the share of another
+  visit's claim says so in its `detail`, naming that visit's event, paid or
+  not.
+- **Inferred amounts.** From medrec 0.9.13 an invoice no label gives an amount
+  due for may take its only amount as one (`amount_due_from`). The connector
+  says it is inferred, "the invoice's only amount", in the document's
+  amount-due line, a bill's `detail` and the summary's bill line.
 - **Over 10 ms of CPU.** Cloudflare ends the request, and the assistant
   reports a failed call. Asking again usually succeeds, as warm calls parse
   nothing.
@@ -483,15 +489,19 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.12's. Of views that name a later one, or a value it
+This version follows 0.9.13's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.12's
-views name 0.9.11, so a connector of 0.9.11's contract reads them: it gives a
-bill's `amount_due` and `due_date` and no other `labeled` line, and has no
-`kind: "schedule"`. A connector from before 0.9.11's contract reads 0.9.11's
+a script can check it before a newer medrec writes the views. medrec 0.9.13's
+views name 0.9.13: a connector of an earlier contract would show an inferred
+amount due as one the paper labels, and a bill paid another visit's share as
+its own visit's, so it reads none of them and asks to be updated. Update the
+connector before the household's medrec. medrec 0.9.12's views name 0.9.11, so
+a connector of 0.9.11's contract reads them: it gives a bill's `amount_due` and
+`due_date` and no other `labeled` line, and has no `kind: "schedule"`. A
+connector from before 0.9.11's contract reads 0.9.11's
 views, and shows a vaccine that only a claim tells of as a record of it, and a
 claim's fill as the pharmacy's: update the connector first.
 

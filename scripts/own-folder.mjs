@@ -1,12 +1,13 @@
 // Writes the folder of test/fixtures/words, test/fixtures/errors,
 // test/fixtures/given, test/fixtures/questionnaires, test/fixtures/parts,
-// test/fixtures/vaccines, test/fixtures/fills or test/fixtures/papers (medrec's
+// test/fixtures/vaccines, test/fixtures/fills, test/fixtures/papers (medrec's
 // own fixtures for what each source says of a condition, an allergy or a
 // medicine, for what is entered in error, for what a source gave and no item
 // shows, for what a questionnaire asks, for what of an open item is private, for
 // the vaccines and the fills that claims tell of, and for the follow-ups and
-// drugs papers label) as medrec reads it, with the views medrec wrote for it
-// when `views`. All are of the household in test/fixtures/words. `child` is
+// drugs papers label) or test/fixtures/invoices (an invoice's only amount and
+// a bill paid another visit's share) as medrec reads it, with the views medrec
+// wrote for it when `views`. All are of the household in test/fixtures/words. `child` is
 // test/fixtures/questionnaires in a child's chart, born as in medrec's own tests,
 // and `schedule` test/fixtures/vaccines of a person born as in medrec's own test
 // of a schedule. The folders in TABLED are read by a medrec that keeps the
@@ -18,7 +19,7 @@ import { join } from 'node:path';
 const FIXTURES = join(import.meta.dirname, '../test/fixtures');
 const HOUSEHOLD = join(FIXTURES, 'words/household.json');
 
-export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule'];
+export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule', 'invoices'];
 export const TABLED = ['vaccines', 'schedule'];
 
 /** The fixtures a folder's files are, and when its people were born. */

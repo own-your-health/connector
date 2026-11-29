@@ -1,0 +1,16 @@
+{
+  "schema": "medrec-marks/v1",
+  "person": "p_robinaaaaaaaaaaaaaaa",
+  "payments": [
+    {
+      "id": "o_jmfvyqvjbsf3ud3zepfj",
+      "document": "d_invoicepaidaaaaaaaaa",
+      "on": "2024-11-20",
+      "amount": {
+        "amount": "60.00",
+        "currency": "USD"
+      },
+      "at": "2026-11-29T07:51:36Z"
+    }
+  ]
+}

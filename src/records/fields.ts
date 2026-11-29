@@ -83,13 +83,21 @@ export function leftOut(lines: readonly Place[], places: readonly (readonly numb
 }
 
 /** A bill's amount due and its due date as a line. */
-export function dueLine(amount: Amount | null | undefined, due: string | null | undefined): string | undefined {
-  const a = amount ? `${amount.amount} ${amount.currency}` : undefined;
+export function dueLine(amount: Amount | null | undefined, due: string | null | undefined, inferred?: string): string | undefined {
+  const a = amount ? `${amount.amount} ${amount.currency}${inferred !== undefined ? ` (${inferred})` : ''}` : undefined;
   const d = due ?? undefined;
   if (a !== undefined && d !== undefined) return `Amount due: ${a}, by ${d}`;
   if (a !== undefined) return `Amount due: ${a}`;
   if (d !== undefined) return `Due by ${d}`;
   return undefined;
+}
+
+/** What medrec says of an amount due no label gives (medrec 0.9.13 and later). */
+export const INFERRED = "inferred: the invoice's only amount";
+
+/** How a statement's amount due was had, when no label gives it: any `amount_due_from` says it is inferred. */
+export function inferred(s: { amount_due_from?: string | null } | null | undefined): string | undefined {
+  return s?.amount_due_from !== undefined && s.amount_due_from !== null ? INFERRED : undefined;
 }
 
 const HOW = { printed: 'as printed', relative: "from the paper's date", resolved: 'printed with no year' } as const;

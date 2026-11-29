@@ -204,14 +204,14 @@ export function privacyOf(view: PrivateView): Privacy {
 }
 
 /** bills.json as a reader needs it (medrec-bills/v1). */
-export type BillsView = { bills?: Record<string, { settled?: unknown; left?: unknown }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
+export type BillsView = { bills?: Record<string, { settled?: unknown; left?: unknown; conflict?: { event?: unknown } | null }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
 
 /** What bills.json gives of a person's bills, by document id. */
 export function billsOf(view: BillsView): Bills {
   const gone = new Map(Object.entries(view.in_error ?? {}));
   const kept = (id: string) => gone.get(id)?.not_applied ?? [];
   return {
-    standing: new Map(Object.entries(view.bills ?? {}).map(([id, b]) => [id, { settled: b.settled === true, ...(typeof b.left === 'string' ? { left: b.left } : {}) }])),
+    standing: new Map(Object.entries(view.bills ?? {}).map(([id, b]) => [id, { settled: b.settled === true, ...(typeof b.left === 'string' ? { left: b.left } : {}), ...(typeof b.conflict?.event === 'string' ? { conflict: b.conflict.event } : {}) }])),
     lost: new Map([...gone].filter(([, g]) => g.as === 'bill').map(([id]) => [id, kept(id).some((x) => x.from === 'household')])),
     kept: (paper) => {
       const of = gone.get(paper)?.bill;
