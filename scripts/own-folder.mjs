@@ -21,7 +21,7 @@ import { join } from 'node:path';
 const FIXTURES = join(import.meta.dirname, '../test/fixtures');
 const HOUSEHOLD = join(FIXTURES, 'words/household.json');
 
-export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule', 'invoices', 'messages', 'payments'];
+export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule', 'invoices', 'messages', 'payments', 'refills'];
 export const TABLED = ['vaccines', 'schedule'];
 
 /** The fixtures a folder's files are, and when its people were born. */

@@ -20,6 +20,7 @@ import type { Folder } from './folder';
 import { heads } from './panels';
 import type { Parts } from './parts';
 import type { Privacy } from './private';
+import type { MedicinesView } from './medicines';
 import type { LabelsFile } from './provider-labels';
 import type { NoSchedule, ScheduleView } from './schedule';
 import type { Standings } from './standing';
@@ -204,6 +205,8 @@ export interface Store {
   privacy(h: Household, p: Person): Promise<Privacy>;
   /** The person's bills (bills.json, medrec 0.9.1 and later); null when not known. */
   bills(h: Household, p: Person): Promise<Bills | null>;
+  /** What the person's medicines work out to (medicines.json, medrec 0.9.18 and later); null when missing or stale. */
+  medicines(h: Household, p: Person): Promise<MedicinesView | null>;
   /** The plain names of the person's condition codes (code-names.json, medrec 0.9.4 and later); none when missing or stale. */
   codeNames(h: Household, p: Person): Promise<CodeNames>;
   /** Who the providers the person's items print are (providers.json, medrec 0.9.7 and later), to read; null when missing or stale. */
@@ -375,6 +378,11 @@ export class RawStore implements Store {
 
   /** So are payments. */
   async bills(_h: Household, _p: Person): Promise<Bills | null> {
+    return null;
+  }
+
+  /** And what their medicines work out to. */
+  async medicines(_h: Household, _p: Person): Promise<MedicinesView | null> {
     return null;
   }
 

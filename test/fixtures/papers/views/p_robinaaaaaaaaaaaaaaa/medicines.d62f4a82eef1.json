@@ -1,0 +1,1 @@
+{"schema":"medrec-medicines/v1","person":"p_robinaaaaaaaaaaaaaaa","medicines":[{"line":"http://hl7.org/fhir/sid/ndc|00000-0001-01","name":"Exampleprofen 200 mg tablet","records":["r_exampleprofenaaaaaaa"],"prescriptions":[],"fills":[]}]}

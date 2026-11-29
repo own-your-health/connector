@@ -6,12 +6,13 @@ export const VERSION = '0.1.0';
  * views whose `reader` (views.json) is this one or older, and GET /version
  * says it.
  */
-export const MEDREC_CONTRACT = '0.9.17';
+export const MEDREC_CONTRACT = '0.9.18';
 
 /**
  * The oldest medrec contract a reader must follow to read the views this
- * connector's own script writes (their `reader`): what medrec of the contract
- * above writes in its own. What is newer in its views is in files and fields
- * a reader of this one does not read.
+ * connector's own script writes (their `reader`). It is the one medrec names
+ * for what this script writes too, and no newer than medrec names for its own:
+ * medrec 0.9.18 names 0.9.18 for medicines.json, which this script does not
+ * write, so a connector of an older contract still reads its views.
  */
 export const VIEWS_READER = '0.9.15';

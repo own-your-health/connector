@@ -6439,6 +6439,103 @@
       "arguments": {
         "query": "Sample Clinic East"
       }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "medications"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "medications",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "medications",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "medications",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "medications",
+        "person": "Robin",
+        "active": true
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "medications",
+        "name": "Examplomycin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "medications",
+        "person": "Robin",
+        "limit": 1
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "claims",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Examplomycin"
+      }
+    },
+    {
+      "folder": "refills",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "Examplomycin",
+        "person": "Robin"
+      }
     }
   ]
 }

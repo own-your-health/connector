@@ -17,8 +17,9 @@ import { each, mapped, standingRows, type ListRows } from './standing-rows';
 import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
+import { medicineFields } from './medicines';
 import { decimal, units } from './money';
-import { isObject } from './numbers';
+import { isObject, removed } from './numbers';
 import { valueText } from './values';
 import { clip, cmpOpt as cmpOptRaw, cmpStr as cmpS, day, firstLine, fold, printable, trim } from './text';
 import { NO_MEDREC, NO_TABLES, scheduleRows } from './schedule';
@@ -72,7 +73,7 @@ const NOTE_CLIP = 2_000;
 
 /** medrec's own server instructions, after the standard ones (pk-cli-mcp `instructions`). */
 const MEDREC_INSTRUCTIONS =
-  'medrec keeps the household\'s medical records, imported from patient portals and insurers and filed from scans, in one folder; these tools read it and change nothing. Start with medrec_summary; medrec_search finds anything by its words. For what happened or what it cost, use medrec_records kind events: one item per visit, ER trip, stay, test or fill, with the household\'s share. Items about mental health, reproductive or sexual health or substance use carry private, with its area: an answer about the whole household leaves them out and its warnings say how many, and leaves such lines out of a claim, an event or a paper\'s text, which not_shown or hint says; they are in answers about that person, or that name the item. Keep them out of anything shared. Give the date and source of each fact you use, and say when the records do not answer the question. Each result carries its lab\'s own reference range and flag, and labs may report one test in different units. provider_labels say who a printed provider is, beside the source\'s words: call a likely one likely and give its evidence, and say where a phone is from. standing is what a condition, an allergy or a medicine is by all of its sources, and says has each source\'s word and the day it was read: where sources differ, give each word and choose none. For decisions about care, suggest the user ask their clinician.';
+  'medrec keeps the household\'s medical records, imported from patient portals and insurers and filed from scans, in one folder; these tools read it and change nothing. Start with medrec_summary; medrec_search finds anything by its words. For what happened or what it cost, use medrec_records kind events: one item per visit, ER trip, stay, test or fill, with the household\'s share. Items about mental health, reproductive or sexual health or substance use carry private, with its area: an answer about the whole household leaves them out and its warnings say how many, and leaves such lines out of a claim, an event or a paper\'s text, which not_shown or hint says; they are in answers about that person, or that name the item. Keep them out of anything shared. Give the date and source of each fact you use, and say when the records do not answer the question. Each result carries its lab\'s own reference range and flag, and labs may report one test in different units. provider_labels say who a printed provider is, beside the source\'s words: call a likely one likely and give its evidence, and say where a phone is from. standing is what a condition, an allergy or a medicine is by all of its sources, and says has each source\'s word and the day it was read: where sources differ, give each word and choose none. A medicine\'s fields.derived (runs_out, next_refill, gaps, paid_by_year) is worked out by medrec from its fills, not said by a pharmacy: say so, and never call a refill due or overdue. For decisions about care, suggest the user ask their clinician.';
 
 export const SERVER: ServerInfo & { host: string } = {
   host: "through the open-source Own Your Health connector, running in the household's own Cloudflare account, which reads their records folder in Google Drive with their own Google sign-in",
@@ -868,6 +869,11 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
       ),
     );
     const tagged = chosen.map((p, i) => tag(p, left.rows(p, lists[i]!.rows)));
+    // What each medicine works out to, on each of its items (medicines.json, medrec 0.9.18 and later).
+    const medicines =
+      recordKind === 'medication'
+        ? new Map(await Promise.all(chosen.map(async (p) => [p.id, medicineFields(await left.of(p, () => ctx.store.medicines(h, p), null), household, detailed, (id) => gate.heldBack(p, id))] as const)))
+        : undefined;
     const found = await takeMerged(
       tagged,
       (a, b) => a.x.group - b.x.group || order(a.x.record, b.x.record),
@@ -875,7 +881,9 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
       ({ p, x }) => keep(p, { id: x.record.id, title: clip(x.record.display, CLIP) }),
       ({ p, x }) => {
         const it = recordItem(p.name, x.record, detailed);
-        if (household && detailed) it.fields = withoutHeld(gate, p, x.record.fields ?? {});
+        const more = medicines?.get(p.id)?.get(x.record.id);
+        if (more !== undefined) it.fields = { ...((it.fields as JsonObject | undefined) ?? {}), ...more };
+        if (household && it.fields !== undefined) it.fields = withoutHeld(gate, p, it.fields as JsonObject);
         // Its words say its status, each source's.
         return marked(p, x.standing !== undefined ? { ...it, status: undefined, standing: x.standing, says: x.says } : { ...it, ...differ(x.record.says) });
       },
@@ -1165,7 +1173,7 @@ export function namingKept(fields: JsonObject): JsonObject {
     out.members = fields.members.map((m) => {
       if (!isObject(m) || !Array.isArray(m.same_visit)) return m;
       const ids = m.same_visit.filter((id) => typeof id === 'string' && kept.has(id));
-      return ids.length > 0 ? { ...m, same_visit: ids } : swapRemove(m, 'same_visit');
+      return ids.length > 0 ? { ...m, same_visit: ids } : removed(m, 'same_visit');
     });
   }
   if (Array.isArray(fields.differences)) {
@@ -1180,15 +1188,6 @@ export function namingKept(fields: JsonObject): JsonObject {
   return out;
 }
 
-/** An object without `key`, the last key moved into its place (serde_json's `remove` with `preserve_order`). */
-function swapRemove(o: JsonObject, key: string): JsonObject {
-  const entries = Object.entries(o);
-  const at = entries.findIndex(([k]) => k === key);
-  if (at < 0) return o;
-  const last = entries.pop()!;
-  if (at < entries.length) entries[at] = last;
-  return Object.fromEntries(entries);
-}
 
 const EXPECTED: Record<string, string> = { doctor_claims: "doctors' claims", facility_claim: "the facility's claim", claim: 'a claim', bill: 'a bill' };
 const EVENT_FIELDS = ['confidence', 'money', 'members', 'expected', 'differences', 'links', 'could_join', 'in_error', 'not_applied'] as const;
