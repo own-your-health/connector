@@ -66,6 +66,10 @@ describe("medrec's answers", () => {
     const person = event({ kind: 'events', person: 'Robin', response_format: 'detailed' });
     const roles = (e: Item) => (e.fields!.members as Member[]).map((m) => m.role);
     expect(roles(person).filter((r) => r === 'bill' || r === 'payment')).toEqual(['bill', 'payment', 'payment']);
+    const bill = items({ kind: 'bills', person: 'Robin' }).find((i) => Array.isArray(i.fields?.papers))!;
+    const [statement] = bill.fields!.papers as string[];
+    expect((person.fields!.members as Member[]).find((m) => m.document === statement)).toMatchObject({ role: 'paper', kind: 'bill' });
+    expect((person.fields!.members as Member[]).find((m) => m.record === bill.id)).toMatchObject({ role: 'bill' });
     const whole = event({ kind: 'events', response_format: 'detailed' });
     expect(roles(whole).filter((r) => r === 'payment')).toEqual(['payment']);
     expect(whole.fields!.private_members).toBe(1);
