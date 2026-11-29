@@ -94,7 +94,7 @@ MD5 (hex) of each source file, exactly as stored, that the views were made
 from, and of every view it describes:
 
 ```json
-{"schema":"medrec-views/v2","medrec":"0.9.15","reader":"0.9.15","household":"<md5>",
+{"schema":"medrec-views/v2","medrec":"0.9.16","reader":"0.9.15","household":"<md5>",
  "people":{"p_…":{"index":"<md5>","text":"<md5>", …,
                   "files":{"summary.json":"<md5>","records-result-0.json":"<md5>", …}}}}
 ```
@@ -115,7 +115,7 @@ statement and `conflict` of a bill (`documents.json`, `bills.json` and
 `summary.json`, below); from 0.9.14, `same_visit` and `place` differences in
 `events.json`, and `message` records; from 0.9.15, a source's bills in
 `bills.json`, keyed by record id. medrec 0.9.12 added none, and named
-0.9.11. This connector follows 0.9.15's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+0.9.11; 0.9.16 added none, and names 0.9.15. This connector follows 0.9.16's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
