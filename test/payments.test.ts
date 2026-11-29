@@ -95,6 +95,15 @@ describe('the bills and payments', () => {
       const got = (await callTool('medrec_records', args, { store: store(), today: golden.as_of }))!.structuredContent as { items: Item[] };
       expect(got.items).toEqual(open(items(args)));
     });
+    it(`are listed as bills from ${from}, without medrec's bills.json, by their records`, async () => {
+      const args = { kind: 'bills', person: 'Robin' };
+      const got = (await callTool('medrec_records', args, { store: store(), today: golden.as_of }))!.structuredContent as { items: Item[]; warnings?: { code: string }[] };
+      const want = open(items(args));
+      // The views' records name no statements, so there the statement is listed too, as a paper.
+      if (from === 'the files') expect(got.items).toEqual(want);
+      else expect(got.items.filter((i) => i.kind === 'bill')).toEqual(want.map(({ fields: _, ...i }) => i));
+      expect(got.warnings?.map((w) => w.code)).toContain('bills-not-prepared');
+    });
     it(`are in the summary from ${from} as medrec lists them`, async () => {
       const got = (await callTool('medrec_summary', { person: 'Robin' }, { store: store(), today: golden.as_of }))!.structuredContent as { summary: { sections: Section[] } };
       expect(got.summary.sections.find((s) => s.section === 'bills')).toEqual({ ...billSection({ person: 'Robin' }), items: open(billSection({ person: 'Robin' }).items) });

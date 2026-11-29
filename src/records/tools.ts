@@ -14,7 +14,7 @@ import { HEADING, heads } from './panels';
 import { withoutPapers } from './papers';
 import { STANDING_KINDS, differ, paperNote, type Line as StandingLine, type Standings } from './standing';
 import { each, mapped, standingRows, type ListRows } from './standing-rows';
-import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type Standing, type Store, type Why } from './store';
+import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
 import { decimal, units } from './money';
@@ -42,6 +42,8 @@ import {
   type Listed,
   type Range,
   type ResultRow,
+  owes,
+  sourceBills,
   type SourceBill,
   type Summary,
   type SummaryLine,
@@ -442,15 +444,33 @@ async function unsettled(ctx: Context, h: Household, p: Person, b: Summary['bill
   // A source's bill is settled under its record, a paper bill under its document.
   const isSettled = (x: Summary['bills']['items'][number]) => (x.record !== undefined ? settled.has(x.record) : x.document !== undefined && settled.has(x.document));
   if (b.more === 0) return { items: b.items.filter((x) => !isSettled(x)), more: 0 };
-  const papers = withoutPapers(await ctx.store.documents(h, p), allOf(await ctx.store.errors(h, p)));
-  // A source's bills by their rows: the views' records do not say which statements name them.
+  const gone = allOf(await ctx.store.errors(h, p));
+  const papers = withoutPapers(await ctx.store.documents(h, p), gone);
+  // A source's bills by their rows, as sourceBills has its records: the views' records do not say which statements name them.
   const ofSource = sources.flatMap((x): SourceBill[] => {
     const owed = x.amount_due === undefined ? undefined : units(x.amount_due);
-    if (owed === undefined) return [];
-    const listed = Array.isArray(x.papers) ? x.papers.filter((d): d is string => typeof d === 'string') : [];
-    return [{ record: x.id, title: x.title ?? '', organization: x.organization, date: x.date, amount_due: decimal(owed), currency: x.currency ?? 'USD', status: x.status, papers: listed }];
+    if (owed === undefined || gone.has(x.id)) return [];
+    const listed = Array.isArray(x.papers) ? x.papers.filter((d): d is string => typeof d === 'string' && !gone.has(d)) : [];
+    return [{ record: x.id, title: x.title ?? BILL, organization: x.organization, date: x.date, amount_due: decimal(owed), currency: x.currency ?? 'USD', status: x.status, papers: listed }];
   });
   return cut(billsOf(papers, ofSource, ctx.today, settled), SUMMARY_LINES);
+}
+
+/** What a source's bill is called where its row names it nothing, as medrec lists it. */
+const BILL = 'Bill';
+
+/**
+ * A person's `bill` records as bills.json rows, for a person without a
+ * current bills.json: by what each says, as medrec's rows are made, without
+ * the payments it knows of. The views' records name no statements.
+ */
+async function sourceRows(ctx: Context, h: Household, p: Person, gone: ReadonlySet<string>): Promise<SourceBillRow[]> {
+  const records: RecordEntry[] = [];
+  for await (const r of ctx.store.records(h, p, 'bill', { range: {}, active: false }, true)) records.push(r);
+  return sourceBills(records, gone).map((b) => {
+    const settled = b.status === 'balanced' || b.status === 'cancelled' || !owes(b.amount_due);
+    return { id: b.record, title: b.title, organization: b.organization, date: b.date, currency: b.currency, status: b.status, settled, left: b.amount_due, amount_due: b.amount_due, ...(b.papers.length > 0 ? { papers: [...b.papers] } : {}) };
+  });
 }
 
 /** A person's plain names of codes; none when they cannot be read, as a label is never worth an answer. */
@@ -921,7 +941,10 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
       const of = bills ? await ctx.store.bills(h, p) : undefined;
       if (of === null) extra.push(billsNotPrepared(p));
       const errors = gate.errorsOf(p) ?? NONE_IN_ERROR;
-      const unpaid = of === null ? new Set(withoutPapers(docs, errors).filter(isBill).map((d) => d.id)) : undefined;
+      // Without it, a source's bills are listed by their records, and a statement one names is not a bill of its own.
+      const fallback = of === null ? await sourceRows(ctx, h, p, errors) : [];
+      const theirs = new Set(fallback.flatMap((b) => (Array.isArray(b.papers) ? b.papers : [])));
+      const unpaid = of === null ? new Set(withoutPapers(docs, errors).filter((d) => isBill(d) && !theirs.has(d.id)).map((d) => d.id)) : undefined;
       for (const d of docs) {
         // A bill is there by the first of its papers that stands, else to be counted.
         const listed = !bills || (of ? of.standing.has(d.id) || of.lost.has(d.id) : unpaid!.has(d.id) || (isBill(d) && errors.has(d.id)));
@@ -935,8 +958,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         rows.push({ p, it: errors.has(d.id) ? it : { ...it, ...differ(d.says) }, wrong: of?.lost.get(d.id) ? 'paid' : undefined });
       }
       // A source's own bills (`bill` records, medrec 0.9.15 and later), by their rows.
-      for (const b of of?.sources ?? []) {
-        const title = b.title ?? 'Bill';
+      for (const b of of?.sources ?? fallback) {
+        const title = b.title ?? BILL;
         if (!holdsRange(r, b.date) || !named(title)) continue;
         const currency = b.currency ?? 'USD';
         let detail = 'bill';
