@@ -60,6 +60,23 @@ describe("medrec's answers", () => {
     expect(items({ kind: 'bills' }).map((i) => i.id)).not.toContain(held!.id);
   });
 
+  it("put a source's bill, its statement and its payments in the visit's event, and leave a private payment out of an answer about the whole household", () => {
+    type Member = { role?: string; kind: string; record?: string; document?: string };
+    const event = (args: Record<string, unknown>) => items(args).find((e) => (e.fields?.members as Member[]).some((m) => m.role === 'bill'))!;
+    const person = event({ kind: 'events', person: 'Robin', response_format: 'detailed' });
+    const roles = (e: Item) => (e.fields!.members as Member[]).map((m) => m.role);
+    expect(roles(person).filter((r) => r === 'bill' || r === 'payment')).toEqual(['bill', 'payment', 'payment']);
+    const bill = items({ kind: 'bills', person: 'Robin' }).find((i) => Array.isArray(i.fields?.papers))!;
+    const [statement] = bill.fields!.papers as string[];
+    expect((person.fields!.members as Member[]).find((m) => m.document === statement)).toMatchObject({ role: 'paper', kind: 'bill' });
+    expect((person.fields!.members as Member[]).find((m) => m.record === bill.id)).toMatchObject({ role: 'bill' });
+    const whole = event({ kind: 'events', response_format: 'detailed' });
+    expect(roles(whole).filter((r) => r === 'payment')).toEqual(['payment']);
+    expect(whole.fields!.private_members).toBe(1);
+    const held = items({ kind: 'timeline', person: 'Robin' }).find((i) => i.kind === 'payment' && i.private !== undefined)!;
+    expect((whole.fields!.members as Member[]).map((m) => m.record)).not.toContain(held.id);
+  });
+
   it('show bills and payments on the timeline by their amounts', () => {
     const details = items({ kind: 'timeline', person: 'Robin' })
       .filter((i) => i.kind === 'bill' || i.kind === 'payment')

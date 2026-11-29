@@ -94,7 +94,7 @@ MD5 (hex) of each source file, exactly as stored, that the views were made
 from, and of every view it describes:
 
 ```json
-{"schema":"medrec-views/v2","medrec":"0.9.16","reader":"0.9.15","household":"<md5>",
+{"schema":"medrec-views/v2","medrec":"0.9.17","reader":"0.9.15","household":"<md5>",
  "people":{"p_…":{"index":"<md5>","text":"<md5>", …,
                   "files":{"summary.json":"<md5>","records-result-0.json":"<md5>", …}}}}
 ```
@@ -115,7 +115,7 @@ statement and `conflict` of a bill (`documents.json`, `bills.json` and
 `summary.json`, below); from 0.9.14, `same_visit` and `place` differences in
 `events.json`, and `message` records; from 0.9.15, a source's bills in
 `bills.json`, keyed by record id. medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 added none, and names 0.9.15. This connector follows 0.9.16's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+0.9.11; 0.9.16 and 0.9.17 added none, and name 0.9.15. This connector follows 0.9.17's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
@@ -592,6 +592,10 @@ list out of each `same_visit` (and the key, when none is left), and their
 values out of each difference, which goes when fewer than two values are left
 (and `differences`, when no difference is). A member's keys keep medrec's
 order, which moves its last key into the place of a `same_visit` it removes.
+From medrec 0.9.17 a source's bill and payment are members too, with `role`
+`bill` and `payment` (rules `B1` and `B3`), a cancelled bill's with
+`cancelled: true`, and a statement such a bill lists is in its event. They are
+held back and counted in `private_members` as any member is.
 
 Items of someone whose private items are not known, or who is no longer in the
 household, are left out the same way. In an answer about the event's person the
