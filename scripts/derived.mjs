@@ -4,7 +4,7 @@
 // test/fixtures/<view>/large/<person id>.json over `scripts/synth.mjs`, and
 // test/fixtures/<view>/labels/<person id>.json over test/fixtures/labels, for each
 // of events.json, bills.json, private.json, providers.json (which a person
-// with no labelled provider has none of) and standing.json, byte for byte as
+// with no labelled provider has none of), standing.json and medicines.json, byte for byte as
 // `medrec views write` wrote them, and test/fixtures/<name>/views/, all of what it
 // wrote for each of OWN (scripts/own-folder.mjs), from a medrec that keeps the
 // invented vaccine schedule of medrec's tests for those in TABLED

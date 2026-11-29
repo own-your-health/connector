@@ -19,7 +19,7 @@ import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, pri
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
 import { medicineFields } from './medicines';
 import { decimal, units } from './money';
-import { isObject } from './numbers';
+import { isObject, removed } from './numbers';
 import { valueText } from './values';
 import { clip, cmpOpt as cmpOptRaw, cmpStr as cmpS, day, firstLine, fold, printable, trim } from './text';
 import { NO_MEDREC, NO_TABLES, scheduleRows } from './schedule';
@@ -1173,7 +1173,7 @@ export function namingKept(fields: JsonObject): JsonObject {
     out.members = fields.members.map((m) => {
       if (!isObject(m) || !Array.isArray(m.same_visit)) return m;
       const ids = m.same_visit.filter((id) => typeof id === 'string' && kept.has(id));
-      return ids.length > 0 ? { ...m, same_visit: ids } : swapRemove(m, 'same_visit');
+      return ids.length > 0 ? { ...m, same_visit: ids } : removed(m, 'same_visit');
     });
   }
   if (Array.isArray(fields.differences)) {
@@ -1188,15 +1188,6 @@ export function namingKept(fields: JsonObject): JsonObject {
   return out;
 }
 
-/** An object without `key`, the last key moved into its place (serde_json's `remove` with `preserve_order`). */
-function swapRemove(o: JsonObject, key: string): JsonObject {
-  const entries = Object.entries(o);
-  const at = entries.findIndex(([k]) => k === key);
-  if (at < 0) return o;
-  const last = entries.pop()!;
-  if (at < entries.length) entries[at] = last;
-  return Object.fromEntries(entries);
-}
 
 const EXPECTED: Record<string, string> = { doctor_claims: "doctors' claims", facility_claim: "the facility's claim", claim: 'a claim', bill: 'a bill' };
 const EVENT_FIELDS = ['confidence', 'money', 'members', 'expected', 'differences', 'links', 'could_join', 'in_error', 'not_applied'] as const;

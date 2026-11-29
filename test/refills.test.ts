@@ -12,9 +12,9 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ownFolder } from '../scripts/own-folder.mjs';
 import { ParsedCache } from '../src/records/folder';
-import { medicineFields, swapRemove, type MedicinesView } from '../src/records/medicines';
+import { medicineFields, type MedicinesView } from '../src/records/medicines';
 import type { JsonObject } from '../src/records/model';
-import { parseExact } from '../src/records/numbers';
+import { parseExact, removed } from '../src/records/numbers';
 import { callTool } from '../src/records/tools';
 import { ViewsStore } from '../src/views/store';
 import { folderAt } from './support';
@@ -83,7 +83,7 @@ describe('the pieces', () => {
   it("take derived.open for the household, without its changes and name, keeping medrec's key order", () => {
     const got = medicineFields(view({ records: ['r_a'], derived, fills: [] }), true, true, none).get('r_a')!;
     expect(got).toEqual({ derived: { runs_out: '2024-03-15', gaps: [] }, fills: [], changes: [{ what: 'dose' }] });
-    expect(Object.keys(swapRemove({ a: 1, b: 2, c: 3, d: 4 }, 'b'))).toEqual(['a', 'd', 'c']);
+    expect(Object.keys(removed({ a: 1, b: 2, c: 3, d: 4 }, 'b'))).toEqual(['a', 'd', 'c']);
   });
 
   it("leave out of the household's fills one private by the view or by a mark since, and a private prescription a fill names", () => {

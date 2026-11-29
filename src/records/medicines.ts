@@ -3,7 +3,7 @@
 // medicine's items: medrec's src/mcp.rs `medicine_fields`.
 
 import type { Json, JsonObject } from './model';
-import { isObject } from './numbers';
+import { isObject, removed } from './numbers';
 
 /** medicines.json as a reader needs it. */
 export interface MedicinesView {
@@ -12,16 +12,6 @@ export interface MedicinesView {
 }
 
 export const MEDICINES_SCHEMA = 'medrec-medicines/v1';
-
-/** serde_json's `Map::remove` with `preserve_order`: the last key moves into the removed key's place. */
-export function swapRemove(o: JsonObject, key: string): JsonObject {
-  const entries = Object.entries(o);
-  const at = entries.findIndex(([k]) => k === key);
-  if (at === -1) return o;
-  const last = entries.pop()!;
-  if (at < entries.length) entries[at] = last;
-  return Object.fromEntries(entries);
-}
 
 const ids = (v: Json | undefined): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
@@ -45,9 +35,9 @@ export function medicineFields(view: MedicinesView | null, household: boolean, d
     if (household) {
       const open = isObject(derived) ? derived.open : undefined;
       changes = isObject(open) ? open.changes : undefined;
-      derived = isObject(open) ? swapRemove(swapRemove(open, 'changes'), 'name') : open;
+      derived = isObject(open) ? removed(removed(open, 'changes'), 'name') : open;
     } else if (isObject(derived)) {
-      derived = swapRemove(derived, 'open');
+      derived = removed(derived, 'open');
     }
     const f: JsonObject = {};
     if (isObject(derived) && Object.keys(derived).length > 0) f.derived = derived;
@@ -60,7 +50,7 @@ export function medicineFields(view: MedicinesView | null, household: boolean, d
         if (!isObject(x)) return [x];
         if (!shown(x)) return [];
         const named = typeof x.prescription === 'string' ? x.prescription : undefined;
-        return [household && named !== undefined && (held(named) || privateRx.has(named)) ? swapRemove(x, 'prescription') : x];
+        return [household && named !== undefined && (held(named) || privateRx.has(named)) ? removed(x, 'prescription') : x];
       });
       if (Array.isArray(changes) && changes.length > 0) f.changes = changes;
     }

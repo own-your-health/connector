@@ -122,7 +122,9 @@ fills a reader leaves out one by one. medrec 0.9.12 added none, and named
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
-`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.18).
+`reader` 0.9.15 (`VIEWS_READER`): the oldest contract whose content it writes.
+It writes no `medicines.json`, so its views do not name 0.9.18, and a
+connector of 0.9.15's to 0.9.17's contract still reads them.
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -455,7 +457,7 @@ matching rules. Its layout, `medrec-events/v1`, is medrec's, in medrec's
 It is stored and listed in `files` like every view. Each person's entry in
 `views.json` also gives what else their events were made from, and only the
 views medrec makes itself (`events.json`, `bills.json`, `private.json`,
-`code-names.json`, `providers.json`, `schedule.json`) depend on these:
+`code-names.json`, `providers.json`, `schedule.json`, `medicines.json`) depend on these:
 
 | Field | What |
 |---|---|
@@ -523,7 +525,7 @@ too (medrec 0.9.7 and later). The person's entry in `views.json` gives these:
 
 A reader uses either only when the person's views are current and
 `overrides`, `marks` and `linked` still match, and for `private.json` (and
-`code-names.json`, `providers.json` and `schedule.json`, below) `provider_state` too. `events.json` does not depend
+`code-names.json`, `providers.json`, `schedule.json` and `medicines.json`, below) `provider_state` too. `events.json` does not depend
 on `marks`, and neither it nor `bills.json` on `provider_state`. A
 `provider-state.json` that is not the one named, one where none is named, and
 one that is gone are each a difference. The file is medrec's own: a reader
@@ -765,7 +767,8 @@ work out to, in medrec's layout `medrec-medicines/v1` (medrec's
 it. It is current as `private.json` is: by `overrides`, `linked`, `marks` and
 `provider_state`.
 
-On each item of `kind: "medications"` whose record is one of a medicine's
+On each `kind: "medication"` item of `medrec_records` (asked with
+`kind: "medications"`) whose record is one of a medicine's
 `records` or fills, the connector adds medrec's fields after the record's own:
 `derived` (`runs_out`, `next_refill`, `gaps`, `paid_by_year`), and in a
 detailed answer `fills` (always, even empty) and `changes` (when there are

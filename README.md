@@ -524,7 +524,8 @@ before 0.9.11's contract name none, and every tool asks for one more run of it.
 a script can check it before a newer medrec writes the views. medrec 0.9.18's
 views name 0.9.18: a connector of an earlier contract would not leave a
 medicine's private fills out of `medicines.json`, so it reads none of them and
-asks to be updated. medrec 0.9.16's
+asks to be updated. Views from `npm run views` name 0.9.15, as it writes no `medicines.json`, so a
+connector of 0.9.15's to 0.9.17's contract still reads them. medrec 0.9.16's
 and 0.9.17's views name 0.9.15, as neither adds anything a reader must not ignore. medrec 0.9.15's
 views name 0.9.15: a connector of an earlier contract would not find a
 source's bills, which `bills.json` keys by record id, so it reads none of them
