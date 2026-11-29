@@ -363,8 +363,9 @@ At the limits:
   bill as `owes 30.00 USD` and a payment as `paid 20.00 USD`, with
   `cancelled: ` before a cancelled one. Without a current `bills.json` (with the
   `bills-not-prepared` warning), `kind: "bills"` lists a source's bills by
-  their records, as owing what each says, and from views that `npm run views`
-  wrote, with no `fields.papers` and their statements listed as papers too.
+  their records, as owing what each says. When the person is read from views
+  (medrec's or `npm run views`'), whose records name no statements, they come
+  with no `fields.papers` and those statements are listed as papers too.
 - **Inferred amounts.** From medrec 0.9.13 an invoice no label gives an amount
   due for may take its only amount as one (`amount_due_from`). The connector
   says it is inferred, "the invoice's only amount", in the document's

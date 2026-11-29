@@ -939,11 +939,11 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
       if (docs === null) continue;
       // What is paid and left on each bill; without bills.json, bills show what their statements asked.
       const of = bills ? await ctx.store.bills(h, p) : undefined;
-      if (of === null) extra.push(billsNotPrepared(p));
       const errors = gate.errorsOf(p) ?? NONE_IN_ERROR;
       // Without it, a source's bills are listed by their records, and a statement one names is not a bill of its own.
       const fallback = of === null ? await sourceRows(ctx, h, p, errors) : [];
       const theirs = new Set(fallback.flatMap((b) => (Array.isArray(b.papers) ? b.papers : [])));
+      if (of === null) extra.push(billsNotPrepared(p, fallback.length > 0));
       const unpaid = of === null ? new Set(withoutPapers(docs, errors).filter((d) => isBill(d) && !theirs.has(d.id)).map((d) => d.id)) : undefined;
       for (const d of docs) {
         // A bill is there by the first of its papers that stands, else to be counted.
@@ -1002,10 +1002,14 @@ async function listRows(ctx: Context, h: Household, p: Person, kind: string, fil
 }
 
 /** The warning for a person whose bills.json this connector cannot read now. */
-function billsNotPrepared(p: Person): Warning {
+function billsNotPrepared(p: Person, ofSource = false): Warning {
+  // A billing site's own bills (medrec 0.9.15 and later) show what each says, and their statements may be listed too.
+  const sources = ofSource
+    ? ` A bill of kind bill is a billing site's own and shows what it says is owed; a statement may list the same bill again, so do not add the two.`
+    : '';
   return {
     code: 'bills-not-prepared',
-    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments may be missing. Tell the user medrec 0.9.1 or later prepares them on its next pass on the household's computer (medrec refresh)`,
+    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments may be missing.${sources} Tell the user medrec ${ofSource ? '0.9.15' : '0.9.1'} or later prepares them on its next pass on the household's computer (medrec refresh)`,
   };
 }
 

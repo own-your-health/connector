@@ -102,7 +102,8 @@ describe('the bills and payments', () => {
       // The views' records name no statements, so there the statement is listed too, as a paper.
       if (from === 'the files') expect(got.items).toEqual(want);
       else expect(got.items.filter((i) => i.kind === 'bill')).toEqual(want.map(({ fields: _, ...i }) => i));
-      expect(got.warnings?.map((w) => w.code)).toContain('bills-not-prepared');
+      const [warning] = (got.warnings as { code: string; message: string }[]).filter((w) => w.code === 'bills-not-prepared');
+      expect(warning!.message).toMatch(/a statement may list the same bill again, so do not add the two\. Tell the user medrec 0\.9\.15 or later prepares them/);
     });
     it(`are in the summary from ${from} as medrec lists them`, async () => {
       const got = (await callTool('medrec_summary', { person: 'Robin' }, { store: store(), today: golden.as_of }))!.structuredContent as { summary: { sections: Section[] } };
