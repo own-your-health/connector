@@ -17,9 +17,9 @@ The reference writer is `src/views/write.ts`. Its output for the demo folder,
 the large synthetic folder and medrec's own folder for provider labels, with
 the views only medrec makes as it wrote them for each (`events.json`,
 `bills.json`, `private.json`, `code-names.json`, `providers.json` and
-`standing.json`, in `test/fixtures`), and all of medrec's own views for its eleven
+`standing.json`, in `test/fixtures`), and all of medrec's own views for its twelve
 other folders (`words`, `errors`, `given`, `questionnaires`, `child`, `parts`,
-`vaccines`, `fills`, `papers`, `schedule` and `invoices`), answer all the recorded calls
+`vaccines`, `fills`, `papers`, `schedule`, `invoices` and `messages`), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
@@ -94,7 +94,7 @@ MD5 (hex) of each source file, exactly as stored, that the views were made
 from, and of every view it describes:
 
 ```json
-{"schema":"medrec-views/v2","medrec":"0.9.13","reader":"0.9.13","household":"<md5>",
+{"schema":"medrec-views/v2","medrec":"0.9.14","reader":"0.9.14","household":"<md5>",
  "people":{"p_…":{"index":"<md5>","text":"<md5>", …,
                   "files":{"summary.json":"<md5>","records-result-0.json":"<md5>", …}}}}
 ```
@@ -112,12 +112,13 @@ Where it is absent, `medrec` stands in its place. medrec raises it in a release
 that adds a field a reader must not ignore: from 0.9.11, `from_claim` of a
 vaccine and of a fill, below; from 0.9.13, `amount_due_from` of a bill's
 statement and `conflict` of a bill (`documents.json`, `bills.json` and
-`summary.json`, below). medrec 0.9.12 added none, and named 0.9.11. This
-connector follows 0.9.13's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+`summary.json`, below); from 0.9.14, `same_visit` and `place` differences in
+`events.json`, and `message` records. medrec 0.9.12 added none, and named
+0.9.11. This connector follows 0.9.14's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
-`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.13).
+`reader` as medrec of that contract writes its own (`VIEWS_READER`, 0.9.14).
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -197,6 +198,11 @@ what the record came through, as `medrec mcp` shows it, or `null`. A reader
 shows the `label`. A result that is a heading has `heading: true` (medrec 0.9.10
 and later): a panel that lists results and has no value of its own. It is listed
 with `panel` for its `detail`, and is in no series of tests and no latest results.
+From medrec 0.9.14 a portal's message is a record of kind `message`
+(`records-message-<n>.json`), listed by `kind: "messages"`, which refuses
+`active`. Its `detail` is `from <sender>: <line>`, the line being the first of
+its first text with any words, trimmed and clipped at 80 characters with `…`;
+without a sender it is the line alone, and without a text `from <sender>`.
 
 `records-immunization-<n>.json` also holds the vaccines the person's claims tell
 of (medrec 0.9.11 and later). Each is the claim's `id` and `provenance`, `kind`
@@ -468,8 +474,8 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   `conflict` (`{reason, claim, event}`, `reason` `paid_equals_another_claim`)
   where what was paid equals the share of a claim of another visit and not of
   its own. A reader says so, whatever the `reason` and settled or not: a bill's
-  `detail` adds `what was paid equals a claim of another visit (<event>), not
-  this one's`. An answer about the whole household that holds the event back
+  `detail` adds (medrec 0.9.14 wording) `what was paid equals the share of
+  another visit's claim (<event>), so it may not be for this one`. An answer about the whole household that holds the event back
   (`private.json`) leaves out `(<event>)`.
 - **`private.json`**, by id within `records`, `documents`, `events` and, from
   medrec 0.9.5, `studies`: the person's private items, each with its `area`
@@ -557,7 +563,14 @@ person's `private.json`:
 
 `private_members` (a number, absent when zero) counts the members left out, and
 `members` stays, empty or not. `links` or `could_join` is absent when nothing is
-left of it.
+left of it. From medrec 0.9.14 a portal visit's member has `same_visit`, the
+other members that are the same visit from another source, and `differences`
+can hold a `place` (rule `E2`) whose `values` each name their member
+(`record`). Whatever is left out, a reader takes the ids of members it does not
+list out of each `same_visit` (and the key, when none is left), and their
+values out of each difference, which goes when fewer than two values are left
+(and `differences`, when no difference is). A member's keys keep medrec's
+order, which moves its last key into the place of a `same_visit` it removes.
 
 Items of someone whose private items are not known, or who is no longer in the
 household, are left out the same way. In an answer about the event's person the

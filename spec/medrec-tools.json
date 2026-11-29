@@ -330,6 +330,7 @@
               "immunizations",
               "visits",
               "procedures",
+              "messages",
               "results",
               "tests",
               "reports",

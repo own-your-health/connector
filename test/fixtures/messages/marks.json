@@ -1,0 +1,24 @@
+{
+  "schema": "medrec-marks/v1",
+  "person": "p_robinaaaaaaaaaaaaaaa",
+  "payments": [],
+  "private": [
+    {
+      "id": "o_4j3ao3y2rr2wiof3lufl",
+      "item": "r_galsoxsuh2ktq6btsh6k",
+      "private": true,
+      "at": "2026-11-29T11:34:30Z"
+    },
+    {
+      "id": "o_4jhtsufijohepilm6tgq",
+      "item": "e_5jptidfr7kkn5uuoq3ja",
+      "private": false,
+      "at": "2026-11-29T11:34:31Z",
+      "members": [
+        "r_5t5pcfg46xktxbvychq6",
+        "r_galsoxsuh2ktq6btsh6k",
+        "r_3g655kclhceawuh4r4mh"
+      ]
+    }
+  ]
+}
