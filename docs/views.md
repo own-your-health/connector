@@ -27,7 +27,9 @@ exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
 what they say (`documents.json`), of a schedule's doses on file
 (`schedule.json`), and of the file named in the error for a history that does
-not read (`changes.json`, below). Over the reference writer's views, the `no-schedule` warning
+not read (`changes.json`, below). Whoever wrote the views, a household-wide
+answer of data updates also warns `private-per-person` where medrec 0.9.19
+warns `private-left-out` with a count (`changes.json`, below). Over the reference writer's views, the `no-schedule` warning
 also says a schedule needs medrec 0.9.12 or later (`schedule.json`). Another
 writer is right when its views pass the same calls. For medrec's
 (`scripts/medrec-views.sh`, from a throwaway profile; `MEDREC` names the binary,

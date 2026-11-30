@@ -10,7 +10,10 @@ from the records, with no computer left on to serve them.
 It offers the four tools of `medrec mcp` 0.9.19 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
 same too: `test/golden.test.ts` holds 828 recorded calls of `medrec mcp` to
-this connector's answers, to the character. What some of them need is in
+this connector's answers, to the character. One difference is deliberate: a
+household-wide answer of `kind: "changes"` never says how many updates held
+something private back, and always warns `private-per-person` instead, where
+medrec 0.9.19 gives the count. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
