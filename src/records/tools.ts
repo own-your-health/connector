@@ -17,7 +17,7 @@ import { each, mapped, standingRows, type ListRows } from './standing-rows';
 import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
-import { addCounts, countsNothing, entryFields, historyUnreadable, said as historySaid, sameCounts, title as historyTitle } from './history';
+import { addCounts, countsNothing, entryFields, historyUnreadable, said as historySaid, title as historyTitle } from './history';
 import { medicineFields } from './medicines';
 import { decimal, units } from './money';
 import { isObject, removed } from './numbers';
@@ -951,8 +951,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
     }
   } else if (kind === 'changes') {
     // Each data update, newest first (medrec 0.9.19). An answer about the whole household names no private id: it gives each
-    // update's `by` and `open`, leaves out one of nothing open, and says how many hold something back.
-    let heldBack = 0;
+    // update's `by` and `open`, and leaves out one of nothing open. It says nothing of how many held something back, only
+    // one line that is the same whether or not any did (household decision 94460d97).
     const unread: string[] = [];
     for (const p of chosen) {
       // Only the months the range touches are read.
@@ -975,14 +975,13 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         } else {
           const o = isObject(e.open) ? e.open : {};
           counts = o.counts;
-          if (!sameCounts(counts, e.counts)) heldBack += 1;
           if (countsNothing(counts)) continue;
           fields = withoutHeld(gate, p, { by: e.by ?? null, open: o });
         }
         rows.push({ p, it: { kind: 'change', person: p.name, date: day, title: `Data update: ${t}`, detail: historySaid(counts), id: typeof e.id === 'string' ? e.id : '', fields } });
       }
     }
-    if (heldBack > 0) extra.push({ code: 'private-left-out', message: `${heldBack} update${heldBack === 1 ? '' : 's'} of a household-wide answer hold back what is private: ask about one person to include it` });
+    if (household) extra.push(PRIVATE_PER_PERSON);
     if (unread.length > 0) extra.push({ code: 'history-unreadable', message: `the history of ${unread.join(', ')} does not read and is left out: \`medrec changes\` names the file` });
   } else if (kind === 'notes') {
     const notes: { p: Person; note: Note }[] = [];
@@ -1061,6 +1060,9 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
 }
 
 const NONE_IN_ERROR: ReadonlySet<string> = new Set();
+
+/** What a household-wide answer of data updates says of what is private, whether or not anything is. */
+export const PRIVATE_PER_PERSON: Warning = { code: 'private-per-person', message: "Private items show only in their person's own answers." };
 
 /** A bill that is no copy of another. */
 const isBill = (d: DocumentEntry) => d.doc_type === 'bill' && (d.same_statement_as === null || d.same_statement_as === undefined);

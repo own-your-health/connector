@@ -112,7 +112,9 @@ import, a reindex, a mark or an edit added, changed and removed, and what that
 moved (a bill settled, a medicine no longer current, a result flagged). An
 answer about one person has each update whole; one about the whole household
 has only its counts and lines without what is private, leaves out an update of
-nothing else, and says how many held something back. A person's summary has a
+nothing else, and says only "Private items show only in their person's own
+answers.", the same whether or not anything is private: never how many updates
+held something back. A person's summary has a
 `changes` line when there were updates in the last 30 days. Without a current
 history (views from an earlier medrec or from `npm run views`), kind `changes`
 says medrec has not prepared it, and the summary has no such line.
