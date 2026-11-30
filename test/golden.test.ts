@@ -161,7 +161,7 @@ function documentAsTheViewsSay(g: Golden['results'][number], want: Record<string
 /**
  * medrec's answer as the connector gives it whoever wrote the views: a
  * household-wide answer of data updates says how many held something private
- * back in medrec 0.9.19, and one fixed line here (household decision 94460d97).
+ * back in medrec 0.9.19, and one fixed line here.
  */
 function withoutPrivateCount(g: Golden['results'][number], want: Record<string, unknown>): Record<string, unknown> {
   const s = want.structuredContent as { warnings?: { code: string; message: string }[] } | undefined;

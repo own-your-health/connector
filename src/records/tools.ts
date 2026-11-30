@@ -952,7 +952,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   } else if (kind === 'changes') {
     // Each data update, newest first (medrec 0.9.19). An answer about the whole household names no private id: it gives each
     // update's `by` and `open`, and leaves out one of nothing open. It says nothing of how many held something back, only
-    // one line that is the same whether or not any did (household decision 94460d97).
+    // one line that is the same whether or not any did.
     const unread: string[] = [];
     for (const p of chosen) {
       // Only the months the range touches are read.

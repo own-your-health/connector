@@ -813,7 +813,8 @@ answer about the whole household has only `by` and `open`, counts in words what
 is open, and leaves out an entry whose `open` counts nothing. It always warns
 `private-per-person`, "Private items show only in their person's own
 answers.", whether or not anything is private, and never says how many entries
-held something back (household decision 94460d97). medrec 0.9.19 warns
+held something back: a count would tell that private items exist and when they
+changed. medrec 0.9.19 warns
 `private-left-out` with that number instead, which `test/golden.test.ts` takes
 as the connector's line. A person's summary has a `changes` section of
 one line, `<n> data updates since <day>` with their summed counts, when there
