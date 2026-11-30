@@ -67,6 +67,7 @@ export function more({ lib, sample }) {
   const PEDS_DOCTOR = { clinician: 'Dr. Morgan Placeholder', npi: '0000000022', place: 'Example Pediatrics' };
   const peds = [
     encounter('jamie visit 2024-10-15', { ...PEDS_DOCTOR, start: '2024-10-15T14:00:00Z', cpt: '99391', type: 'Well child visit, 6 months' }),
+    // LOINC 29463-7: Body weight (NLM Clinical Table Search Service, read 2026-11-29).
     result('jamie peds', '2024-10-15', ['29463-7', 'Weight', 7.6, 'kg'], { category: 'Vital signs' }),
     vaccine('jamie', { date: '2024-10-15', cvx: '146', text: 'DTaP-IPV-Hib-HepB', performer: 'Example Pediatrics', route: 'Intramuscular' }),
   ];
@@ -111,12 +112,14 @@ export function more({ lib, sample }) {
   const robinChart = [
     condition('robin worry', { since: '2025-11-06', code: 'F41.1', text: 'Generalized anxiety' }),
     order('robin sertraline', { date: '2025-11-06', med: { rxnorm: '312941', text: 'Sertraline 50 mg tablet' }, dosage: 'Take 1 tablet by mouth once a day', prescriber: DOCTOR.clinician, npi: DOCTOR.npi }),
+    // LOINC 21613-5: Chlamydia trachomatis DNA [Presence] in Specimen by NAA with probe detection (NLM Clinical Table Search Service, read 2026-11-29).
     result('robin chart', '2026-01-15', ['21613-5', 'Chlamydia trachomatis DNA', 0, 'copies/mL']),
   ];
   const robinNotes = [
     encounter('robin counseling 2026-05-07', { start: '2026-05-07T17:00:00Z', end: '2026-05-07T17:45:00Z', type: 'Counseling visit', place: 'Example Counseling', clinician: 'Taylor Placeholder, LCSW' }),
     encounter('robin counseling 2026-08-06', { start: '2026-08-06T17:00:00Z', end: '2026-08-06T17:45:00Z', type: 'Counseling visit', place: 'Example Counseling', clinician: 'Taylor Placeholder, LCSW' }),
     // An older result of a test whose newest is not private, and a number with a zero at its end.
+    // LOINC 2823-3: Potassium [Moles/volume] in Serum or Plasma (NLM Clinical Table Search Service, read 2026-11-29).
     result('robin notes', '2024-09-10', ['2823-3', 'Potassium', JSON.rawJSON('4.0'), 'mmol/L', '3.5-5.1 mmol/L', 'Normal']),
   ];
   const robinShared = [encounter('robin skin 2026-03-17', { start: '2026-03-17T15:00:00Z', end: '2026-03-17T15:20:00Z', type: 'Office visit', place: 'Placeholder Skin Clinic', clinician: 'Dr. Riley Placeholder', npi: '0000000162' })];

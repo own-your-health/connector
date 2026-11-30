@@ -30,6 +30,12 @@ function page(title: string, body: string): string {
 <body>${body}</body></html>`;
 }
 
+/** The notice LOINC's license asks for, word for word (its section 10). */
+export const LOINC_NOTICE =
+  'This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.';
+
+const TERMS_LINK = '<p><small><a href="/terms">Terms</a></small></p>';
+
 export function consentPage(d: ConsentDescription, handle: string, assistant: string): string {
   const name = escape(d.clientName);
   const origin = d.clientDomain
@@ -49,12 +55,22 @@ ${local}
 <form method="post" action="/authorize">
 <input type="hidden" name="handle" value="${escape(handle)}">
 <p><button class="go" name="decision" value="approve">Continue to Google</button><button name="decision" value="deny">Cancel</button></p>
-</form>`,
+</form>
+${TERMS_LINK}`,
   );
 }
 
-export function messagePage(status: number, message: string, title = 'Medical records connector'): Response {
-  return new Response(page(title, `<h1>${escape(title)}</h1><p>${escape(message)}</p>`), {
+export function messagePage(status: number, message: string, title = 'Medical records connector', terms = false): Response {
+  return htmlResponse(status, page(title, `<h1>${escape(title)}</h1><p>${escape(message)}</p>${terms ? TERMS_LINK : ''}`));
+}
+
+/** The connector's terms: LOINC's notice, and nothing else. */
+export function termsPage(): Response {
+  return htmlResponse(200, page('Terms', `<h1>Terms</h1><p>${escape(LOINC_NOTICE)}</p>`));
+}
+
+function htmlResponse(status: number, html: string): Response {
+  return new Response(html, {
     status,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',

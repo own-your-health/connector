@@ -6,6 +6,8 @@
 //   /google/callback     Google's answer; admits only ALLOWED_ACCOUNTS
 //   /oauth/token, /oauth/register, /.well-known/*   workers-oauth-provider
 //   /version             public: this connector's version and the medrec contract it follows
+//   /terms               public: LOINC's notice
+//   /                    public: what this is, and a link to /terms
 //
 // Records are read from Drive on each call, with the caller's own Google
 // token, and held only in this isolate's memory (src/records/folder.ts).
@@ -23,7 +25,7 @@ import { audit, pruneAudit } from './audit';
 import { describeAllowed, redirectOwner } from './auth/assistants';
 import { type DriveScope, DRIVE_SCOPES, GoogleError, authorizeUrl, exchangeCode, randomToken, refreshAccess, type GoogleClient } from './auth/google';
 import { ToolError } from './mcp/errors';
-import { consentPage, messagePage, pageCsp } from './pages';
+import { consentPage, messagePage, pageCsp, termsPage } from './pages';
 import { DriveSource } from './records/drive-source';
 import { Folder, ParsedCache } from './records/folder';
 import { ViewsStore } from './views/store';
@@ -219,8 +221,9 @@ const site = {
       throw error;
     }
     if (url.pathname === '/version' && request.method === 'GET') return versionResponse();
+    if (url.pathname === '/terms' && request.method === 'GET') return termsPage();
     if (url.pathname === '/' && request.method === 'GET') {
-      return messagePage(200, `This is a household's medical records connector. Its owner adds ${url.origin}/mcp to an AI assistant as a custom connector.`);
+      return messagePage(200, `This is a household's medical records connector. Its owner adds ${url.origin}/mcp to an AI assistant as a custom connector.`, undefined, true);
     }
     return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
   },

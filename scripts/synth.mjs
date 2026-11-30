@@ -82,17 +82,18 @@ function text(r, chars) {
 }
 
 const UNITS = ['mg/dL', 'mmol/L', '%', 'g/dL', 'mIU/L', 'U/L', 'µg/mL'];
+// Each code's LOINC long common name is beside it (NLM Clinical Table Search Service, read 2026-11-29).
 const TESTS = [
-  ['4548-4', 'Hemoglobin A1c'],
-  ['2345-7', 'Glucose'],
-  ['13457-7', 'LDL cholesterol'],
-  ['2085-9', 'HDL cholesterol'],
-  ['2571-8', 'Triglycerides'],
-  ['2160-0', 'Creatinine'],
-  ['2823-3', 'Potassium'],
-  ['2951-2', 'Sodium'],
-  ['3016-3', 'TSH'],
-  ['718-7', 'Hemoglobin'],
+  ['4548-4', 'Hemoglobin A1c'], // LOINC: Hemoglobin A1c/Hemoglobin.total in Blood
+  ['2345-7', 'Glucose'], // LOINC: Glucose [Mass/volume] in Serum or Plasma
+  ['13457-7', 'LDL cholesterol'], // LOINC: Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation
+  ['2085-9', 'HDL cholesterol'], // LOINC: Cholesterol in HDL [Mass/volume] in Serum or Plasma
+  ['2571-8', 'Triglycerides'], // LOINC: Triglyceride [Mass/volume] in Serum or Plasma
+  ['2160-0', 'Creatinine'], // LOINC: Creatinine [Mass/volume] in Serum or Plasma
+  ['2823-3', 'Potassium'], // LOINC: Potassium [Moles/volume] in Serum or Plasma
+  ['2951-2', 'Sodium'], // LOINC: Sodium [Moles/volume] in Serum or Plasma
+  ['3016-3', 'TSH'], // LOINC: Thyrotropin [Units/volume] in Serum or Plasma
+  ['718-7', 'Hemoglobin'], // LOINC: Hemoglobin [Mass/volume] in Blood
 ];
 
 function grow(person, idx, txt, target, r) {
