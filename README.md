@@ -7,9 +7,9 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.18 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.19 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 811 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 828 recorded calls of `medrec mcp` to
 this connector's answers, to the character. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
@@ -107,6 +107,16 @@ without private fills and lists none of them. medrec works these out; no
 pharmacy says them, and the server's instructions ask the assistant to say so
 and never call a refill due or overdue.
 
+`kind: "changes"` lists each data update medrec 0.9.19 or later kept: what an
+import, a reindex, a mark or an edit added, changed and removed, and what that
+moved (a bill settled, a medicine no longer current, a result flagged). An
+answer about one person has each update whole; one about the whole household
+has only its counts and lines without what is private, leaves out an update of
+nothing else, and says how many held something back. A person's summary has a
+`changes` line when there were updates in the last 30 days. Without a current
+history (views from an earlier medrec or from `npm run views`), kind `changes`
+says medrec has not prepared it, and the summary has no such line.
+
 What is entered in error by every source that has it is in no list, event, bill
 or total, and an `entered-in-error` warning says how many. A paper or an event
 of it opens by its id, and says so. A record or paper that only some of its
@@ -199,7 +209,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
   Drive's own messages.
 - **One public page.** `GET /version` answers anyone, with no sign-in, the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.18"}`. It says nothing of the
+  `{"version": "0.1.0", "medrec_contract": "0.9.19"}`. It says nothing of the
   folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -268,7 +278,10 @@ At the limits:
 
 - **More than 48 requests to Google.** The tool answers that the question
   needs more of the records than one request may read, and asks for one
-  person, fewer dates or fewer words.
+  person, fewer dates or fewer words. `kind: "changes"` reads one file per month
+  of each person's history, and only the months `since` and `until` touch;
+  when those are more than the request may read, it asks for one person, or
+  for `since` and `until` over fewer months.
 - **Views older than the records.** For a person with 300,000 bytes or less,
   the connector reads their files whole. For anyone larger, the tool says
   that person's records changed after medrec last prepared them, and that
@@ -516,16 +529,19 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.18's. Of views that name a later one, or a value it
+This version follows 0.9.19's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.18's
+a script can check it before a newer medrec writes the views. medrec 0.9.19's
+views name 0.9.19: a connector of an earlier contract would not leave the
+private ids out of a history of data updates, so it reads none of them and asks
+to be updated. medrec 0.9.18's
 views name 0.9.18: a connector of an earlier contract would not leave a
 medicine's private fills out of `medicines.json`, so it reads none of them and
-asks to be updated. Views from `npm run views` name 0.9.15, as it writes no `medicines.json`, so a
-connector of 0.9.15's to 0.9.17's contract still reads them. medrec 0.9.16's
+asks to be updated. Views from `npm run views` name 0.9.15, as it writes no `medicines.json` and no
+history, so a connector of 0.9.15's to 0.9.18's contract still reads them. medrec 0.9.16's
 and 0.9.17's views name 0.9.15, as neither adds anything a reader must not ignore. medrec 0.9.15's
 views name 0.9.15: a connector of an earlier contract would not find a
 source's bills, which `bills.json` keys by record id, so it reads none of them

@@ -2,10 +2,11 @@
 // did (scripts/golden.mjs recorded it): the same structured result, the same
 // text to the character, the same errors. Events come only from the
 // views (medrec groups them; test/fixtures/events holds what it wrote), so
-// read from the files they are refused instead.
+// read from the files they are refused instead. An answer about a person whose
+// history does not read is an error from both, in words of their own.
 
 import { execSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -74,15 +75,19 @@ interface ClaimRecord {
   fields?: { items?: { serviced?: string; service?: { system?: string; display?: string }; codes?: { system?: string }[] }[] };
 }
 type Parts = Record<string, { display?: string; lines?: number[] }>;
-/** The parts of claims the folder's views hold back (private.json), and the records of its index. */
+/** The parts of claims the folder's views hold back (private.json), and the records of its index: of each of its people, in a household of its own. */
 function heldParts(folder: Own): { parts: Parts; records: ClaimRecord[] } {
   const dir = join(import.meta.dirname, 'fixtures', folder, 'views');
-  const pid = readdirSync(dir).find((f) => f.startsWith('p_'))!;
-  const priv = readdirSync(join(dir, pid)).find((f) => f.startsWith('private.'))!;
-  return {
-    parts: JSON.parse(readFileSync(join(dir, pid, priv), 'utf8')).parts as Parts,
-    records: JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', filesOf(folder), 'index.json'), 'utf8')).records as ClaimRecord[],
-  };
+  const parts: Parts = {};
+  for (const pid of readdirSync(dir).filter((f) => f.startsWith('p_'))) {
+    const priv = readdirSync(join(dir, pid)).find((f) => f.startsWith('private.'))!;
+    Object.assign(parts, JSON.parse(readFileSync(join(dir, pid, priv), 'utf8')).parts as Parts);
+  }
+  const files = join(import.meta.dirname, 'fixtures', filesOf(folder));
+  const indexes = existsSync(join(files, 'index.json'))
+    ? [join(files, 'index.json')]
+    : readdirSync(files, { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(files, d.name, 'index.json'))).map((d) => join(files, d.name, 'index.json'));
+  return { parts, records: indexes.flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).records as ClaimRecord[]) };
 }
 /**
  * medrec's schedule answer as its views can give it. medrec writes the views'
@@ -242,6 +247,12 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
           if (over === 'files' && g.name === 'medrec_records' && g.arguments?.kind === 'events' && JSON.stringify(ours!.content) !== JSON.stringify(want.content)) {
             expect(ours!.isError).toBe(true);
             expect(ours!.content[0]!.text).toMatch(/has not prepared .+'s events for assistants/);
+            return;
+          }
+          // medrec names the file of a history that does not read by its path on the household's computer; the views say only that it does not read.
+          if (g.name === 'medrec_records' && g.arguments?.kind === 'changes' && want.isError && /history/.test(JSON.stringify(want.content))) {
+            expect(ours!.isError).toBe(true);
+            expect(ours!.content[0]!.text).toMatch(/history in medrec does not read/);
             return;
           }
           expect(ours!.isError).toBe(want.isError ?? false);

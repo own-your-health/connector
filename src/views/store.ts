@@ -10,6 +10,7 @@
 
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
+import { CHANGES_INDEX_SCHEMA, CHANGES_SCHEMA, historyNotPrepared, historyTooLong, type History } from '../records/history';
 import { MEDICINES_SCHEMA, type MedicinesView } from '../records/medicines';
 import { ToolError } from '../mcp/errors';
 import { MEDREC_CONTRACT } from '../version';
@@ -179,6 +180,7 @@ const DEPENDS = {
   'providers.json': ['marks', 'provider_state'],
   'schedule.json': ['marks', 'provider_state'],
   'medicines.json': ['marks', 'provider_state'],
+  'changes.json': ['marks', 'provider_state'],
 } as const satisfies Record<string, readonly (keyof typeof MADE_FROM)[]>;
 
 /** private.json as a reader needs it (medrec-private/v1). */
@@ -456,6 +458,31 @@ export class ViewsStore implements Store {
   async bills(h: Household, p: Person): Promise<Bills | null> {
     const got = await this.derived<BillsView>(h, p, 'bills.json', BILLS_SCHEMA);
     return 'not' in got ? null : billsOf(got.view);
+  }
+
+  async changes(h: Household, p: Person, { from, to }: { from?: string; to?: string } = {}): Promise<History> {
+    const found = await this.findDerived(h, p, 'changes.json');
+    if ('not' in found) throw historyNotPrepared(p, found.not);
+    const got = await this.readDerived<{ months?: Json; unreadable?: Json }>(p, found.v, 'changes.json', CHANGES_INDEX_SCHEMA);
+    if ('not' in got) throw historyNotPrepared(p, got.not);
+    if (got.view.unreadable === true) return { unreadable: true };
+    const months = (Array.isArray(got.view.months) ? got.view.months : []).flatMap((m) => (isObject(m) && typeof m.month === 'string' && /^\d{4}-\d{2}$/.test(m.month) ? [m.month] : []));
+    const reader = new PersonReader(this.folder, p, found.v);
+    const entries: JsonObject[] = [];
+    for (const month of months.filter((m) => (from === undefined || m >= from) && (to === undefined || m <= to))) {
+      // A month already read costs nothing; one more needs a request, and the answer two more for what it says.
+      if (this.folder.remaining() < 3) throw historyTooLong();
+      let view: { schema?: unknown; entries?: Json };
+      try {
+        view = await reader.json(`${VIEWS_DIR}/${p.id}/changes-${month}.json`);
+      } catch (e) {
+        if (e instanceof ToolError && e.unavailable === p.id) throw historyNotPrepared(p, `medrec's changes-${month}.json for them is still arriving`);
+        throw e;
+      }
+      if (view.schema !== CHANGES_SCHEMA) throw historyNotPrepared(p, `their changes-${month}.json is in a layout (${String(view.schema)}) this connector does not read`);
+      for (const e of Array.isArray(view.entries) ? view.entries : []) if (isObject(e)) entries.push(e);
+    }
+    return { entries };
   }
 
   async medicines(h: Household, p: Person): Promise<MedicinesView | null> {

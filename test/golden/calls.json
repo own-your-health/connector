@@ -6536,6 +6536,137 @@
         "query": "Examplomycin",
         "person": "Robin"
       }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "person": "Robin",
+        "limit": 1
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "name": "import"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "name": "mark",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "since": "2000-01-01",
+        "until": "2000-12-31"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "active": true
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "person": "Alex"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Alex"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_summary"
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "conditions"
+      }
+    },
+    {
+      "folder": "history",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "demo",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes"
+      }
+    },
+    {
+      "folder": "demo",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "person": "Robin"
+      }
     }
   ]
 }
