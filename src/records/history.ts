@@ -61,6 +61,11 @@ export function historyUnreadable(p: Person): ToolError {
     .personUnavailable(p.id);
 }
 
+/** The error for a history of more months than one request may read: a person, or since and until, read fewer. */
+export function historyTooLong(): ToolError {
+  return ToolError.usage('the history of data updates asked for is more than one request may read').withFix('Ask about one person, or with since and until over fewer months');
+}
+
 /** The error for someone whose history medrec has not prepared, or prepared before their records changed. */
 export function historyNotPrepared(p: Person, why: string): ToolError {
   return ToolError.upstream(`medrec has not prepared ${p.name}'s history of data updates for assistants: ${why}`)

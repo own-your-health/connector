@@ -278,7 +278,10 @@ At the limits:
 
 - **More than 48 requests to Google.** The tool answers that the question
   needs more of the records than one request may read, and asks for one
-  person, fewer dates or fewer words.
+  person, fewer dates or fewer words. `kind: "changes"` reads one file per month
+  of each person's history, and only the months `since` and `until` touch;
+  when those are more than the request may read, it asks for one person, or
+  for `since` and `until` over fewer months.
 - **Views older than the records.** For a person with 300,000 bytes or less,
   the connector reads their files whole. For anyone larger, the tool says
   that person's records changed after medrec last prepared them, and that

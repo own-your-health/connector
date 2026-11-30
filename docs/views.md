@@ -25,8 +25,9 @@ history of), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
-what they say (`documents.json`), and of a schedule's doses on file
-(`schedule.json`). Over the reference writer's views, the `no-schedule` warning
+what they say (`documents.json`), of a schedule's doses on file
+(`schedule.json`), and of the file named in the error for a history that does
+not read (`changes.json`, below). Over the reference writer's views, the `no-schedule` warning
 also says a schedule needs medrec 0.9.12 or later (`schedule.json`). Another
 writer is right when its views pass the same calls. For medrec's
 (`scripts/medrec-views.sh`, from a throwaway profile; `MEDREC` names the binary,

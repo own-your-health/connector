@@ -10,7 +10,7 @@
 
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { CHANGES_INDEX_SCHEMA, CHANGES_SCHEMA, historyNotPrepared, type History } from '../records/history';
+import { CHANGES_INDEX_SCHEMA, CHANGES_SCHEMA, historyNotPrepared, historyTooLong, type History } from '../records/history';
 import { MEDICINES_SCHEMA, type MedicinesView } from '../records/medicines';
 import { ToolError } from '../mcp/errors';
 import { MEDREC_CONTRACT } from '../version';
@@ -460,7 +460,7 @@ export class ViewsStore implements Store {
     return 'not' in got ? null : billsOf(got.view);
   }
 
-  async changes(h: Household, p: Person, since?: string): Promise<History> {
+  async changes(h: Household, p: Person, { from, to }: { from?: string; to?: string } = {}): Promise<History> {
     const found = await this.findDerived(h, p, 'changes.json');
     if ('not' in found) throw historyNotPrepared(p, found.not);
     const got = await this.readDerived<{ months?: Json; unreadable?: Json }>(p, found.v, 'changes.json', CHANGES_INDEX_SCHEMA);
@@ -469,7 +469,9 @@ export class ViewsStore implements Store {
     const months = (Array.isArray(got.view.months) ? got.view.months : []).flatMap((m) => (isObject(m) && typeof m.month === 'string' && /^\d{4}-\d{2}$/.test(m.month) ? [m.month] : []));
     const reader = new PersonReader(this.folder, p, found.v);
     const entries: JsonObject[] = [];
-    for (const month of months.filter((m) => since === undefined || m >= since)) {
+    for (const month of months.filter((m) => (from === undefined || m >= from) && (to === undefined || m <= to))) {
+      // A month already read costs nothing; one more needs a request, and the answer two more for what it says.
+      if (this.folder.remaining() < 3) throw historyTooLong();
       let view: { schema?: unknown; entries?: Json };
       try {
         view = await reader.json(`${VIEWS_DIR}/${p.id}/changes-${month}.json`);

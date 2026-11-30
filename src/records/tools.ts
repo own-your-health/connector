@@ -393,7 +393,7 @@ async function changedOf(ctx: Context, h: Household, p: Person): Promise<Changed
   const since = thirtyDaysBefore(ctx.today);
   let got;
   try {
-    got = await ctx.store.changes(h, p, since.slice(0, 7));
+    got = await ctx.store.changes(h, p, { from: since.slice(0, 7) });
   } catch (e) {
     if (e instanceof ToolError && e.unavailable === p.id) return undefined;
     throw e;
@@ -955,7 +955,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
     let heldBack = 0;
     const unread: string[] = [];
     for (const p of chosen) {
-      const got = await left.of(p, () => ctx.store.changes(h, p), null);
+      // Only the months the range touches are read.
+      const got = await left.of(p, () => ctx.store.changes(h, p, { from: r.since?.slice(0, 7), to: r.until?.slice(0, 7) }), null);
       if (got === null) continue;
       if ('unreadable' in got) {
         if (!household) throw historyUnreadable(p);

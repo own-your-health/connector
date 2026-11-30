@@ -210,10 +210,11 @@ export interface Store {
   medicines(h: Household, p: Person): Promise<MedicinesView | null>;
   /**
    * The person's history of data updates (changes.json and its months, medrec
-   * 0.9.19 and later), from the month `since` (YYYY-MM) when given; throws
-   * when medrec has not prepared it or their records changed since.
+   * 0.9.19 and later), of the months `from` to `to` (YYYY-MM, each included)
+   * when given; throws when medrec has not prepared it or their records
+   * changed since, and when its months are more than the call may read.
    */
-  changes(h: Household, p: Person, since?: string): Promise<History>;
+  changes(h: Household, p: Person, months?: { from?: string; to?: string }): Promise<History>;
   /** The plain names of the person's condition codes (code-names.json, medrec 0.9.4 and later); none when missing or stale. */
   codeNames(h: Household, p: Person): Promise<CodeNames>;
   /** Who the providers the person's items print are (providers.json, medrec 0.9.7 and later), to read; null when missing or stale. */

@@ -5,18 +5,20 @@
 // over its views to medrec's. These are what those answers say, what a stale
 // history gives, and the pieces.
 
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ownFolder } from '../scripts/own-folder.mjs';
-import { ParsedCache } from '../src/records/folder';
+import { Folder, ParsedCache } from '../src/records/folder';
 import { addCounts, entryFields, said, sameCounts, title } from '../src/records/history';
 import { parseExact } from '../src/records/numbers';
 import { RawStore, type Store } from '../src/records/store';
 import { callTool } from '../src/records/tools';
+import { VIEWS_INDEX, personDir, storedName, type ViewsIndex } from '../src/views/format';
 import { ViewsStore } from '../src/views/store';
-import { folderAt } from './support';
+import { LocalSource, folderAt } from './support';
 
 interface Item {
   id: string;
@@ -78,6 +80,60 @@ describe('kind changes', () => {
     const store = new RawStore(folderAt(ownFolder('history', join(scratch, 'files')), new ParsedCache()));
     const got = await ask({ kind: 'changes', person: 'Robin' }, store);
     expect(got.content[0]!.text).toMatch(/has not prepared Robin Example's history/);
+  });
+});
+
+/** The views of test/fixtures/history with Robin's one month as each of `months`, and Alex's history readable and empty. */
+function longHistory(at: string, months: string[]): string {
+  const root = ownFolder('history', at, { views: true });
+  const index = JSON.parse(readFileSync(join(root, VIEWS_INDEX), 'utf8')) as ViewsIndex;
+  const md5 = (b: string) => createHash('md5').update(b).digest('hex');
+  for (const [pid, v] of Object.entries(index.people)) {
+    const name = (f: string) => join(root, personDir(pid) + storedName(f, v.files[f]!));
+    const was = JSON.parse(readFileSync(name('changes.json'), 'utf8')) as { months: { month: string }[]; unreadable?: boolean };
+    const one = was.months[0];
+    const body = one === undefined ? undefined : readFileSync(name(`changes-${one.month}.json`), 'utf8');
+    const idx = JSON.stringify({ schema: 'medrec-changes-index/v1', person: pid, months: body === undefined ? [] : months.map((month) => ({ ...one, month })) });
+    v.files['changes.json'] = md5(idx);
+    writeFileSync(join(root, personDir(pid) + storedName('changes.json', md5(idx))), idx);
+    if (body === undefined) continue;
+    for (const month of months) {
+      const text = body.replace(`"month":"${one!.month}"`, `"month":"${month}"`);
+      v.files[`changes-${month}.json`] = md5(text);
+      writeFileSync(join(root, personDir(pid) + storedName(`changes-${month}.json`, md5(text))), text);
+    }
+  }
+  writeFileSync(join(root, VIEWS_INDEX), JSON.stringify(index));
+  return root;
+}
+
+/** A local folder that refuses a request past `budget`, as Drive's source does. */
+class Budgeted extends LocalSource {
+  constructor(root: string, private readonly budget: number) {
+    super(root);
+  }
+  remaining(): number {
+    return Math.max(0, this.budget - this.reads);
+  }
+}
+
+describe('a long history', () => {
+  // 18 months, newest first, as medrec keeps them: 2026-06 back to 2025-01.
+  const months = Array.from({ length: 18 }, (_, i) => new Date(Date.UTC(2026, 5 - i, 1)).toISOString().slice(0, 7));
+  it('reads only the months since and until touch', async () => {
+    const root = longHistory(join(scratch, 'long'), months);
+    const source = new LocalSource(root);
+    const store = new ViewsStore(new Folder(source, new ParsedCache(), root));
+    await ask({ kind: 'changes', person: 'Robin', since: '2025-03-01', until: '2025-04-30' }, store);
+    expect([...new Set(source.readPaths.filter((x) => /changes-\d{4}-\d{2}/.test(x)).map((x) => x.match(/changes-(\d{4}-\d{2})/)![1]))].sort()).toEqual(['2025-03', '2025-04']);
+  });
+
+  it('asks for a person or fewer months when its months are more than the call may read', async () => {
+    const root = longHistory(join(scratch, 'budget'), months);
+    const store = new ViewsStore(new Folder(new Budgeted(root, 12), new ParsedCache(), root));
+    const got = await ask({ kind: 'changes' }, store);
+    expect(got.isError).toBe(true);
+    expect(got.content[0]!.text).toMatch(/more than one request may read.*one person, or with since and until/s);
   });
 });
 
