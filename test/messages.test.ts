@@ -117,8 +117,8 @@ describe('the pieces', () => {
     const place = { field: 'place', rule: 'E2', values: [{ from: 'portal', record: a, value: 'Sample Place' }, { from: 'portal', record: b, value: 'SAMPLE PLACE LLC' }] };
     const whole = { members: [{ record: a, same_visit: [b] }, { record: b, same_visit: [a] }], differences: [place, date] };
     expect(namingKept(whole)).toEqual(whole);
-    const left = namingKept({ members: [{ record: a, same_visit: [b], kind: 'encounter', title: 'Visit' }], private_members: 1, differences: [place, date] });
-    expect(left).toEqual({ members: [{ record: a, title: 'Visit', kind: 'encounter' }], private_members: 1, differences: [date] });
+    const left = namingKept({ members: [{ record: a, same_visit: [b], kind: 'encounter', title: 'Visit' }], money: null, differences: [place, date] });
+    expect(left).toEqual({ members: [{ record: a, title: 'Visit', kind: 'encounter' }], money: null, differences: [date] });
     expect(Object.keys((left.members as object[])[0]!)).toEqual(['record', 'title', 'kind']);
     expect(Object.keys(namingKept({ members: [], differences: [place], links: [] }))).toEqual(['members', 'links']);
   });

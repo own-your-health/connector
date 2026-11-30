@@ -8,7 +8,7 @@ import { HARD_LIMIT, PageRequest, chars, type ListArgs, type Page, type Room } f
 import { NO_NAMES, conditionKey, plainName, type CodeNames } from './code-names';
 import { LeftOut, type Warning } from './partial';
 import { nameOf, notShown, shownEvent, shownText } from './parts';
-import { Gate, names, type Privacy } from './private';
+import { Gate, PRIVATE_PER_PERSON, names, type Privacy } from './private';
 import { allOf, billsInError, inError, type Errors } from './errors';
 import { HEADING, heads } from './panels';
 import { withoutPapers } from './papers';
@@ -693,7 +693,7 @@ function cutPage<T>(
   const asked = people.filter((p) => !gone.has(p.id));
   const leftOut = (why: Why) => gate.leftOut(why, page.offset, out.returned, out.next_cursor === undefined);
   const shown = (i: number) => i >= page.offset && i < page.offset + out.returned;
-  return { out, warnings: [...labelsLeftOut([...gaps.cut].filter(shown).length), ...notes, ...gate.warnings(asked, leftOut('private'), leftOut('error'), bills ? leftOut('paid') : undefined), ...extra, ...warnings, ...labelsNotRead(asked, new Map([...gaps.unread].filter(([i]) => shown(i)).map(([, u]) => [u.p.id, u])))] };
+  return { out, warnings: [...labelsLeftOut([...gaps.cut].filter(shown).length), ...notes, ...gate.warnings(asked, household, leftOut('error'), bills ? leftOut('paid') : undefined), ...extra, ...warnings, ...labelsNotRead(asked, new Map([...gaps.unread].filter(([i]) => shown(i)).map(([, u]) => [u.p.id, u])))] };
 }
 
 function labelsLeftOut(n: number): Warning[] {
@@ -981,7 +981,6 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         rows.push({ p, it: { kind: 'change', person: p.name, date: day, title: `Data update: ${t}`, detail: historySaid(counts), id: typeof e.id === 'string' ? e.id : '', fields } });
       }
     }
-    if (household) extra.push(PRIVATE_PER_PERSON);
     if (unread.length > 0) extra.push({ code: 'history-unreadable', message: `the history of ${unread.join(', ')} does not read and is left out: \`medrec changes\` names the file` });
   } else if (kind === 'notes') {
     const notes: { p: Person; note: Note }[] = [];
@@ -1061,8 +1060,6 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
 
 const NONE_IN_ERROR: ReadonlySet<string> = new Set();
 
-/** What a household-wide answer of data updates says of what is private, whether or not anything is. */
-export const PRIVATE_PER_PERSON: Warning = { code: 'private-per-person', message: "Private items show only in their person's own answers." };
 
 /** A bill that is no copy of another. */
 const isBill = (d: DocumentEntry) => d.doc_type === 'bill' && (d.same_statement_as === null || d.same_statement_as === undefined);
@@ -1140,7 +1137,7 @@ async function eventsList(ctx: Context, person: string | undefined, name: string
   if (id !== undefined && found.length === 0) {
     // A question about everyone that left someone out may have missed it: say who, as a list would.
     const warnings = left.done(chosen);
-    if (warnings.length > 0) return pageJson(page.page([], hint, left.ids()), warnings);
+    if (warnings.length > 0) return pageJson(page.page([], hint, left.ids()), household ? [PRIVATE_PER_PERSON, ...warnings] : warnings);
     throw ToolError.notFound(`no event ${id}`).withFix('List events with medrec_records kind events to find the id');
   }
   // An event asked for by id is named; one whose title, detail or place the question names is too.
@@ -1194,8 +1191,7 @@ function bornIn(h: Household, judge: Gate, e: JsonObject): boolean {
  * another private item: an answer about the whole household leaves it out of
  * `members`, and the ids of events held back out of `links` and `could_join`.
  * Any answer leaves out another person's paper or event that is private, or
- * cannot be judged. `private_members` counts the members left out, where any
- * are.
+ * cannot be judged. How many are left out is not said.
  */
 function shownFields(h: Household, judge: Gate, p: Person, fields: JsonObject, household: boolean, open: boolean): JsonObject {
   const held = (whose: string | undefined, id: string | undefined, own: boolean): boolean => {
@@ -1216,8 +1212,8 @@ function shownFields(h: Household, judge: Gate, p: Person, fields: JsonObject, h
       continue;
     }
     const left = v.filter((x) => !hidden(x));
-    if (k === 'members') out.push([k, left], ['private_members', v.length - left.length]);
-    else if (left.length > 0) out.push([k, left]);
+    // How many members are left out is not said.
+    if (k === 'members' || left.length > 0) out.push([k, left]);
   }
   return namingKept(Object.fromEntries(out));
 }

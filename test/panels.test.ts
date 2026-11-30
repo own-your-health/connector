@@ -125,7 +125,7 @@ describe('the views', () => {
     const { areas, headings } = await s.privacy(h, h.people[0]!);
     expect([...headings!]).toEqual(HEADINGS.filter((id) => areas.has(id)));
     const { items: tests, warnings } = await items(s, { kind: 'tests' });
-    expect([tests.length > 0, warnings!.map((w) => w.code)]).toEqual([true, ['private-left-out']]);
+    expect([tests.length > 0, warnings!.map((w) => w.code)]).toEqual([true, ['private-per-person']]);
     // One private.json does not say is a heading has no entry, as a result still arriving has none.
     const unsaid = Object.assign(Object.create(s), { privacy: async (): Promise<Privacy> => ({ ...(await s.privacy(h, h.people[0]!)), headings: undefined }) }) as ViewsStore;
     const r = (await callTool('medrec_records', { kind: 'tests' }, { store: unsaid, today: '2026-11-25' }))!;

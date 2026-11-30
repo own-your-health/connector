@@ -15,6 +15,9 @@ import { billsInError, inError } from './errors';
 import type { Why } from './store';
 import { fold } from './text';
 
+/** What a household-wide answer says of what is private, whether or not anything is: never how many. */
+export const PRIVATE_PER_PERSON: Warning = { code: 'private-per-person', message: "Private items show only in their person's own answers." };
+
 /**
  * What a reader knows of one person's private items. `areas` gives each
  * private item's area by id. `unjudged` names the imaging studies no report
@@ -204,16 +207,12 @@ export class Gate {
    * here, that their items are held back. `paid`, of a page of bills, is how
    * many more it left out, entered in error with a payment the household marked.
    */
-  warnings(people: Person[], leftOut: number, errors: number, paid?: number): Warning[] {
+  warnings(people: Person[], household: boolean, errors: number, paid?: number): Warning[] {
     const out: Warning[] = [];
     const n = errors + (paid ?? 0);
     if (n > 0) out.push({ code: 'entered-in-error', message: paid === undefined ? inError(n) : billsInError(n, paid) });
-    if (leftOut > 0) {
-      out.push({
-        code: 'private-left-out',
-        message: `${leftOut} private item${leftOut === 1 ? '' : 's'} left out of this page of a household-wide answer: ask about one person, or name the item, to include ${leftOut === 1 ? 'it' : 'them'}`,
-      });
-    }
+    // Never how many are private: the same line whether or not any are.
+    if (household) out.push(PRIVATE_PER_PERSON);
     for (const p of people) {
       const why = this.people.get(p.id)?.unknown?.why;
       if (why === 'marks-unreadable') {

@@ -38,11 +38,11 @@ describe("an open event's private members", async () => {
   const own = open.members.filter((m) => !areas.has(id(m)));
   const hidden = open.members.length - own.length;
 
-  it('are counted in an answer that names no person, with detail or by id', async () => {
+  it('are left out of an answer that names no person, with detail or by id, and not counted', async () => {
     expect([own.length > 0, hidden > 0]).toEqual([true, true]);
     for (const args of [{ response_format: 'detailed' }, { id: open.id }, { id: open.id, response_format: 'detailed' }]) {
       const { fields } = await one(args);
-      expect([fields!.members, fields!.private_members], JSON.stringify(args)).toEqual([own, hidden]);
+      expect([fields!.members, fields!.private_members], JSON.stringify(args)).toEqual([own, undefined]);
     }
     expect(JSON.stringify(await items({ response_format: 'detailed' }))).not.toMatch(new RegExp(open.members.filter((m) => areas.has(id(m))).map(id).join('|')));
     expect((await one({})).fields).toBeUndefined();
@@ -72,20 +72,25 @@ describe("an open event's private members", async () => {
       });
     const known: Privacy = { areas: new Map([['d_closed', 'mental_health'], ['e_closed', 'mental_health']]) };
     const unknown: Privacy = { areas: new Map(), unknown: { why: 'marks-unreadable' } };
-    const fields = async (args: object, privacy: Privacy, event: JsonObject) => (await one(args, over(privacy, event))).fields as JsonObject;
+    // No answer says how many members it left out.
+    const fields = async (args: object, privacy: Privacy, event: JsonObject) => {
+      const f = (await one(args, over(privacy, event))).fields as JsonObject;
+      expect(f).not.toHaveProperty('private_members');
+      return f;
+    };
     const about = { person: 'Robin', response_format: 'detailed' };
     const answer = async (args: object, s: ViewsStore) => (await callTool('medrec_records', { kind: 'events', ...args }, { store: s, today: '2026-11-25' }))!;
     const warnings = async (args: object, s: ViewsStore) => ((await answer(args, s)).structuredContent!.warnings ?? []) as { code: string; message: string }[];
 
     it("is judged as that person's, in an answer about the first too, and held back when nobody can judge it", async () => {
       const event = { ...open, members: [...open.members, paper('closed', sam.id), paper('open', sam.id), paper('nobody', gone)] };
-      expect(await fields({ id: open.id }, known, event)).toMatchObject({ members: [...own, paper('open', sam.id)], private_members: hidden + 2 });
-      expect(await fields({ id: open.id }, unknown, event)).toMatchObject({ members: own, private_members: hidden + 3 });
-      expect(await fields(about, known, event)).toMatchObject({ members: [...open.members, paper('open', sam.id)], private_members: 2 });
-      expect(await fields(about, unknown, event)).toMatchObject({ members: open.members, private_members: 3 });
+      expect(await fields({ id: open.id }, known, event)).toEqual(expect.objectContaining({ members: [...own, paper('open', sam.id)] }));
+      expect(await fields({ id: open.id }, unknown, event)).toEqual(expect.objectContaining({ members: own }));
+      expect(await fields(about, known, event)).toEqual(expect.objectContaining({ members: [...open.members, paper('open', sam.id)] }));
+      expect(await fields(about, unknown, event)).toEqual(expect.objectContaining({ members: open.members }));
       // A private event the question names keeps its own.
       const named = { ...closed, members: [...closed.members, paper('closed', sam.id)] };
-      expect(await fields({ id: closed.id }, known, named)).toMatchObject({ members: closed.members, private_members: 1 });
+      expect(await fields({ id: closed.id }, known, named)).toEqual(expect.objectContaining({ members: closed.members }));
     });
 
     it('is linked only where that person has it shown', async () => {
@@ -134,6 +139,6 @@ describe("an open event's private members", async () => {
 
   it('are all of them when which are private is not known', async () => {
     const { fields } = await one({ id: open.id }, instead({ privacy: async () => ({ areas: new Map(), unknown: { why: 'marks-unreadable' } }), providerLabels: async () => null }));
-    expect([fields!.members, fields!.private_members]).toEqual([[], open.members.length]);
+    expect([fields!.members, fields!.private_members]).toEqual([[], undefined]);
   });
 });
