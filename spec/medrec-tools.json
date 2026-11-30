@@ -9,7 +9,7 @@
         "properties": {
           "person": {
             "type": "string",
-            "description": "Name, alias or id; omit for the people."
+            "description": "Name, alias, id. omit for the people."
           }
         }
       },
@@ -194,7 +194,7 @@
           },
           "person": {
             "type": "string",
-            "description": "Name, alias or id."
+            "description": "Name, alias, id."
           },
           "since": {
             "type": "string",
@@ -202,7 +202,7 @@
           },
           "until": {
             "type": "string",
-            "description": "YYYY-MM-DD, inclusive."
+            "description": "YYYY-MM-DD, included."
           },
           "limit": {
             "type": "integer",
@@ -317,7 +317,7 @@
     {
       "name": "medrec_records",
       "title": "List records",
-      "description": "One kind, newest first. events: per visit, stay or fill, with you_owe; id gives one. results with name: one test over time.",
+      "description": "One kind, newest first. events: per visit, stay or fill, with you_owe; id: one. results+name: one test over time.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -341,13 +341,14 @@
               "notes",
               "timeline",
               "events",
-              "schedule"
+              "schedule",
+              "changes"
             ],
-            "description": "tests: each test's latest. bills: papers; kind bill: open fields.papers. timeline: all. schedule: vaccines by age."
+            "description": "tests: each test's latest. bills: papers; kind bill: open fields.papers. timeline: all. schedule: vaccines by age. changes: updates."
           },
           "person": {
             "type": "string",
-            "description": "Name, alias or id."
+            "description": "Name, alias, id."
           },
           "since": {
             "type": "string",
@@ -355,11 +356,11 @@
           },
           "until": {
             "type": "string",
-            "description": "YYYY-MM-DD, inclusive."
+            "description": "YYYY-MM-DD, included."
           },
           "active": {
             "type": "boolean",
-            "description": "Current ones only."
+            "description": "Current only."
           },
           "name": {
             "type": "string",
@@ -367,7 +368,7 @@
           },
           "doc_type": {
             "type": "string",
-            "description": "`lab_report`, `bill`, `eob`... (`documents`)."
+            "description": "`lab_report`, `bill`... (`documents`)."
           },
           "id": {
             "type": "string",

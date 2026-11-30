@@ -20,6 +20,7 @@ import type { Folder } from './folder';
 import { heads } from './panels';
 import type { Parts } from './parts';
 import type { Privacy } from './private';
+import { historyNotPrepared, type History } from './history';
 import type { MedicinesView } from './medicines';
 import type { LabelsFile } from './provider-labels';
 import type { NoSchedule, ScheduleView } from './schedule';
@@ -207,6 +208,12 @@ export interface Store {
   bills(h: Household, p: Person): Promise<Bills | null>;
   /** What the person's medicines work out to (medicines.json, medrec 0.9.18 and later); null when missing or stale. */
   medicines(h: Household, p: Person): Promise<MedicinesView | null>;
+  /**
+   * The person's history of data updates (changes.json and its months, medrec
+   * 0.9.19 and later), from the month `since` (YYYY-MM) when given; throws
+   * when medrec has not prepared it or their records changed since.
+   */
+  changes(h: Household, p: Person, since?: string): Promise<History>;
   /** The plain names of the person's condition codes (code-names.json, medrec 0.9.4 and later); none when missing or stale. */
   codeNames(h: Household, p: Person): Promise<CodeNames>;
   /** Who the providers the person's items print are (providers.json, medrec 0.9.7 and later), to read; null when missing or stale. */
@@ -379,6 +386,11 @@ export class RawStore implements Store {
   /** So are payments. */
   async bills(_h: Household, _p: Person): Promise<Bills | null> {
     return null;
+  }
+
+  /** And their history of data updates. */
+  async changes(_h: Household, p: Person): Promise<History> {
+    throw historyNotPrepared(p, 'this connector is reading their files, which do not keep it');
   }
 
   /** And what their medicines work out to. */

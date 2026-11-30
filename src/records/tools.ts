@@ -17,6 +17,7 @@ import { each, mapped, standingRows, type ListRows } from './standing-rows';
 import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
+import { addCounts, countsNothing, entryFields, historyUnreadable, said as historySaid, sameCounts, title as historyTitle } from './history';
 import { medicineFields } from './medicines';
 import { decimal, units } from './money';
 import { isObject, removed } from './numbers';
@@ -377,7 +378,32 @@ function errorNotes(errors: Errors, bills: Bills | null): ReadonlyMap<string, st
   return out;
 }
 
-function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string>, area: (id: string) => string | undefined = () => undefined, names: CodeNames = NO_NAMES): Record<string, unknown> {
+/** A summary's data updates of the last 30 days (medrec 0.9.19): one line, or that the history does not read. */
+type Changed = { updates: number; since: string; counts: JsonObject } | 'unreadable' | undefined;
+
+/** The day 30 days before `today` (YYYY-MM-DD). */
+function thirtyDaysBefore(today: string): string {
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 30);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The person's data updates since 30 days before `today`, as their summary counts them; nothing when medrec has not prepared their history. */
+async function changedOf(ctx: Context, h: Household, p: Person): Promise<Changed> {
+  const since = thirtyDaysBefore(ctx.today);
+  let got;
+  try {
+    got = await ctx.store.changes(h, p, since.slice(0, 7));
+  } catch (e) {
+    if (e instanceof ToolError && e.unavailable === p.id) return undefined;
+    throw e;
+  }
+  if ('unreadable' in got) return 'unreadable';
+  const recent = got.entries.filter((e) => typeof e.at === 'string' && e.at.slice(0, 10) >= since);
+  return recent.length === 0 ? undefined : { updates: recent.length, since, counts: addCounts(recent.map((e) => e.counts)) };
+}
+
+function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string>, area: (id: string) => string | undefined = () => undefined, names: CodeNames = NO_NAMES, changed: Changed = undefined): Record<string, unknown> {
   const out: Record<string, unknown>[] = [];
   const section = (name: string, more: number, items: Line[], note = notes.get(name)) =>
     out.push({ section: name, items: items.map((l) => line({ ...l, plain_name: l.name_key === undefined ? undefined : plainName(names, l.name_key, false, false), private: l.id === undefined ? undefined : area(l.id) })), more, ...(note === undefined ? {} : { note }) });
@@ -387,6 +413,9 @@ function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string
     s.immunizations.more,
     s.immunizations.items.map((v) => ({ name: v.vaccine, date: v.last_date, detail: v.from_claim ? FROM_CLAIM : `${v.doses} dose${v.doses === 1 ? '' : 's'} on file`, source: v.source, id: v.id })),
   );
+  if (changed !== undefined && changed !== 'unreadable') {
+    section('changes', 0, [{ name: `${changed.updates} data update${changed.updates === 1 ? '' : 's'} since ${changed.since}`, detail: historySaid(changed.counts) }]);
+  }
   section(
     'latest_results',
     s.latest_results.more,
@@ -404,6 +433,8 @@ function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string
       id: b.document ?? b.record,
     })),
   );
+  // A history that does not read has its section, of no line, to say so.
+  if (changed === 'unreadable') out.push({ section: 'changes', items: [], more: 0, note: 'the history does not read: `medrec changes` names the file and what to do' });
   return { person: s.person.name, as_of: s.as_of, counts: s.counts, sources: s.sources.map((x) => ordered(x as unknown as Record<string, unknown>, ['source', 'records', 'newest'])), sections: out };
 }
 
@@ -420,18 +451,19 @@ async function summaryTool(a: Args, ctx: Context): Promise<Record<string, unknow
   } catch (e) {
     throw personError(e);
   }
-  const [s, privacy, bills, words, errors] = await Promise.all([
+  const [s, privacy, bills, words, errors, changed] = await Promise.all([
     ctx.store.summary(h, p, ctx.today, SUMMARY_LINES),
     ctx.store.privacy(h, p),
     ctx.store.bills(h, p),
     ctx.store.standings(h, p),
     ctx.store.errors(h, p),
+    changedOf(ctx, h, p),
   ]);
   if (bills) s.bills = await unsettled(ctx, h, p, s.bills, bills);
   const current = currentParts(s, words, allOf(errors), ctx.today);
   // Last, so a request the labels take is never one the answer needs.
   const plain = current.some((x) => x.list.items.some((l) => l.name_key !== undefined)) ? await codeNames(ctx, h, p) : NO_NAMES;
-  return { people: rows, summary: sections(s, current, errorNotes(errors, bills), (id) => privacy.areas.get(id), plain) };
+  return { people: rows, summary: sections(s, current, errorNotes(errors, bills), (id) => privacy.areas.get(id), plain, changed) };
 }
 
 /**
@@ -764,6 +796,7 @@ const KINDS: Record<string, string | null> = {
   notes: null,
   timeline: null,
   schedule: null,
+  changes: null,
 };
 
 const ITEM_KEYS = [
@@ -813,6 +846,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
     throw ToolError.usage('kind `schedule` takes a person, and not active, since or until');
   }
   if (active && kind === 'messages') throw ToolError.usage('active does not apply to kind `messages`: a message is not current or ended');
+  if (active && kind === 'changes') throw ToolError.usage('active does not apply to kind `changes`: an update is not current or ended');
   if (active && kind === 'events') throw ToolError.usage('active does not apply to kind `events`; status says which are still waiting');
   if (docType !== undefined) {
     if (kind !== 'documents') throw ToolError.usage('doc_type applies to kind `documents` only');
@@ -844,7 +878,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const household = person === undefined;
   const left = new LeftOut(household);
   // Only what the kind takes: `active` is refused for messages.
-  const hint = kind === 'schedule' ? 'name' : kind === 'messages' ? 'person, since/until or name' : 'person, since/until, active or name';
+  const hint = kind === 'schedule' ? 'name' : kind === 'messages' || kind === 'changes' ? 'person, since/until or name' : 'person, since/until, active or name';
   const said: Warning[] = [];
   const gate = (await gateOf(ctx, h, chosen, household, kind))();
   const filterOf = (p: Person): RecordFilter => ({ range: r, active, name, errors: gate.errorsOf(p), parts: gate.parts(p) });
@@ -915,6 +949,40 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         rows.push({ p, group: Math.min(n, 255), members: row.members, it: { kind: 'schedule', person: p.name, title: row.title, detail: row.detail, id: `schedule:${p.id}:${n}` } });
       }
     }
+  } else if (kind === 'changes') {
+    // Each data update, newest first (medrec 0.9.19). An answer about the whole household names no private id: it gives each
+    // update's `by` and `open`, leaves out one of nothing open, and says how many hold something back.
+    let heldBack = 0;
+    const unread: string[] = [];
+    for (const p of chosen) {
+      const got = await left.of(p, () => ctx.store.changes(h, p), null);
+      if (got === null) continue;
+      if ('unreadable' in got) {
+        if (!household) throw historyUnreadable(p);
+        unread.push(p.name);
+        continue;
+      }
+      for (const e of got.entries) {
+        const day = typeof e.at === 'string' ? e.at.slice(0, 10) : '';
+        const t = historyTitle(e.by);
+        if ((r.since !== undefined && day < r.since) || (r.until !== undefined && day > r.until) || !named(t)) continue;
+        let fields: JsonObject;
+        let counts: Json | undefined;
+        if (!household) {
+          fields = entryFields(e);
+          counts = e.counts;
+        } else {
+          const o = isObject(e.open) ? e.open : {};
+          counts = o.counts;
+          if (!sameCounts(counts, e.counts)) heldBack += 1;
+          if (countsNothing(counts)) continue;
+          fields = withoutHeld(gate, p, { by: e.by ?? null, open: o });
+        }
+        rows.push({ p, it: { kind: 'change', person: p.name, date: day, title: `Data update: ${t}`, detail: historySaid(counts), id: typeof e.id === 'string' ? e.id : '', fields } });
+      }
+    }
+    if (heldBack > 0) extra.push({ code: 'private-left-out', message: `${heldBack} update${heldBack === 1 ? '' : 's'} of a household-wide answer hold back what is private: ask about one person to include it` });
+    if (unread.length > 0) extra.push({ code: 'history-unreadable', message: `the history of ${unread.join(', ')} does not read and is left out: \`medrec changes\` names the file` });
   } else if (kind === 'notes') {
     const notes: { p: Person; note: Note }[] = [];
     for (const p of chosen) for (const n of await ctx.store.notes(h, p)) if (holdsRange(r, n.date)) notes.push({ p, note: n });

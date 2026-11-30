@@ -17,10 +17,11 @@ The reference writer is `src/views/write.ts`. Its output for the demo folder,
 the large synthetic folder and medrec's own folder for provider labels, with
 the views only medrec makes as it wrote them for each (`events.json`,
 `bills.json`, `private.json`, `code-names.json`, `providers.json`,
-`standing.json` and `medicines.json`, in `test/fixtures`), and all of medrec's own views for its fourteen
+`standing.json`, `medicines.json` and `changes.json`, in `test/fixtures`), and all of medrec's own views for its fifteen
 other folders (`words`, `errors`, `given`, `questionnaires`, `child`, `parts`,
-`vaccines`, `fills`, `papers`, `schedule`, `invoices`, `messages`, `payments` and
-`refills`, medrec's `medicines`), answer all the recorded calls
+`vaccines`, `fills`, `papers`, `schedule`, `invoices`, `messages`, `payments`,
+`refills`, medrec's `medicines`, and `history`, a household medrec 0.9.19 kept a
+history of), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
@@ -69,6 +70,8 @@ views/<person id>/standing.json           medrec 0.9.9 on; medrec's own, below
 views/<person id>/search-parts.json       medrec 0.9.9 on; medrec's own, below
 views/<person id>/schedule.json           medrec 0.9.12 on; medrec's own, below
 views/<person id>/medicines.json          medrec 0.9.18 on; medrec's own, below
+views/<person id>/changes.json            medrec 0.9.19 on; medrec's own, below
+views/<person id>/changes-YYYY-MM.json    medrec 0.9.19 on; medrec's own, below
 ```
 
 `views/` is at the top of the records folder, beside `household.json`. A
@@ -96,7 +99,7 @@ MD5 (hex) of each source file, exactly as stored, that the views were made
 from, and of every view it describes:
 
 ```json
-{"schema":"medrec-views/v2","medrec":"0.9.18","reader":"0.9.18","household":"<md5>",
+{"schema":"medrec-views/v2","medrec":"0.9.19","reader":"0.9.19","household":"<md5>",
  "people":{"p_…":{"index":"<md5>","text":"<md5>", …,
                   "files":{"summary.json":"<md5>","records-result-0.json":"<md5>", …}}}}
 ```
@@ -117,14 +120,15 @@ statement and `conflict` of a bill (`documents.json`, `bills.json` and
 `summary.json`, below); from 0.9.14, `same_visit` and `place` differences in
 `events.json`, and `message` records; from 0.9.15, a source's bills in
 `bills.json`, keyed by record id; from 0.9.18, `medicines.json`, whose private
-fills a reader leaves out one by one. medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.18's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+fills a reader leaves out one by one; from 0.9.19, the history of data updates,
+whose entries name private ids. medrec 0.9.12 added none, and named
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.19's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
 `reader` 0.9.15 (`VIEWS_READER`): the oldest contract whose content it writes.
-It writes no `medicines.json`, so its views do not name 0.9.18, and a
-connector of 0.9.15's to 0.9.17's contract still reads them.
+It writes no `medicines.json` and no history, so its views name neither 0.9.18
+nor 0.9.19, and a connector of 0.9.15's to 0.9.18's contract still reads them.
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -457,7 +461,8 @@ matching rules. Its layout, `medrec-events/v1`, is medrec's, in medrec's
 It is stored and listed in `files` like every view. Each person's entry in
 `views.json` also gives what else their events were made from, and only the
 views medrec makes itself (`events.json`, `bills.json`, `private.json`,
-`code-names.json`, `providers.json`, `schedule.json`, `medicines.json`) depend on these:
+`code-names.json`, `providers.json`, `schedule.json`, `medicines.json`, `changes.json`
+and its months) depend on these:
 
 | Field | What |
 |---|---|
@@ -525,7 +530,8 @@ too (medrec 0.9.7 and later). The person's entry in `views.json` gives these:
 
 A reader uses either only when the person's views are current and
 `overrides`, `marks` and `linked` still match, and for `private.json` (and
-`code-names.json`, `providers.json`, `schedule.json` and `medicines.json`, below) `provider_state` too. `events.json` does not depend
+`code-names.json`, `providers.json`, `schedule.json`, `medicines.json` and the
+history, below) `provider_state` too. `events.json` does not depend
 on `marks`, and neither it nor `bills.json` on `provider_state`. A
 `provider-state.json` that is not the one named, one where none is named, and
 one that is gone are each a difference. The file is medrec's own: a reader
@@ -780,6 +786,41 @@ whose `record`, `claim` or `also_claims` it holds back, and removes a fill's
 answer about one person has them all, without `derived.open`. Keys removed keep
 medrec's order, which moves the last key into the removed key's place. Without
 a current `medicines.json` the items have none of these fields.
+
+## `changes.json` and `changes-YYYY-MM.json` (medrec 0.9.19 and later)
+
+A person's history of data updates, in medrec's layouts
+`medrec-changes-index/v1` and `medrec-changes/v1` (medrec's
+`docs/data-contract.md`, "Changes"): what each write added, changed and removed
+among their records and papers, and what that moved, for its 18 newest months.
+`changes.json` lists the months, newest first; each month's file holds its
+entries, newest first. The reference writer here does not write them. Both
+are current as `private.json` is: by `overrides`, `linked`, `marks` and
+`provider_state`. medrec takes the ids about another person out of every
+entry and counts again without them, so a reader recounts nothing.
+
+`medrec_records` with `kind: "changes"` lists each entry as an item of kind
+`change`: `id` the entry's `g_` id, `date` the day of its `at`, `title` `Data
+update: ` and what made it (`import by <cli>`, `upgrade from <version>`, `,
+backfilled from a count`), and `detail` its counts in words (`2 added, 1
+changed, 0 removed, 1 bill settled`). `since`, `until` and `name` (on what made
+it) narrow it; `active` is refused. An answer about one person has the whole
+entry as `fields`, without its `id`, `at` and `open`, in medrec's key order. An
+answer about the whole household has only `by` and `open`, counts in words what
+is open, leaves out an entry whose `open` counts nothing, and warns
+`private-left-out` with the number of entries that matched and whose `open`
+counts differ from their `counts`. A person's summary has a `changes` section of
+one line, `<n> data updates since <day>` with their summed counts, when there
+were updates in the 30 days before the answer's day.
+
+A history that does not read has a `changes.json` with `unreadable: true` and
+no month. An answer about the whole household leaves its person out with the
+warning `history-unreadable`; one about that person is an error saying to move
+their `changes/` folder aside on the household's computer, or to upgrade medrec
+there. medrec names the file by its path on that computer, which the views do
+not hold. The person's summary has a `changes` section of no line and a note
+saying so. Without a current history, the summary has no `changes` section and
+kind `changes` says medrec has not prepared it.
 
 ## `schedule.json` (medrec 0.9.12 and later)
 

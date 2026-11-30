@@ -8,7 +8,9 @@
 // drugs papers label), test/fixtures/invoices (an invoice's only amount and
 // a bill paid another visit's share), test/fixtures/messages (a portal's
 // messages, and one visit from two sources) or test/fixtures/payments (a
-// source's own bills and payments) as medrec reads it, with the views medrec
+// source's own bills and payments) or test/fixtures/history (a household of
+// its own: each person's files and medrec's history of their data updates, one
+// of which does not read) as medrec reads it, with the views medrec
 // wrote for it when `views`. All are of the household in test/fixtures/words. `child` is
 // test/fixtures/questionnaires in a child's chart, born as in medrec's own tests,
 // and `schedule` test/fixtures/vaccines of a person born as in medrec's own test
@@ -21,8 +23,10 @@ import { join } from 'node:path';
 const FIXTURES = join(import.meta.dirname, '../test/fixtures');
 const HOUSEHOLD = join(FIXTURES, 'words/household.json');
 
-export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule', 'invoices', 'messages', 'payments', 'refills'];
+export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule', 'invoices', 'messages', 'payments', 'refills', 'history'];
 export const TABLED = ['vaccines', 'schedule'];
+/** The folders of a household of their own, each person's files in their own folder. */
+const HOUSEHOLDS = ['history'];
 
 /** The fixtures a folder's files are, and when its people were born. */
 const BORN = { child: ['questionnaires', '2015-02-03'], schedule: ['vaccines', '2020-02-02'] };
@@ -33,13 +37,17 @@ export const filesOf = (name) => BORN[name]?.[0] ?? name;
 export function ownFolder(name, out, { views = false } = {}) {
   const [files, born] = BORN[name] ?? [name];
   const from = join(FIXTURES, files);
-  const h = JSON.parse(readFileSync(HOUSEHOLD, 'utf8'));
+  // A folder of its own household keeps each person's files, and their history, in their own folder.
+  const own = HOUSEHOLDS.includes(name);
+  const h = JSON.parse(readFileSync(own ? join(from, 'household.json') : HOUSEHOLD, 'utf8'));
   mkdirSync(out, { recursive: true });
   if (born) for (const p of h.people) p.birth_date = born;
   writeFileSync(join(out, 'household.json'), JSON.stringify(h, null, 1));
   for (const p of h.people) {
     mkdirSync(join(out, p.folder));
-    for (const f of ['index.json', 'text.json', 'marks.json', 'overrides.json']) if (existsSync(join(from, f))) cpSync(join(from, f), join(out, p.folder, f));
+    const theirs = own ? join(from, p.folder) : from;
+    for (const f of ['index.json', 'text.json', 'marks.json', 'overrides.json']) if (existsSync(join(theirs, f))) cpSync(join(theirs, f), join(out, p.folder, f));
+    if (own && existsSync(join(theirs, 'changes'))) cpSync(join(theirs, 'changes'), join(out, p.folder, 'changes'), { recursive: true });
   }
   if (views) cpSync(join(FIXTURES, name, 'views'), join(out, 'views'), { recursive: true });
   return out;

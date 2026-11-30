@@ -18,7 +18,7 @@
 
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -132,9 +132,11 @@ const head = {
   as_of: today,
   instructions: init.demo.result.instructions,
 };
+// An error that names a file names it on this machine: the scratch folder is written as `<scratch>`.
+const local = [realpathSync(scratch), scratch];
 writeFileSync(
   out,
-  `{\n${Object.entries(head).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('')}"tools": ${lines(tools.result.tools)},\n"results": ${lines(results)}\n}\n`,
+  local.reduce((text, at) => text.replaceAll(at, '<scratch>'), `{\n${Object.entries(head).map(([k, v]) => `${JSON.stringify(k)}: ${JSON.stringify(v)},\n`).join('')}"tools": ${lines(tools.result.tools)},\n"results": ${lines(results)}\n}\n`),
 );
 rmSync(scratch, { recursive: true, force: true });
 console.log(`${results.length} calls to medrec ${version} (as of ${today}) written to ${out}`);
