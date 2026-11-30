@@ -622,3 +622,14 @@ Google is `test/fake-google.ts`. The Drive client is a pinned copy of
 ## License
 
 Copyright (C) 2026 Own Your Health contributors. Licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only); see LICENSE.
+
+### LOINC
+
+This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
+
+The connector gives the same notice at `/terms`, which its home page and its
+consent page link to. Each LOINC code in its own code and tests has its LOINC
+long common name beside it, from the National Library of Medicine's Clinical
+Table Search Service (read 2026-11-29). Codes inside the sample records are
+used with laboratory results and observations, as LOINC's license allows
+without the notice.

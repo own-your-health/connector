@@ -11,6 +11,7 @@ import worker, { type Env } from '../src/worker';
 import { CLIENT_ID, CLIENT_SECRET, FOLDER_ID, FakeGoogle } from './fake-google';
 import { DEMO, MemoryD1, MemoryKV, folderAt } from './support';
 import { RawStore } from '../src/records/store';
+import { LOINC_NOTICE } from '../src/pages';
 import { MEDREC_CONTRACT, VERSION } from '../src/version';
 
 const BASE = 'https://records.example.workers.dev';
@@ -225,6 +226,30 @@ describe('connecting', () => {
     const call = await mcp(access_token, 'tools/call', { name: 'medrec_summary', arguments: {} });
     expect(call.body?.result?.isError).toBe(true);
     expect(JSON.stringify(call.body?.result)).toContain('FOLDER_ID not set');
+  });
+});
+
+describe('GET /terms', () => {
+  const get = (path: string, e: Env = env) => worker.fetch(new Request(`${BASE}${path}`), e, ctx());
+
+  it("gives LOINC's notice word for word, to anyone, before the connector is set up too", async () => {
+    for (const e of [env, { OAUTH_KV: env.OAUTH_KV } as Env]) {
+      const res = await get('/terms', e);
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Content-Type')).toMatch(/^text\/html/);
+      expect(res.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+      expect(await res.text()).toContain(`<p>${LOINC_NOTICE}</p>`);
+    }
+    expect(LOINC_NOTICE).toBe(
+      'This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.',
+    );
+  });
+
+  it('is linked from the home page and the consent page', async () => {
+    expect(await (await get('/')).text()).toContain('<a href="/terms">Terms</a>');
+    const client = (await (await register(CLAUDE)).json()) as { client_id: string };
+    const { page } = await startConnect(client.client_id);
+    expect(await page.text()).toContain('<a href="/terms">Terms</a>');
   });
 });
 

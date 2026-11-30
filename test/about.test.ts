@@ -38,6 +38,10 @@ describe('a questionnaire a grown person answers', () => {
   ])('is not %s', (name) => expect(grownAnswers(name)).toBe(false));
 
   it('is told by its code first, and by the name of its code', () => {
+    // LOINC codes, by their long common names (NLM Clinical Table Search Service, read 2026-11-29):
+    // 44261-6 "Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]",
+    // 71354-5 "Edinburgh Postnatal Depression Scale [EPDS]", 72166-2 "Tobacco smoking status".
+    // A code is given here without its name, or with another, to show the code decides.
     const code = (code: string, display?: string, system = 'http://loinc.org') => ({ system, code, display });
     expect(grownAnswers('Total score', code('44261-6'))).toBe(true);
     expect(grownAnswers('Anxiety', code('71354-5', 'PHQ'))).toBe(true);
@@ -78,6 +82,7 @@ describe('what is about another person', () => {
 
   it('is one by what any source gave of it', () => {
     expect([is({ display: 'Total', given: [{ display: 'PHQ-9 total' }] }), is({ display: 'Total', given: [{ fields: { about: 'a parent' } }] }), is({ display: 'Total', given: [{}] })]).toEqual([true, true, false]);
+    // LOINC 44261-6, "Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]".
     expect(is({ display: 'Total', given: [{ code: { system: 'http://loinc.org', code: '44261-6' } }] })).toBe(true);
     expect([isPaper({ title: 'Letter', given: [{ title: 'EPDS' }] }), isPaper({ title: 'Letter', given: [{}] })]).toEqual([true, false]);
   });

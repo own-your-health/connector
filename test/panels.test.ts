@@ -53,6 +53,7 @@ describe('what a panel lists alone is about another person', () => {
   const gone = (...records: RecordEntry[]) => of(...records).about_another ?? [];
 
   it('as is one that a questionnaire lists, or a part of which is of one', () => {
+    // LOINC 44261-6, "Patient Health Questionnaire 9 item (PHQ-9) total score [Reported]".
     expect(gone(result('r_one', { listed_by: [{ display: 'PHQ-9 panel' }] }), result('r_two', { listed_by: [{ display: 'Sample panel', code: { system: 'http://loinc.org', code: '44261-6' } }] }), result('r_three', { listed_by: [{ display: 'Sample panel' }] }))).toEqual(['r_one', 'r_two']);
     const part = (code: Json) => ({ fields: { components: [{ code, value: 2 }, 'x'] } });
     expect(gone(result('r_one', part({ system: 'http://loinc.org', code: '44261-6' })), result('r_two', part({ display: 'PHQ-9 total' })), result('r_three', part({ display: 'Second piece' })), result('r_four', part({ display: 5, code: '44261-6' })))).toEqual(['r_one', 'r_two']);
