@@ -6,6 +6,8 @@
 //   /google/callback     Google's answer; admits only ALLOWED_ACCOUNTS
 //   /oauth/token, /oauth/register, /.well-known/*   workers-oauth-provider
 //   /version             public: this connector's version and the medrec contract it follows
+//   /terms               public: LOINC's notice
+//   /                    public: what this is, and a link to /terms
 //
 // Records are read from Drive on each call, with the caller's own Google
 // token, and held only in this isolate's memory (src/records/folder.ts).

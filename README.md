@@ -214,10 +214,11 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
   records arguments or results.
 - **Errors without contents.** Tool errors carry no record text, and none of
   Drive's own messages.
-- **One public page.** `GET /version` answers anyone, with no sign-in, the
+- **Public pages hold nothing of yours.** With no sign-in, `/` says what this
+  is, `GET /terms` gives LOINC's notice, and `GET /version` gives the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.19"}`. It says nothing of the
-  folder, the accounts or the records.
+  `{"version": "0.1.0", "medrec_contract": "0.9.19"}`. None says anything of
+  the folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
 your Google account, or your assistant account. Your assistant's provider
@@ -630,6 +631,9 @@ This material contains content from LOINC (http://loinc.org). LOINC is copyright
 The connector gives the same notice at `/terms`, which its home page and its
 consent page link to. Each LOINC code in its own code and tests has its LOINC
 long common name beside it, from the National Library of Medicine's Clinical
-Table Search Service (read 2026-11-29). Codes inside the sample records are
-used with laboratory results and observations, as LOINC's license allows
-without the notice.
+Table Search Service (read 2026-11-29). Codes inside the sample records'
+laboratory results and observations are used as LOINC's license allows
+without the notice. The sample records' documents are labelled by three more
+codes: 11369-6, "History of Immunization note"; 11502-2, "Laboratory report";
+and 34133-9, "Summary of Episode Note" (also the code of a sample visit
+summary's XML).
