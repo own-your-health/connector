@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { ownFolder } from '../scripts/own-folder.mjs';
 import { Folder, ParsedCache } from '../src/records/folder';
-import { addCounts, entryFields, said, sameCounts, title } from '../src/records/history';
+import { addCounts, entryFields, said, title } from '../src/records/history';
 import { parseExact } from '../src/records/numbers';
 import { RawStore, type Store } from '../src/records/store';
 import { callTool } from '../src/records/tools';
@@ -44,10 +44,11 @@ describe('kind changes', () => {
     expect(got.items.every((i) => i.id.startsWith('g_') && i.fields.records !== undefined && i.fields.open === undefined && i.fields.at === undefined)).toBe(true);
   });
 
-  it('gives the household what is open, and says how many hold something back and whose history does not read', async () => {
+  it('gives the household what is open, one line of what is private that counts nothing, and whose history does not read', async () => {
     const got = (await ask({ kind: 'changes' })).structuredContent as unknown as Answer;
     expect(got.items.every((i) => Object.keys(i.fields).join() === 'by,open')).toBe(true);
-    expect(got.warnings!.map((w) => w.code)).toEqual(expect.arrayContaining(['private-left-out', 'history-unreadable']));
+    expect(got.warnings!.map((w) => w.code)).toEqual(['private-per-person', 'history-unreadable']);
+    expect(got.warnings![0]!.message).toBe("Private items show only in their person's own answers.");
     expect(got.warnings!.find((w) => w.code === 'history-unreadable')!.message).toContain('Alex Example');
   });
 
@@ -55,6 +56,12 @@ describe('kind changes', () => {
     const got = await ask({ kind: 'changes', person: 'Alex' });
     expect(got.isError).toBe(true);
     expect(got.content[0]!.text).toMatch(/Alex Example's history in medrec does not read.*changes\/ folder aside/s);
+  });
+
+  it('says the same of what is private when nothing is held back', async () => {
+    const got = (await ask({ kind: 'changes', since: '2000-01-01', until: '2000-12-31' })).structuredContent as unknown as Answer;
+    expect(got.items).toEqual([]);
+    expect(got.warnings!.map((w) => w.code)).toEqual(['private-per-person', 'history-unreadable']);
   });
 
   it('refuses active', async () => {
@@ -143,9 +150,7 @@ describe('the pieces', () => {
     expect(said({ added: { result: 2, claim: 1 }, derived: { result_flagged: { result: 1 }, bill_settled: { bill: 1 } } })).toBe('3 added, 0 changed, 0 removed, 1 bill settled, 1 result flagged');
   });
 
-  it('compare and sum counts by what they count', () => {
-    expect(sameCounts({ added: { a: 1, b: 2 } }, { added: { b: 2, a: 1 } })).toBe(true);
-    expect(sameCounts({ added: { a: 1 } }, { added: { a: 1 }, changed: { b: 1 } })).toBe(false);
+  it('sum counts by what they count', () => {
     expect(addCounts([{ added: { a: 1 } }, { added: { a: 2 }, derived: { now_current: { c: 1 } } }])).toEqual({ added: { a: 3 }, changed: {}, removed: {}, derived: { now_current: { c: 1 } } });
   });
 

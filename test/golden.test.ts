@@ -16,7 +16,7 @@ import { synth } from '../scripts/synth.mjs';
 import { ParsedCache } from '../src/records/folder';
 import { parseExact } from '../src/records/numbers';
 import { NO_MEDREC, NO_TABLES, usDay } from '../src/records/schedule';
-import { TOOLS, callTool, instructions, unknownTool } from '../src/records/tools';
+import { PRIVATE_PER_PERSON, TOOLS, callTool, instructions, unknownTool } from '../src/records/tools';
 import { DEMO, RawWithDerived, addCodeNames, addDerived, folderAt } from './support';
 import { RawStore, type Store } from '../src/records/store';
 import { writeViewsAt } from '../src/views/local';
@@ -158,6 +158,21 @@ function documentAsTheViewsSay(g: Golden['results'][number], want: Record<string
  * schedule table, and says the table alone gives one. Here no medrec 0.9.12
  * wrote the views, so the connector says it needs one too.
  */
+/**
+ * medrec's answer as the connector gives it whoever wrote the views: a
+ * household-wide answer of data updates says how many held something private
+ * back in medrec 0.9.19, and one fixed line here.
+ */
+function withoutPrivateCount(g: Golden['results'][number], want: Record<string, unknown>): Record<string, unknown> {
+  const s = want.structuredContent as { warnings?: { code: string; message: string }[] } | undefined;
+  if (g.name !== 'medrec_records' || g.arguments?.kind !== 'changes' || g.arguments?.person !== undefined || !s || want.isError) return want;
+  const warnings = (s.warnings ?? []).filter((w) => w.code !== 'private-left-out');
+  const at = warnings.findIndex((w) => w.code === 'history-unreadable');
+  warnings.splice(at === -1 ? warnings.length : at, 0, PRIVATE_PER_PERSON);
+  const said = { ...s, warnings };
+  return { ...want, content: [{ type: 'text', text: JSON.stringify(said) }], structuredContent: said };
+}
+
 function asTheConnectorSays(g: Golden['results'][number], want: Record<string, unknown>): Record<string, unknown> {
   const s = want.structuredContent as { warnings?: { code: string; message: string }[] } | undefined;
   if (OWN.includes(g.folder as Own) || g.arguments?.kind !== 'schedule' || !s?.warnings?.some((w) => w.code === 'no-schedule')) return want;
@@ -240,7 +255,7 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
             expect(g.answer.error).toEqual({ code: -32602, message: unknownTool(g.name) });
             return;
           }
-          const asTheViews = over === 'views' ? asTheViewsSay(g, g.answer.result!) : g.answer.result!;
+          const asTheViews = withoutPrivateCount(g, over === 'views' ? asTheViewsSay(g, g.answer.result!) : g.answer.result!);
           // Another writer's views are medrec's own, which give medrec's no-schedule message.
           const want = over === 'views' && process.env.VIEWS_WRITER ? asTheViews : asTheConnectorSays(g, asTheViews);
           expect(ours).not.toBeNull();

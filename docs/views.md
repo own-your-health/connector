@@ -27,7 +27,9 @@ exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
 what they say (`documents.json`), of a schedule's doses on file
 (`schedule.json`), and of the file named in the error for a history that does
-not read (`changes.json`, below). Over the reference writer's views, the `no-schedule` warning
+not read (`changes.json`, below). Whoever wrote the views, a household-wide
+answer of data updates also warns `private-per-person` where medrec 0.9.19
+warns `private-left-out` with a count (`changes.json`, below). Over the reference writer's views, the `no-schedule` warning
 also says a schedule needs medrec 0.9.12 or later (`schedule.json`). Another
 writer is right when its views pass the same calls. For medrec's
 (`scripts/medrec-views.sh`, from a throwaway profile; `MEDREC` names the binary,
@@ -808,9 +810,13 @@ changed, 0 removed, 1 bill settled`). `since`, `until` and `name` (on what made
 it) narrow it; `active` is refused. An answer about one person has the whole
 entry as `fields`, without its `id`, `at` and `open`, in medrec's key order. An
 answer about the whole household has only `by` and `open`, counts in words what
-is open, leaves out an entry whose `open` counts nothing, and warns
-`private-left-out` with the number of entries that matched and whose `open`
-counts differ from their `counts`. A person's summary has a `changes` section of
+is open, and leaves out an entry whose `open` counts nothing. It always warns
+`private-per-person`, "Private items show only in their person's own
+answers.", whether or not anything is private, and never says how many entries
+held something back: a count would tell that private items exist and when they
+changed. medrec 0.9.19 warns
+`private-left-out` with that number instead, which `test/golden.test.ts` takes
+as the connector's line. A person's summary has a `changes` section of
 one line, `<n> data updates since <day>` with their summed counts, when there
 were updates in the 30 days before the answer's day.
 

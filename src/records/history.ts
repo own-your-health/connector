@@ -39,16 +39,6 @@ export function said(counts: Json | undefined): string {
 /** Whether counts count nothing. */
 export const countsNothing = (counts: Json | undefined) => !isObject(counts) || ['added', 'changed', 'removed', 'derived'].every((k) => !isObject(counts[k]) || Object.keys(counts[k] as JsonObject).length === 0);
 
-/** Two counts the same, as medrec compares them. */
-export function sameCounts(a: Json | undefined, b: Json | undefined): boolean {
-  const norm = (c: Json | undefined): string => {
-    const o = isObject(c) ? c : {};
-    const flat = (m: Json | undefined): [string, unknown][] => (isObject(m) ? Object.keys(m).sort().map((k) => [k, isObject(m[k]) ? flat(m[k]) : m[k]]) : []);
-    return JSON.stringify(['added', 'changed', 'removed', 'derived'].map((k) => flat(o[k])).map((x) => x.filter(([, v]) => !(Array.isArray(v) && v.length === 0))));
-  };
-  return norm(a) === norm(b);
-}
-
 /** An entry as an answer about its person gives it: all of it but its id, time and `open`, in medrec's key order. */
 export function entryFields(e: JsonObject): JsonObject {
   return removed(removed(removed(e, 'open'), 'id'), 'at');
