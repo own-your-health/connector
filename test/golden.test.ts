@@ -252,7 +252,7 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
 
   it("carries medrec's own instructions, which say no count of private items here", () => {
     const tail = golden.instructions.slice(golden.instructions.indexOf('medrec keeps'));
-    const said = (t: string) => t.replace("its warnings say how many", 'always warns private-per-person, whether or not any were, never how many');
+    const said = (t: string) => t.replace('leaves them out and its warnings say how many', 'leaves them out (medrec_records and medrec_search always warn private-per-person, whether or not any were, never how many)');
     expect(instructions().endsWith(said(tail))).toBe(true);
   });
 

@@ -3,7 +3,7 @@
 // mental health, reproductive or sexual health or substance use, from each
 // person's private.json. It is discretion, not access control. An answer about
 // the whole household leaves them out unless the question names the item, and
-// says per page how many it left out. An answer about one person includes them.
+// always warns `private-per-person`, never how many. An answer about one person includes them.
 // Each one an answer includes carries `private`, its area. medrec-cli
 // docs/data-contract.md, "Private" and "Readers"; medrec's src/private.rs
 // `names` and src/mcp.rs `PrivateItems`.
@@ -201,8 +201,8 @@ export class Gate {
   }
 
   /**
-   * The page's warnings, medrec's first: how many it left out, entered in
-   * error and private, and for each of the people whose marks.json or
+   * The page's warnings, medrec's first: how many it left out entered in
+   * error, the `private-per-person` line of a household-wide answer, and for each of the people whose marks.json or
    * provider-state.json does not read, or who have no current private.json
    * here, that their items are held back. `paid`, of a page of bills, is how
    * many more it left out, entered in error with a payment the household marked.

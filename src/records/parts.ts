@@ -1,6 +1,7 @@
 // What of an item that is open is private: a service of a claim, the lines of
 // a bill that print it, and what an event says of it. An answer that names no
-// person shows the item without it, and says how much it leaves out. medrec
+// person shows the item without it, and says what it leaves out, never how
+// much. medrec
 // writes which parts those are (private.json's `parts`, search-parts.json, 0.9.9
 // and later; medrec-cli docs/data-contract.md, "Private"). Nothing here judges
 // one.
@@ -103,7 +104,7 @@ function spansOf(v: Json | undefined, size: number): Spans | undefined {
 /** Whether a letter starts at a byte of a text, or the text ends there. */
 const atLetter = (bytes: Uint8Array, at: number): boolean => ((bytes[at] ?? 0) & 0xc0) !== 0x80;
 
-/** A paper's text without its private lines: those that follow one another are one line that says how many. Nothing of a text they are not of. */
+/** A paper's text without its private lines: those that follow one another are one `(lines not shown)` line. Nothing of a text they are not of. */
 export function shownText(text: string, part: JsonObject | undefined): string {
   if (part === undefined) return text;
   const bytes = encoder.encode(text);
