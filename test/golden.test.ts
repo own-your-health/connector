@@ -250,9 +250,10 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
     expect(TOOLS).toEqual(golden.tools);
   });
 
-  it("carries medrec's own instructions", () => {
+  it("carries medrec's own instructions, which say no count of private items here", () => {
     const tail = golden.instructions.slice(golden.instructions.indexOf('medrec keeps'));
-    expect(instructions().endsWith(tail)).toBe(true);
+    const said = (t: string) => t.replace("its warnings say how many", 'always warns private-per-person, whether or not any were, never how many');
+    expect(instructions().endsWith(said(tail))).toBe(true);
   });
 
   const stores: [string, (folder: Name) => Store][] = [

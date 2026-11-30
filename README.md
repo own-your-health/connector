@@ -12,7 +12,8 @@ same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
 same too: `test/golden.test.ts` holds 828 recorded calls of `medrec mcp` to
 this connector's answers, to the character. One difference is deliberate: an
 answer never says how many items are private, where medrec 0.9.19 gives the
-number (below), and the golden test compares the two without it. What some of them need is in
+number (below), and the server's instructions say so. The golden test compares
+the two without it. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
@@ -26,8 +27,8 @@ Records, documents, events and imaging studies about mental health,
 reproductive or sexual health or substance use are private: medrec marks them
 in `private.json`, and the household can mark others. A document is private
 when a private record links it, and a study when its report is. An answer
-about the whole household leaves them out, and always warns
-`private-per-person`, "Private items show only in their person's own
+about the whole household leaves them out, and one of `medrec_records` or
+`medrec_search` always warns `private-per-person`, "Private items show only in their person's own
 answers.", the same whether or not anything is private: no answer says how
 many items are private. An answer about one person includes them, and so does one
 that names the item ("sertraline", not "tablets"). Each one it includes

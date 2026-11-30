@@ -29,7 +29,8 @@ what they say (`documents.json`), of a schedule's doses on file
 (`schedule.json`), and of the file named in the error for a history that does
 not read (`changes.json`, below). Whoever wrote the views, no answer here says
 how many items are private, where medrec 0.9.19 does: a household-wide answer
-warns `private-per-person` in place of `private-left-out`, an event has no
+of `medrec_records` or `medrec_search` warns `private-per-person` in place of
+`private-left-out`, and the server's instructions say so, an event has no
 `private_members`, and what a part leaves out is said without a number
 (Private parts, below). The test compares both answers without these. Over the reference writer's views, the `no-schedule` warning
 also says a schedule needs medrec 0.9.12 or later (`schedule.json`). Another
@@ -522,7 +523,7 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   below), `{}` when there is none. `clear_events` has the open events whose stay
   another's event may name ("An event's members, links and `could_join`",
   below), and is absent when there are none. Every answer about the whole
-  household warns `private-per-person`, "Private items show only in their
+  household of `medrec_records` and `medrec_search` warns `private-per-person`, "Private items show only in their
   person's own answers.", once, whether or not it held anything back. It never
   says how many items it held back (medrec 0.9.19's `private-left-out` does).
 
@@ -689,7 +690,7 @@ and is current when `private.json` is. A person with no part has `{}`:
 
 An item whose whole text holds every term, or that a lab query finds, is a hit
 when what is left does too, ranked and excerpted by that. Otherwise it is held
-back as a private item is, and counted as one. An item with a part that
+back as a private item is. An item with a part that
 `search-parts.json` does not name, or of a person whose views have no such file,
 is held back from every search that names no person.
 
@@ -820,7 +821,8 @@ is open, and leaves out an entry whose `open` counts nothing. It always warns
 `private-per-person`, "Private items show only in their person's own
 answers.", whether or not anything is private, and never says how many entries
 held something back: a count would tell that private items exist and when they
-changed. Every other household-wide answer carries the same line (`bills.json` and `private.json`,
+changed. Every other household-wide answer of `medrec_records` and
+`medrec_search` carries the same line (`bills.json` and `private.json`,
 above). medrec 0.9.19 warns `private-left-out` with that number
 instead. A person's summary has a `changes` section of
 one line, `<n> data updates since <day>` with their summed counts, when there
