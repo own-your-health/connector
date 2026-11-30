@@ -10,10 +10,10 @@ from the records, with no computer left on to serve them.
 It offers the four tools of `medrec mcp` 0.9.19 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
 same too: `test/golden.test.ts` holds 828 recorded calls of `medrec mcp` to
-this connector's answers, to the character. One difference is deliberate: a
-household-wide answer of `kind: "changes"` never says how many updates held
-something private back, and always warns `private-per-person` instead, where
-medrec 0.9.19 gives the count. What some of them need is in
+this connector's answers, to the character. One difference is deliberate: an
+answer never says how many items are private, where medrec 0.9.19 gives the
+number (below), and the server's instructions say so. The golden test compares
+the two without it. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
@@ -27,10 +27,12 @@ Records, documents, events and imaging studies about mental health,
 reproductive or sexual health or substance use are private: medrec marks them
 in `private.json`, and the household can mark others. A document is private
 when a private record links it, and a study when its report is. An answer
-about the whole household leaves them out, and its `warnings` say how many
-each page left out. An answer about one person includes them, and so does one
+about the whole household leaves them out, and one of `medrec_records` or
+`medrec_search` always warns `private-per-person`, "Private items show only in their person's own
+answers.", the same whether or not anything is private: no answer says how
+many items are private. An answer about one person includes them, and so does one
 that names the item ("sertraline", not "tablets"). Each one it includes
-carries `private`, its area. A study with no report is left out, counted and
+carries `private`, its area. A study with no report is left out and
 included the same way, but carries no area: nothing says what it is about.
 An event that is not private can have a private record or document. Where an
 event's `fields` list its members (with `response_format: "detailed"`, or by
@@ -39,10 +41,9 @@ which can then be empty, and names no private event it is linked to or could
 join: `links` or `could_join` is absent when nothing is left of it. Nor do
 the other members (`same_visit`) or the event's `differences` name a member left
 out, and a difference with one value left goes.
-`fields.private_members`, a number, says how many members were left out. It is
-absent when none were. An answer about one person lists all of that person's
-own. Another person's private document or event is in no answer about the
-first, and `private_members` counts such a document there too. In an answer
+No answer says how many members were left out. An answer about one person
+lists all of that person's own. Another person's private document or event is
+in no answer about the first. In an answer
 that names no person, an event asked for by its id too, `in_error` and
 `not_applied` name only what that answer may show, unless the event is private
 itself. The place of
@@ -52,8 +53,9 @@ A claim, a paper (a bill, a visit summary and the like) or an event can be open
 with a private part: a service among others, a diagnosis, a line of the text,
 such as one that prescribes a private drug. When medrec 0.9.9 or later has marked
 those, an answer that names no person leaves them out, lists and finds the item
-by what is left, and says how much it left out: `not_shown`, or a text's `(1 line
-not shown)` and its `hint`. `medrec_document` gives all of the text with
+by what is left, and says what it left out, never how much: `not_shown`
+("services and diagnoses not shown"), or a text's `(lines not shown)` and its
+`hint`. `medrec_document` gives all of the text with
 `person`, whose document it is. With no current `private.json` for that person
 it gives all of it without `person` too, and its `hint` says so. What an item
 cost stays.

@@ -27,9 +27,12 @@ exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
 what they say (`documents.json`), of a schedule's doses on file
 (`schedule.json`), and of the file named in the error for a history that does
-not read (`changes.json`, below). Whoever wrote the views, a household-wide
-answer of data updates also warns `private-per-person` where medrec 0.9.19
-warns `private-left-out` with a count (`changes.json`, below). Over the reference writer's views, the `no-schedule` warning
+not read (`changes.json`, below). Whoever wrote the views, no answer here says
+how many items are private, where medrec 0.9.19 does: a household-wide answer
+of `medrec_records` or `medrec_search` warns `private-per-person` in place of
+`private-left-out`, and the server's instructions say so, an event has no
+`private_members`, and what a part leaves out is said without a number
+(Private parts, below). The test compares both answers without these. Over the reference writer's views, the `no-schedule` warning
 also says a schedule needs medrec 0.9.12 or later (`schedule.json`). Another
 writer is right when its views pass the same calls. For medrec's
 (`scripts/medrec-views.sh`, from a throwaway profile; `MEDREC` names the binary,
@@ -514,12 +517,15 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   private. From medrec 0.9.5, `unreported_studies` lists the
   imaging studies with no report to judge them by (absent when there are
   none). A reader holds those back from an answer about the whole household
-  as it does private items, counts them in the same `private-left-out`
-  count, and shows them in an answer about their person with no area. From
+  as it does private items, and shows them in an answer about their person
+  with no area. From
   medrec 0.9.9, `parts` has what of an open item is private (Private parts,
   below), `{}` when there is none. `clear_events` has the open events whose stay
   another's event may name ("An event's members, links and `could_join`",
-  below), and is absent when there are none.
+  below), and is absent when there are none. Every answer about the whole
+  household of `medrec_records` and `medrec_search` warns `private-per-person`, "Private items show only in their
+  person's own answers.", once, whether or not it held anything back. It never
+  says how many items it held back (medrec 0.9.19's `private-left-out` does).
 
 Both are made from the person's views, their `overrides.json`, the
 `linked` people's records, and their `marks.json` (the household's payments
@@ -596,8 +602,8 @@ person's `private.json`:
 | another person's private document | left out | left out |
 | a private event in `links` or `could_join` | left out | left out when it is another person's |
 
-`private_members` (a number, absent when zero) counts the members left out, and
-`members` stays, empty or not. `links` or `could_join` is absent when nothing is
+No answer says how many members it left out (medrec 0.9.19 gives
+`private_members`), and `members` stays, empty or not. `links` or `could_join` is absent when nothing is
 left of it. From medrec 0.9.14 a portal visit's member has `same_visit`, the
 other members that are the same visit from another source, and `differences`
 can hold a `place` (rule `E2`) whose `values` each name their member
@@ -609,7 +615,7 @@ order, which moves its last key into the place of a `same_visit` it removes.
 From medrec 0.9.17 a source's bill and payment are members too, with `role`
 `bill` and `payment` (rules `B1` and `B3`), a cancelled bill's with
 `cancelled: true`, and a statement such a bill lists is in its event. They are
-held back and counted in `private_members` as any member is.
+held back as any member is.
 
 Items of someone whose private items are not known, or who is no longer in the
 household, are left out the same way. In an answer about the event's person the
@@ -639,8 +645,9 @@ drug), and what such a claim or a private paper says of an event. `private.json`
 | event | any of `kind`, `title`, `what`, `what_from`, `place`, `place_from`, `clinicians`, `money`, `differences` and `expected`, to take the event's own place, `null` for none |
 
 `says` is how much is left out ("1 service not shown"); an event whose open
-claims have no private line has none. An item with a part is not private, and is
-counted in no `private-left-out`.
+claims have no private line has none. A reader gives what it names without the
+numbers ("services not shown", "services and diagnoses not shown", "lines not
+shown"), the plural of each kind. An item with a part is not private.
 
 Only an answer that names no person leaves the parts out; one about the person
 gives the items whole. Where it leaves them out, an item is listed, filtered by
@@ -650,9 +657,9 @@ name, sorted and paged by what is left of it:
   claim's `fields` lose the lines, diagnoses and notes, and a list with nothing
   left its key. An event calls a claim among its `members` by the claim's
   `display`.
-- a paper's text has `(1 line not shown)`, or `(2 lines not shown)` for lines
-  that follow one another on a page, in place of the lines, and its size and
-  pages are those of what is given.
+- a paper's text has `(lines not shown)` in place of each private line, or of
+  lines that follow one another on a page, and its size and pages are those of
+  what is given.
 - a search hit carries `not_shown`, whatever its kind.
 
 Claims of one day that are shown by one name are in the files' order. A shard has
@@ -683,7 +690,7 @@ and is current when `private.json` is. A person with no part has `{}`:
 
 An item whose whole text holds every term, or that a lab query finds, is a hit
 when what is left does too, ranked and excerpted by that. Otherwise it is held
-back as a private item is, and counted as one. An item with a part that
+back as a private item is. An item with a part that
 `search-parts.json` does not name, or of a person whose views have no such file,
 is held back from every search that names no person.
 
@@ -814,9 +821,10 @@ is open, and leaves out an entry whose `open` counts nothing. It always warns
 `private-per-person`, "Private items show only in their person's own
 answers.", whether or not anything is private, and never says how many entries
 held something back: a count would tell that private items exist and when they
-changed. medrec 0.9.19 warns
-`private-left-out` with that number instead, which `test/golden.test.ts` takes
-as the connector's line. A person's summary has a `changes` section of
+changed. Every other household-wide answer of `medrec_records` and
+`medrec_search` carries the same line (`bills.json` and `private.json`,
+above). medrec 0.9.19 warns `private-left-out` with that number
+instead. A person's summary has a `changes` section of
 one line, `<n> data updates since <day>` with their summed counts, when there
 were updates in the 30 days before the answer's day.
 

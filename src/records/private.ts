@@ -3,7 +3,7 @@
 // mental health, reproductive or sexual health or substance use, from each
 // person's private.json. It is discretion, not access control. An answer about
 // the whole household leaves them out unless the question names the item, and
-// says per page how many it left out. An answer about one person includes them.
+// always warns `private-per-person`, never how many. An answer about one person includes them.
 // Each one an answer includes carries `private`, its area. medrec-cli
 // docs/data-contract.md, "Private" and "Readers"; medrec's src/private.rs
 // `names` and src/mcp.rs `PrivateItems`.
@@ -14,6 +14,9 @@ import type { Parts } from './parts';
 import { billsInError, inError } from './errors';
 import type { Why } from './store';
 import { fold } from './text';
+
+/** What a household-wide answer says of what is private, whether or not anything is: never how many. */
+export const PRIVATE_PER_PERSON: Warning = { code: 'private-per-person', message: "Private items show only in their person's own answers." };
 
 /**
  * What a reader knows of one person's private items. `areas` gives each
@@ -198,22 +201,18 @@ export class Gate {
   }
 
   /**
-   * The page's warnings, medrec's first: how many it left out, entered in
-   * error and private, and for each of the people whose marks.json or
+   * The page's warnings, medrec's first: how many it left out entered in
+   * error, the `private-per-person` line of a household-wide answer, and for each of the people whose marks.json or
    * provider-state.json does not read, or who have no current private.json
    * here, that their items are held back. `paid`, of a page of bills, is how
    * many more it left out, entered in error with a payment the household marked.
    */
-  warnings(people: Person[], leftOut: number, errors: number, paid?: number): Warning[] {
+  warnings(people: Person[], household: boolean, errors: number, paid?: number): Warning[] {
     const out: Warning[] = [];
     const n = errors + (paid ?? 0);
     if (n > 0) out.push({ code: 'entered-in-error', message: paid === undefined ? inError(n) : billsInError(n, paid) });
-    if (leftOut > 0) {
-      out.push({
-        code: 'private-left-out',
-        message: `${leftOut} private item${leftOut === 1 ? '' : 's'} left out of this page of a household-wide answer: ask about one person, or name the item, to include ${leftOut === 1 ? 'it' : 'them'}`,
-      });
-    }
+    // Never how many are private: the same line whether or not any are.
+    if (household) out.push(PRIVATE_PER_PERSON);
     for (const p of people) {
       const why = this.people.get(p.id)?.unknown?.why;
       if (why === 'marks-unreadable') {

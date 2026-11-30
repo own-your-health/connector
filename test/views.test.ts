@@ -14,7 +14,7 @@ import { RawStore } from '../src/records/store';
 import { callTool } from '../src/records/tools';
 import { VIEWS_INDEX, hex, paths, personDir, prefixOf, storedName, type ViewsIndex } from '../src/views/format';
 import { fold } from '../src/records/text';
-import { names } from '../src/records/private';
+import { PRIVATE_PER_PERSON, names } from '../src/records/private';
 import { newestFirst, seriesKey } from '../src/records/views';
 import type { Household, RecordEntry } from '../src/records/model';
 import { ToolError } from '../src/mcp/errors';
@@ -729,7 +729,8 @@ describe('the practice a record came from (medrec 0.9.3)', () => {
 describe('private items and payments from the views (medrec 0.9.1)', () => {
   type Page = { items: { id: string; person: string; title: string; detail?: string; private?: string }[]; next_cursor?: string; warnings?: { code: string; message: string }[] };
   const page = (r: { structuredContent?: Record<string, unknown> }) => r.structuredContent as Page;
-  const left = (p: Page) => Number(/^(\d+) private items? left out/.exec(p.warnings?.find((w) => w.code === 'private-left-out')?.message ?? '0')?.[1] ?? 0);
+  /** How many times a page says the fixed line for private items: once on every household-wide answer, never with a count. */
+  const said = (p: Page) => (p.warnings ?? []).filter((w) => w.code === PRIVATE_PER_PERSON.code && w.message === PRIVATE_PER_PERSON.message).length;
 
   /** Replaces one of medrec's own views of a person, as its next pass would write it; undefined removes it. */
   function setView(root: string, name: string, view: string, body: Record<string, unknown> | undefined): void {
@@ -781,7 +782,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     privateOf(root, 'Robin Example', { records: { [CETIRIZINE]: 'mental_health' } });
     const everyone = page((await ask(root, 'medrec_records', { kind: 'medications' })).r);
     expect(everyone.items.some((x) => x.id === CETIRIZINE)).toBe(false);
-    expect(everyone.warnings).toEqual([{ code: 'private-left-out', message: '1 private item left out of this page of a household-wide answer: ask about one person, or name the item, to include it' }]);
+    expect(everyone.warnings).toEqual([PRIVATE_PER_PERSON]);
     const robin = page((await ask(root, 'medrec_records', { kind: 'medications', person: 'Robin' })).r);
     expect(robin.items.find((x) => x.id === CETIRIZINE)?.private).toBe('mental_health');
     expect(robin.warnings).toBeUndefined();
@@ -790,28 +791,30 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     expect(named.items.map((x) => [x.id, x.private])).toEqual([[CETIRIZINE, 'mental_health']]);
     const tablets = page((await ask(root, 'medrec_records', { kind: 'medications', name: 'tablet' })).r);
     expect(tablets.items.some((x) => x.id === CETIRIZINE)).toBe(false);
-    expect(left(tablets)).toBe(1);
+    expect(said(tablets)).toBe(1);
     // Search holds it back where it ranks, the same way.
     const hits = page((await ask(root, 'medrec_search', { query: 'cetirizine' })).r);
     expect(hits.items.find((x) => x.id === CETIRIZINE)?.private).toBe('mental_health');
     const tabletHits = page((await ask(root, 'medrec_search', { query: 'tablet', limit: 50 })).r);
     expect(tabletHits.items.some((x) => x.id === CETIRIZINE)).toBe(false);
-    expect(left(tabletHits)).toBeGreaterThanOrEqual(1);
+    expect(said(tabletHits)).toBe(1);
   });
 
   it("counts each page's left-out items so that the pages add up to one page's count", async () => {
     const root = plain('private-pages');
     const pages = async (limit: number) => {
       const items: Page['items'] = [];
-      let total = 0;
+      let lines = 0;
+      let pages = 0;
       let cursor: string | undefined;
       do {
         const p = page((await ask(root, 'medrec_records', { kind: 'timeline', limit, ...(cursor ? { cursor } : {}) })).r);
-        total += left(p);
+        lines += said(p);
+        pages++;
         items.push(...p.items);
         cursor = p.next_cursor;
       } while (cursor);
-      return { items, total };
+      return { items, everyPage: lines === pages };
     };
     const all = await pages(200);
     const robin = all.items.filter((x) => x.person === 'Robin Example' && /^[rd]_/.test(x.id));
@@ -821,7 +824,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
       documents: Object.fromEntries(chosen.filter((x) => x.id.startsWith('d_')).map((x) => [x.id, 'household'])),
     });
     const open = all.items.filter((x) => !chosen.some((c) => c.id === x.id));
-    for (const limit of [200, 2]) expect(await pages(limit), `${limit} a page`).toEqual({ items: open, total: chosen.length });
+    for (const limit of [200, 2]) expect(await pages(limit), `${limit} a page`).toEqual({ items: open, everyPage: true });
   });
 
   it("holds back all of a person's records, documents and events when their marks.json does not read", async () => {
@@ -829,8 +832,8 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     privateOf(root, 'Sam Example', {}, { marks_unreadable: true });
     const everyone = page((await ask(root, 'medrec_records', { kind: 'medications' })).r);
     expect(everyone.items.some((x) => x.person === 'Sam Example')).toBe(false);
-    expect(left(everyone)).toBe(7);
-    expect(everyone.warnings?.map((w) => w.code)).toEqual(['private-left-out', 'private-marks-unreadable']);
+    expect(said(everyone)).toBe(1);
+    expect(everyone.warnings?.map((w) => w.code)).toEqual(['private-per-person', 'private-marks-unreadable']);
     expect(everyone.warnings?.[1]?.message).toMatch(/^Sam Example's marks\.json does not read/);
     // About Sam alone, nothing is left out, and nothing is marked.
     const sam = page((await ask(root, 'medrec_records', { kind: 'medications', person: 'Sam' })).r);
@@ -943,7 +946,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
         privateOf(root, 'Sam Example', {}, extra);
         const everyone = page((await ask(root, 'medrec_records', { kind: 'medications' })).r);
         expect(everyone.items.some((x) => x.person === 'Sam Example')).toBe(false);
-        expect(left(everyone)).toBe(7);
+        expect(said(everyone)).toBe(1);
         expect(everyone.warnings?.slice(1)).toEqual([
           {
             code: 'private-labels-unreadable',
@@ -985,14 +988,13 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     const events = page((await ask(root, 'medrec_records', { kind: 'events', person: 'Robin' })).r);
     const event = events.items[0]!.id;
     privateOf(root, 'Robin Example', {});
-    const others = left(page((await ask(root, 'medrec_records', { kind: 'events' })).r));
     privateOf(root, 'Robin Example', { records: { [line.id!]: 'mental_health' }, documents: { [doc]: 'household' }, events: { [event]: 'sexual_health' } });
     const after = (await ask(root, 'medrec_summary', { person: 'Robin' })).r.structuredContent as Summary;
     expect(after.summary.sections.find((x) => x.section === 'medications')!.items[0]).toEqual({ ...line, private: 'mental_health' });
     expect(((await ask(root, 'medrec_document', { id: doc })).r.structuredContent as { private?: string }).private).toBe('household');
     const everyone = page((await ask(root, 'medrec_records', { kind: 'events' })).r);
     expect(everyone.items.some((x) => x.id === event)).toBe(false);
-    expect(left(everyone)).toBe(others + 1);
+    expect(said(everyone)).toBe(1);
     const byId = page((await ask(root, 'medrec_records', { kind: 'events', id: event })).r);
     expect(byId.items.map((x) => [x.id, x.private])).toEqual([[event, 'sexual_health']]);
   });
@@ -1056,7 +1058,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     it('holds back a study no report judges from an answer about everyone, and counts it', async () => {
       const { r } = await ask(demo, 'medrec_records', { kind: 'timeline', ...days });
       expect(has(r, study)).toBe(false);
-      expect(left(page(r))).toBe(1);
+      expect(said(page(r))).toBe(1);
       const own = (await ask(demo, 'medrec_records', { kind: 'timeline', person: 'Sam', ...days })).r;
       expect(items(own).find((i) => i.id === study)!.private).toBeUndefined();
       expect(has((await ask(demo, 'medrec_search', { query: 'XR ankle' })).r, study)).toBe(true);
@@ -1067,7 +1069,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
       privateOf(root, 'Sam Example', { studies: { [study]: 'sexual_health' } });
       const everyone = (await ask(root, 'medrec_records', { kind: 'timeline', ...days })).r;
       expect(has(everyone, study)).toBe(false);
-      expect(left(page(everyone))).toBe(1);
+      expect(said(page(everyone))).toBe(1);
       expect(items((await ask(root, 'medrec_records', { kind: 'timeline', person: 'Sam', ...days })).r).find((i) => i.id === study)!.private).toBe('sexual_health');
       const named = (await ask(root, 'medrec_records', { kind: 'timeline', ...days, name: 'ankle' })).r;
       expect(items(named).find((i) => i.id === study)!.private).toBe('sexual_health');
@@ -1080,7 +1082,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
       const { r } = await ask(root, 'medrec_records', { kind: 'timeline', ...days });
       expect(items(r).find((i) => i.id === study)).toBeDefined();
       expect(items(r).find((i) => i.id === study)!.private).toBeUndefined();
-      expect(left(page(r))).toBe(0);
+      expect(said(page(r))).toBe(1);
     });
 
     it('holds back every study of a person whose marks do not read', async () => {
@@ -1324,8 +1326,8 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     // Without bills.json, bills show what each statement asked, and the page says payments may be missing.
     setView(root, 'Sam Example', 'bills.json', undefined);
     const everyone = page((await ask(root, 'medrec_records', { kind: 'bills' })).r);
-    expect(everyone.warnings?.map((w) => w.code)).toEqual(['bills-not-prepared']);
-    expect(everyone.warnings?.[0]?.message).toMatch(/^medrec has not prepared Sam Example's payments for assistants/);
+    expect(everyone.warnings?.map((w) => w.code)).toEqual(['private-per-person', 'bills-not-prepared']);
+    expect(everyone.warnings?.[1]?.message).toMatch(/^medrec has not prepared Sam Example's payments for assistants/);
     expect(everyone.items.find((x) => x.id === paid)?.detail).toBe('Bill, paid');
   });
 
@@ -1356,7 +1358,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     privateOf(root, 'Robin Example', { records: { [oldest.id]: 'mental_health' } });
     const everyone = await tests({});
     expect(everyone.items).toEqual(before.items.filter((x) => x.id !== latest.id));
-    expect(left(everyone)).toBe(1);
+    expect(said(everyone)).toBe(1);
     const robin = await tests({ person: 'Robin' });
     expect(robin.items.find((x) => x.id === latest.id)?.private).toBe('mental_health');
     expect(robin.items.filter((x) => x.private !== undefined)).toHaveLength(1);
@@ -1365,14 +1367,14 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     expect(named.items.find((x) => x.id === latest.id)?.private).toBe('mental_health');
     const since = await tests({ since: second.date!.slice(0, 10) });
     expect(since.items.find((x) => x.id === latest.id)?.private).toBeUndefined();
-    expect(left(since)).toBe(0);
+    expect(said(since)).toBe(1);
 
     // The latest's area first, then the newest private result's.
     privateOf(root, 'Robin Example', { records: { [oldest.id]: 'mental_health', [latest.id]: 'reproductive' } });
     expect((await tests({ person: 'Robin' })).items.find((x) => x.id === latest.id)?.private).toBe('reproductive');
     privateOf(root, 'Robin Example', { records: { [oldest.id]: 'mental_health', [second.id]: 'sexual_health' } });
     expect((await tests({ person: 'Robin' })).items.find((x) => x.id === latest.id)?.private).toBe('sexual_health');
-    expect(left(await tests({}))).toBe(1);
+    expect(said(await tests({}))).toBe(1);
   });
 
   it('finds private results among a large person\'s series, results of one date and name included', async () => {
@@ -1424,7 +1426,7 @@ describe('private items and payments from the views (medrec 0.9.1)', () => {
     const everyone = page((await ask(root, 'medrec_records', { kind: 'tests' })).r);
     expect(everyone.items.length).toBeGreaterThan(0);
     expect(everyone.items.some((x) => x.person === 'Robin Example')).toBe(false);
-    expect(everyone.warnings?.map((w) => w.code)).toEqual(['person-unavailable']);
+    expect(everyone.warnings?.map((w) => w.code)).toEqual(['private-per-person', 'person-unavailable']);
     expect((await ask(root, 'medrec_records', { kind: 'tests', person: 'Robin' })).r.isError).toBe(true);
     // A range that leaves the result out needs no place for one it lists.
     const since = { kind: 'tests', person: 'Robin', since: '2100-01-01' };

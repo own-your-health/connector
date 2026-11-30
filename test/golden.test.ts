@@ -16,7 +16,8 @@ import { synth } from '../scripts/synth.mjs';
 import { ParsedCache } from '../src/records/folder';
 import { parseExact } from '../src/records/numbers';
 import { NO_MEDREC, NO_TABLES, usDay } from '../src/records/schedule';
-import { PRIVATE_PER_PERSON, TOOLS, callTool, instructions, unknownTool } from '../src/records/tools';
+import { TOOLS, callTool, instructions, unknownTool } from '../src/records/tools';
+import { uncounted } from '../src/records/parts';
 import { DEMO, RawWithDerived, addCodeNames, addDerived, folderAt } from './support';
 import { RawStore, type Store } from '../src/records/store';
 import { writeViewsAt } from '../src/views/local';
@@ -153,26 +154,50 @@ function documentAsTheViewsSay(g: Golden['results'][number], want: Record<string
   return { ...want, content: [{ type: 'text', text: JSON.stringify(shown) }], structuredContent: shown };
 }
 /**
+ * An answer without any count of what is private. A household-wide answer of
+ * this connector never says how many items are private, and always warns
+ * `private-per-person` instead; medrec 0.9.19 says how many (`private-left-out`,
+ * `private_members`, "2 lines not shown"). Both sides are compared this way, and
+ * the line is checked on its own.
+ */
+function uncountedAnswer(r: Record<string, unknown>): Record<string, unknown> {
+  if (r.isError) return r;
+  const strip = (v: unknown): unknown => {
+    if (typeof v === 'string') return v.replace(/\(\d+ lines? not shown\)/g, '(lines not shown)').replace(/^([^:]* not shown)(?=:|$)/, (m) => uncounted(m));
+    if (Array.isArray(v)) return v.map(strip);
+    if (v === null || typeof v !== 'object') return v;
+    // A paper with private lines is shorter by what their counts took, before its page too: how much is not compared.
+    const o = v as Record<string, unknown>;
+    if (typeof o.text === 'string' && typeof o.hint === 'string' && / not shown: /.test(o.hint)) {
+      const { text_chars: _chars, offset: _offset, ...rest } = o;
+      v = rest;
+    }
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>)
+        .filter(([k]) => k !== 'private_members')
+        .map(([k, x]) => [k, k === 'warnings' && Array.isArray(x) ? (x as { code: string }[]).filter((w) => w.code !== 'private-left-out' && w.code !== 'private-per-person').map(strip) : strip(x)] as const)
+        .filter(([k, x]) => !(k === 'warnings' && Array.isArray(x) && x.length === 0)),
+    );
+  };
+  const content = (r.content as { type: string; text: string }[] | undefined)?.map((c) => {
+    try {
+      return { ...c, text: JSON.stringify(strip(parseExact(c.text))) };
+    } catch {
+      return { ...c, text: strip(c.text) as string };
+    }
+  });
+  return { ...r, content, structuredContent: strip(r.structuredContent) };
+}
+
+/** Whether the call is answered about the whole household. */
+const householdWide = (g: Golden['results'][number]) => (g.name === 'medrec_records' || g.name === 'medrec_search') && typeof g.arguments === 'object' && g.arguments !== null && g.arguments.person === undefined;
+
+/**
  * medrec's answer as this connector gives it over a folder's files, or the
  * views its own script wrote. medrec recorded it on a machine that keeps no
  * schedule table, and says the table alone gives one. Here no medrec 0.9.12
  * wrote the views, so the connector says it needs one too.
  */
-/**
- * medrec's answer as the connector gives it whoever wrote the views: a
- * household-wide answer of data updates says how many held something private
- * back in medrec 0.9.19, and one fixed line here.
- */
-function withoutPrivateCount(g: Golden['results'][number], want: Record<string, unknown>): Record<string, unknown> {
-  const s = want.structuredContent as { warnings?: { code: string; message: string }[] } | undefined;
-  if (g.name !== 'medrec_records' || g.arguments?.kind !== 'changes' || g.arguments?.person !== undefined || !s || want.isError) return want;
-  const warnings = (s.warnings ?? []).filter((w) => w.code !== 'private-left-out');
-  const at = warnings.findIndex((w) => w.code === 'history-unreadable');
-  warnings.splice(at === -1 ? warnings.length : at, 0, PRIVATE_PER_PERSON);
-  const said = { ...s, warnings };
-  return { ...want, content: [{ type: 'text', text: JSON.stringify(said) }], structuredContent: said };
-}
-
 function asTheConnectorSays(g: Golden['results'][number], want: Record<string, unknown>): Record<string, unknown> {
   const s = want.structuredContent as { warnings?: { code: string; message: string }[] } | undefined;
   if (OWN.includes(g.folder as Own) || g.arguments?.kind !== 'schedule' || !s?.warnings?.some((w) => w.code === 'no-schedule')) return want;
@@ -225,9 +250,10 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
     expect(TOOLS).toEqual(golden.tools);
   });
 
-  it("carries medrec's own instructions", () => {
+  it("carries medrec's own instructions, which say no count of private items here", () => {
     const tail = golden.instructions.slice(golden.instructions.indexOf('medrec keeps'));
-    expect(instructions().endsWith(tail)).toBe(true);
+    const said = (t: string) => t.replace('leaves them out and its warnings say how many', 'leaves them out (medrec_records and medrec_search always warn private-per-person, whether or not any were, never how many)');
+    expect(instructions().endsWith(said(tail))).toBe(true);
   });
 
   const stores: [string, (folder: Name) => Store][] = [
@@ -255,7 +281,7 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
             expect(g.answer.error).toEqual({ code: -32602, message: unknownTool(g.name) });
             return;
           }
-          const asTheViews = withoutPrivateCount(g, over === 'views' ? asTheViewsSay(g, g.answer.result!) : g.answer.result!);
+          const asTheViews = over === 'views' ? asTheViewsSay(g, g.answer.result!) : g.answer.result!;
           // Another writer's views are medrec's own, which give medrec's no-schedule message.
           const want = over === 'views' && process.env.VIEWS_WRITER ? asTheViews : asTheConnectorSays(g, asTheViews);
           expect(ours).not.toBeNull();
@@ -271,8 +297,13 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
             return;
           }
           expect(ours!.isError).toBe(want.isError ?? false);
-          expect(ours!.content).toEqual(want.content);
-          expect(ours!.structuredContent).toEqual(want.structuredContent);
+          if (!ours!.isError) {
+            const lines = ((ours!.structuredContent as { warnings?: { code: string }[] } | undefined)?.warnings ?? []).filter((w) => w.code === 'private-per-person');
+            expect(lines.length).toBe(householdWide(g) ? 1 : 0);
+          }
+          const [mine, theirs] = [uncountedAnswer(ours as unknown as Record<string, unknown>), uncountedAnswer(want)];
+          expect(mine.content).toEqual(theirs.content);
+          expect(mine.structuredContent).toEqual(theirs.structuredContent);
         });
       });
     });

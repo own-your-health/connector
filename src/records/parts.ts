@@ -1,6 +1,7 @@
 // What of an item that is open is private: a service of a claim, the lines of
 // a bill that print it, and what an event says of it. An answer that names no
-// person shows the item without it, and says how much it leaves out. medrec
+// person shows the item without it, and says what it leaves out, never how
+// much. medrec
 // writes which parts those are (private.json's `parts`, search-parts.json, 0.9.9
 // and later; medrec-cli docs/data-contract.md, "Private"). Nothing here judges
 // one.
@@ -14,8 +15,30 @@ export type Parts = ReadonlyMap<string, JsonObject>;
 const str = (v: Json | undefined): string | undefined => (typeof v === 'string' ? v : undefined);
 const list = (v: Json | undefined): readonly Json[] => (Array.isArray(v) ? v : []);
 
-/** How an item says what is left out of it. */
-export const notShown = (part: JsonObject | undefined): string | undefined => str(part?.says);
+/** Each kind of thing a part leaves out, as it is said of more than one. */
+const PLURAL: Record<string, string> = { service: 'services', diagnosis: 'diagnoses', 'payer note': 'payer notes', line: 'lines' };
+
+/**
+ * What a part's `says` (`1 service and 2 diagnoses not shown`) leaves out,
+ * without how many: `services and diagnoses not shown`. An answer about the
+ * whole household gives no count of what is private. Words of another shape
+ * are given as they are.
+ */
+export function uncounted(says: string): string {
+  const m = /^(.*) not shown$/.exec(says);
+  if (!m) return says;
+  const parts = m[1]!.split(/, | and /);
+  const kinds = parts.map((x) => /^\d+ (.+)$/.exec(x)?.[1]);
+  if (kinds.some((k) => k === undefined)) return says;
+  const named = kinds.map((k) => PLURAL[k!] ?? (k!.endsWith('s') ? k! : `${k}s`));
+  return `${named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named.at(-1)}` : named[0]} not shown`;
+}
+
+/** How an item says what is left out of it, without how many. */
+export const notShown = (part: JsonObject | undefined): string | undefined => {
+  const says = str(part?.says);
+  return says === undefined ? undefined : uncounted(says);
+};
 
 /** The name an item is shown by. */
 export const nameOf = (part: JsonObject | undefined, name: string): string => str(part?.display) ?? name;
@@ -81,7 +104,7 @@ function spansOf(v: Json | undefined, size: number): Spans | undefined {
 /** Whether a letter starts at a byte of a text, or the text ends there. */
 const atLetter = (bytes: Uint8Array, at: number): boolean => ((bytes[at] ?? 0) & 0xc0) !== 0x80;
 
-/** A paper's text without its private lines: those that follow one another are one line that says how many. Nothing of a text they are not of. */
+/** A paper's text without its private lines: those that follow one another are one `(lines not shown)` line. Nothing of a text they are not of. */
 export function shownText(text: string, part: JsonObject | undefined): string {
   if (part === undefined) return text;
   const bytes = encoder.encode(text);
@@ -95,7 +118,8 @@ export function shownText(text: string, part: JsonObject | undefined): string {
     run++;
     at = start + length;
     if (lines[i + 1]?.[0] === at + 1 && bytes[at] === LINE_FEED) continue;
-    out += `(${run} line${run === 1 ? '' : 's'} not shown)`;
+    // How many lines are private is not said.
+    out += '(lines not shown)';
     run = 0;
   }
   return out + decoder.decode(bytes.subarray(at));

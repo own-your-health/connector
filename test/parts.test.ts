@@ -9,7 +9,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { ownFolder } from '../scripts/own-folder.mjs';
 import type { Json, JsonObject } from '../src/records/model';
 import { removed } from '../src/records/numbers';
-import { OpenText, shownClaim, shownEvent, shownText } from '../src/records/parts';
+import { OpenText, shownClaim, shownEvent, shownText, uncounted } from '../src/records/parts';
 import type { Privacy } from '../src/records/private';
 import { RawStore } from '../src/records/store';
 import { callTool } from '../src/records/tools';
@@ -29,16 +29,30 @@ const ask = async (root: string | ViewsStore, tool: string, args: object) => {
 type Items = { items: (JsonObject & { id: string; title: string; not_shown?: string; fields?: JsonObject })[]; warnings?: { code: string; message: string }[]; next_cursor?: string };
 const items = async (root: string | ViewsStore, tool: string, args: object) => (await ask(root, tool, args)).structuredContent as unknown as Items;
 
+describe('what a part leaves out', () => {
+  it('is said without how many', () => {
+    expect(uncounted('1 service not shown')).toBe('services not shown');
+    expect(uncounted('2 services, 1 diagnosis and 3 payer notes not shown')).toBe('services, diagnoses and payer notes not shown');
+    expect(uncounted('1 line not shown')).toBe('lines not shown');
+    expect(uncounted('3 lines not shown')).toBe('lines not shown');
+  });
+
+  it('is given as it is in words of another shape', () => {
+    expect(uncounted('services not shown')).toBe('services not shown');
+    expect(uncounted('some of it is held back')).toBe('some of it is held back');
+  });
+});
+
 describe("a paper's text", () => {
   const spans = (text: string, ...lines: string[]): JsonObject => ({ text: lines.map((l) => [Buffer.byteLength(text.slice(0, text.indexOf(l))), Buffer.byteLength(l)]) });
 
   it('says how many lines that follow one another it is without', () => {
     const text = 'Café\nOne é\nTwo\nTotal due\fThree\nThanks';
-    expect(shownText(text, spans(text, 'One é', 'Two', 'Three'))).toBe('Café\n(2 lines not shown)\nTotal due\f(1 line not shown)\nThanks');
+    expect(shownText(text, spans(text, 'One é', 'Two', 'Three'))).toBe('Café\n(lines not shown)\nTotal due\f(lines not shown)\nThanks');
     // A page's end is between two that are not.
-    expect(shownText('One\fTwo', { text: [[0, 3], [4, 3]] })).toBe('(1 line not shown)\f(1 line not shown)');
-    expect(shownText('One\n\nTwo', { text: [[0, 3], [5, 3]] })).toBe('(1 line not shown)\n\n(1 line not shown)');
-    expect(shownText('One\r\nTwo', { text: [[0, 4], [5, 3]] })).toBe('(2 lines not shown)');
+    expect(shownText('One\fTwo', { text: [[0, 3], [4, 3]] })).toBe('(lines not shown)\f(lines not shown)');
+    expect(shownText('One\n\nTwo', { text: [[0, 3], [5, 3]] })).toBe('(lines not shown)\n\n(lines not shown)');
+    expect(shownText('One\r\nTwo', { text: [[0, 4], [5, 3]] })).toBe('(lines not shown)');
   });
 
   it('is whole without a part, and none where the lines are not its own', () => {
@@ -64,7 +78,7 @@ describe('a claim', () => {
 
   it('is shown by the lines that are left', () => {
     const shown = shownClaim(claim, { display: 'One · Example', lines: [1], payer_notes: [0], category: 'visit', says: '1 service and 1 payer note not shown' });
-    expect(shown).toEqual({ ...claim, display: 'One · Example', not_shown: '1 service and 1 payer note not shown', fields: { ...claim.fields, items: [{ sequence: 1 }], payer_notes: ['b'], category: 'visit' } });
+    expect(shown).toEqual({ ...claim, display: 'One · Example', not_shown: 'services and payer notes not shown', fields: { ...claim.fields, items: [{ sequence: 1 }], payer_notes: ['b'], category: 'visit' } });
     expect(Object.keys(shown.fields!)).toEqual(Object.keys(claim.fields));
   });
 
@@ -88,7 +102,7 @@ describe('an event', () => {
 
   it('says what its open items say, and calls a claim by its lines that are left', () => {
     expect(shownEvent(event, { kind: 'office', what: 'One', place: null, says: '1 service not shown' }, named)).toEqual({
-      id: 'e_one', title: 'Lab', what: 'One', money: null, kind: 'office', not_shown: '1 service not shown', members: [{ record: 'r_one', title: 'One' }, event.members[1]],
+      id: 'e_one', title: 'Lab', what: 'One', money: null, kind: 'office', not_shown: 'services not shown', members: [{ record: 'r_one', title: 'One' }, event.members[1]],
     });
     // Its open claims may have none.
     expect(shownEvent(event, { place: null }, () => undefined)).not.toHaveProperty('not_shown');
@@ -153,7 +167,7 @@ describe('answers over private parts', async () => {
     }
     for (const query of ['feelings', 'depression', 'f41', 'phq', '96127', 'behavioral']) {
       const r = await items(root, 'medrec_search', { query });
-      expect([query, shown(r), r.warnings!.map((w) => w.code)]).toEqual([query, '[]', ['private-left-out']]);
+      expect([query, shown(r), r.warnings!.map((w) => w.code)]).toEqual([query, '[]', ['private-per-person']]);
     }
     for (const name of ['feelings', 'depression', 'drug screen']) expect(shown(await items(root, 'medrec_records', { kind: 'claims', name })), name).toEqual('[]');
     // Each is found by it in an answer about the person.
@@ -170,8 +184,9 @@ describe('answers over private parts', async () => {
       expect(whole.not_shown).toBeUndefined();
       const n = (f: JsonObject | undefined, k: string) => (Array.isArray(f?.[k]) ? (f[k] as unknown[]).length : 0);
       const out = ['items', 'diagnoses', 'payer_notes'].map((k) => n(whole.fields, k) - n(x.fields, k));
-      const words = (c: number, one: string, many: string) => (c === 0 ? [] : [`${c} ${c === 1 ? one : many}`]);
-      const said = [...words(out[0]!, 'service', 'services'), ...words(out[1]!, 'diagnosis', 'diagnoses'), ...words(out[2]!, 'payer note', 'payer notes')];
+      // What is left out, never how many.
+      const words = (c: number, many: string) => (c === 0 ? [] : [many]);
+      const said = [...words(out[0]!, 'services'), ...words(out[1]!, 'diagnoses'), ...words(out[2]!, 'payer notes')];
       expect(x.not_shown).toBe(`${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0]} not shown`);
       // What it cost stays.
       expect(x.fields!.amounts).toEqual(whole.fields!.amounts);
@@ -183,8 +198,8 @@ describe('answers over private parts', async () => {
     const open = (args: object) => ask(root, 'medrec_document', { id: 'd_accountaaaaaaaaaaaaa', ...args });
     const less = (await open({})).structuredContent as { text: string; text_chars: number; hint: string };
     expect(less.text).not.toMatch(HELD);
-    expect(less.text).toContain('(2 lines not shown)');
-    expect(less.hint).toBe('3 lines not shown: pass Robin Example as person for all of it.');
+    expect(less.text).toContain('(lines not shown)');
+    expect(less.hint).toBe('lines not shown: pass Robin Example as person for all of it.');
     const whole = (await open({ person: 'Robin' })).structuredContent as { text: string; text_chars: number; hint?: string };
     expect(whole.text).toMatch(HELD);
     expect(whole.hint).toBeUndefined();
@@ -268,7 +283,7 @@ describe('answers over private parts', async () => {
     for (const query of ['sample', 'feelings', 'example', 'labs']) {
       const r = await items(older, 'medrec_search', { query });
       expect([query, shown(r), r.items.filter((x) => x.not_shown !== undefined)]).toEqual([query, '[]', []]);
-      expect(r.warnings!.map((w) => w.code)).toEqual(['private-left-out']);
+      expect(r.warnings!.map((w) => w.code)).toEqual(['private-per-person']);
     }
   });
 
