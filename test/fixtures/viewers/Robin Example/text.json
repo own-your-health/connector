@@ -1,8 +1,8 @@
 {
   "schema": "medrec-text/v1",
-  "person": "p_j5lfyt2xavk245k6wugl",
+  "person": "p_fuxor7x7dotm3jlf4x4j",
   "texts": {
-    "d_24aer5wr6af4n3iyorhm": "Example Health\nVisit summary\nDate of service: 2026-03-04\nSynthetic record for tests\n",
-    "d_quzol2zsl5pllohaqixk": "Example Health Plan\nExplanation of benefits\nClaim CLM-0001\nSynthetic record for tests\n"
+    "d_ihqkkcqya2lrf6vavtrm": "Example Health\nVisit summary\nDate of service: 2026-03-04\nSynthetic record for tests\n",
+    "d_kytd4t7fhiypatz3gbs4": "Example Health Plan\nExplanation of benefits\nClaim CLM-0001\nSynthetic record for tests\n"
   }
 }
