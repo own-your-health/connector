@@ -7,11 +7,11 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.20 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.21 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 834 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 858 recorded calls of `medrec mcp` to
 this connector's answers, to the character. No answer says how many items are
-private (below), as medrec 0.9.20 does not. What some of them need is in
+private (below), as medrec 0.9.21 does not. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
@@ -59,6 +59,17 @@ it gives all of it without `person` too, and its `hint` says so. What an item
 cost stays.
 This is discretion, not access control: anyone the connector lets in can ask
 about one person.
+
+All of that is the private rules, and they hold for everyone the household has
+not said otherwise of. From medrec 0.9.21 the household says, per person, who
+sees everything (`medrec people sees`) and which Google accounts sign in as
+them; medrec's views carry it (`views.json` `viewers`). An account that signs
+in as a person who sees everything gets every answer as one about its person
+gives it: every private item with its area, nothing left out of a claim, an
+event or a paper's text, every person's members, links and places in an event,
+and no `private-per-person`. Every other account gets the rules above: one of
+a person who keeps them, and one no person has. The connector has no
+setting of its own for it (docs/views.md, "Who sees everything").
 
 What a chart holds about somebody else (a screening a parent answers of
 themselves in their child's chart, a result its source says is of another, or,

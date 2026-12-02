@@ -125,6 +125,26 @@ describe("an open event's private members", async () => {
       expect(await warnings(about, over(known, linked))).toEqual([]);
     });
 
+    it('are all shown, each private one tagged, to a viewer who sees everything (medrec 0.9.21)', async () => {
+      const event = { ...open, members: [...open.members, paper('closed', sam.id), paper('open', sam.id), paper('nobody', gone)], links: [link('closed', sam.id), link('open', sam.id)] };
+      for (const privacy of [known, unknown]) {
+        const s = Object.assign(over(privacy, event), { seesEverything: async () => true }) as ViewsStore;
+        for (const args of [{ id: open.id }, { response_format: 'detailed' }, about]) {
+          const r = (await callTool('medrec_records', { kind: 'events', ...args }, { store: s, today: '2026-11-25', account: { provider: 'google', email: 'viewer@example.com' } }))!;
+          const out = r.structuredContent as { items: Item[]; warnings?: { code: string; message: string }[] };
+          const f = out.items.find((i) => i.id === open.id)!.fields as JsonObject;
+          // Only a member of someone not in the household is left out, as for anyone.
+          expect([f.members, f.links]).toEqual([[...open.members, paper('closed', sam.id), paper('open', sam.id)], event.links]);
+          expect((out.warnings ?? []).map((w) => w.code)).not.toContain('private-per-person');
+          // Nothing of another person's is said to be left out of an answer about the first.
+          if ('person' in args) expect((out.warnings ?? []).filter((w) => w.message.includes('Sam'))).toEqual([]);
+        }
+      }
+      // Without that account's sign-in, the private rules hold.
+      const s = Object.assign(over(known, event), { seesEverything: async () => true }) as ViewsStore;
+      expect((await one({ id: open.id }, s)).fields!.members).toEqual([...own, paper('open', sam.id)]);
+    });
+
     it('whose private.json cannot be read is left out, and the rest is answered', async () => {
       const linked = { ...open, links: [link('open', sam.id)] };
       const failing = (e: Error) => Object.assign(over(known, linked), { privacy: async (_h: unknown, p: typeof robin) => (p.id === robin.id ? { areas } : Promise.reject(e)) }) as ViewsStore;

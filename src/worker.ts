@@ -174,7 +174,7 @@ function mcpServer(env: Env, props: TokenProps, ctx: ExecutionContext): Server {
     } else {
       const folder = new Folder(new DriveSource(props.at, env.FOLDER_ID.trim()), CACHE, env.FOLDER_ID.trim());
       try {
-        result = (await callTool(name, request.params.arguments, { store: new ViewsStore(folder), today: today(env) }))!;
+        result = (await callTool(name, request.params.arguments, { store: new ViewsStore(folder), today: today(env), account: { provider: 'google', email: props.email } }))!;
       } catch (e) {
         // A bug, not the caller's doing. Only the error's class is told or logged: a message could quote a record.
         const kind = e instanceof Error ? e.name : typeof e;

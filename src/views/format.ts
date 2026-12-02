@@ -107,7 +107,18 @@ export interface ViewsIndex {
   reader?: string;
   /** MD5 (hex) of household.json as the views were made from it. */
   household: string;
+  /**
+   * What each person who reads sees of the others' private items, and the
+   * accounts that sign in as them, by person id (medrec 0.9.21 and later;
+   * absent when no one is a viewer).
+   */
+  viewers?: Record<string, Viewer>;
   people: Record<string, PersonViews>;
+}
+
+export interface Viewer {
+  sees?: string;
+  accounts?: { provider?: string; email?: string }[];
 }
 
 export interface PersonViews {

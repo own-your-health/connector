@@ -1,0 +1,8 @@
+{
+  "schema": "medrec-text/v1",
+  "person": "p_nnrap2tkqt7ibv4ixp76",
+  "texts": {
+    "d_224vsgpxubku56ozxc7l": "Example Health Plan\nExplanation of benefits\nClaim CLM-0001\nSynthetic record for tests\n",
+    "d_elfdrgt44jrbdzwgm6gg": "Example Health\nVisit summary\nDate of service: 2026-03-04\nSynthetic record for tests\n"
+  }
+}

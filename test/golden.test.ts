@@ -18,7 +18,7 @@ import { parseExact } from '../src/records/numbers';
 import { NO_MEDREC, NO_TABLES, usDay } from '../src/records/schedule';
 import { TOOLS, callTool, instructions, unknownTool } from '../src/records/tools';
 import { DEMO, RawWithDerived, addCodeNames, addDerived, folderAt } from './support';
-import { RawStore, type Store } from '../src/records/store';
+import { RawStore, type Account, type Store } from '../src/records/store';
 import { writeViewsAt } from '../src/views/local';
 import { ViewsStore } from '../src/views/store';
 
@@ -172,7 +172,7 @@ interface Golden {
   as_of: string;
   instructions: string;
   tools: unknown[];
-  results: { folder: Name; name: string; arguments?: Record<string, unknown>; answer: { result?: Record<string, unknown>; error?: { code: number; message: string } } }[];
+  results: { folder: Name; viewer?: string; name: string; arguments?: Record<string, unknown>; answer: { result?: Record<string, unknown>; error?: { code: number; message: string } } }[];
 }
 
 // Numbers as medrec printed them, as the tools hold them (src/records/numbers.ts).
@@ -205,6 +205,20 @@ beforeAll(() => {
 }, 120_000);
 afterAll(() => rmSync(scratch, { recursive: true, force: true }));
 
+/**
+ * Who signs in for a call: as `medrec mcp --viewer`, the first account
+ * household.json gives that person, in other letters' case; otherwise one no
+ * viewer has, which gets the private rules as medrec's household does where
+ * not every adult sees everything.
+ */
+function accountOf(folder: Name, viewer: string | undefined): Account {
+  if (viewer === undefined) return { provider: 'google', email: 'nobody@example.com' };
+  const h = JSON.parse(readFileSync(join(viewRoots[folder]!, 'household.json'), 'utf8')) as { people: { name: string; accounts?: { email: string }[] }[] };
+  const email = h.people.find((p) => p.name.split(' ')[0] === viewer)?.accounts?.[0]?.email;
+  if (email === undefined) throw new Error(`no account for ${viewer}`);
+  return { provider: 'google', email: email === email.toLowerCase() ? email.toUpperCase() : email.toLowerCase() };
+}
+
 describe(`parity with medrec ${golden.medrec_version}`, () => {
   it('lists the same tools', () => {
     expect(TOOLS).toEqual(golden.tools);
@@ -225,9 +239,9 @@ describe(`parity with medrec ${golden.medrec_version}`, () => {
     describe(`from the ${over}`, () => {
       golden.results.forEach((g, i) => {
         if (over === 'files' && OWN.includes(g.folder as Own)) return;
-        const label = `${i} ${g.folder} ${g.name} ${JSON.stringify(g.arguments ?? null)}`.slice(0, 160);
+        const label = `${i} ${g.folder}${g.viewer === undefined ? '' : ` as ${g.viewer}`} ${g.name} ${JSON.stringify(g.arguments ?? null)}`.slice(0, 160);
         it(label, async () => {
-          const ours = await callTool(g.name, g.arguments, { store: store(g.folder), today: golden.as_of });
+          const ours = await callTool(g.name, g.arguments, { store: store(g.folder), today: golden.as_of, account: accountOf(g.folder, g.viewer) });
           if (g.answer.error?.code === -32601) {
             // medrec's stdio transport refuses `arguments` that are not an object
             // before any tool sees them; over HTTP the MCP SDK does the same. The

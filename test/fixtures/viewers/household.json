@@ -1,0 +1,112 @@
+{
+  "schema": "medrec-household/v1",
+  "format": 1,
+  "folder_id": "f_xpfu4ab6luwxjx34e4xi",
+  "rev": 8,
+  "created_at": "2026-12-02T15:33:27Z",
+  "people": [
+    {
+      "id": "p_j5lfyt2xavk245k6wugl",
+      "name": "Robin Example",
+      "folder": "Robin Example",
+      "birth_date": "2020-02-02",
+      "identifiers": [
+        {
+          "source": "fakeprov:example-health",
+          "value": "pat-0001",
+          "kind": "patient"
+        }
+      ],
+      "created_at": "2026-12-02T15:33:27Z"
+    },
+    {
+      "id": "p_tcui4mbiwfqxutwwfk5t",
+      "name": "Alex Example",
+      "folder": "Alex Example",
+      "birth_date": "1990-05-05",
+      "adult": true,
+      "identifiers": [
+        {
+          "source": "fakeprov:example-health",
+          "value": "pat-0001",
+          "kind": "patient"
+        }
+      ],
+      "sees": "everything",
+      "accounts": [
+        {
+          "provider": "google",
+          "email": "Alex@Example.com"
+        }
+      ],
+      "created_at": "2026-12-02T15:33:27Z"
+    },
+    {
+      "id": "p_nnrap2tkqt7ibv4ixp76",
+      "name": "Sam Example",
+      "folder": "Sam Example",
+      "birth_date": "1991-06-06",
+      "adult": true,
+      "identifiers": [
+        {
+          "source": "fakeprov:example-health",
+          "value": "pat-0001",
+          "kind": "patient"
+        }
+      ],
+      "sees": "private-rules",
+      "accounts": [
+        {
+          "provider": "google",
+          "email": "sam@example.com"
+        }
+      ],
+      "created_at": "2026-12-02T15:33:27Z"
+    }
+  ],
+  "organizations": [
+    {
+      "id": "g_552ez5u4uv4ytfsrbn7u",
+      "name": "Example Health",
+      "fhir_base": "https://fhir.example.org/r4"
+    }
+  ],
+  "sources": [
+    {
+      "id": "s_zhmlsgcs5zjgu25pgvir",
+      "kind": "fhir",
+      "person": "p_j5lfyt2xavk245k6wugl",
+      "cli": "fakeprov",
+      "organization": "example-health",
+      "organization_name": "Example Health",
+      "fhir_base": "https://fhir.example.org/r4",
+      "patient_id": "pat-0001",
+      "patient_label": "Robin Testperson",
+      "last_pull": "2026-03-05T12:00:00Z"
+    },
+    {
+      "id": "s_pxc44rjbvyrg267raecq",
+      "kind": "fhir",
+      "person": "p_tcui4mbiwfqxutwwfk5t",
+      "cli": "fakeprov",
+      "organization": "example-health",
+      "organization_name": "Example Health",
+      "fhir_base": "https://fhir.example.org/r4",
+      "patient_id": "pat-0001",
+      "patient_label": "Robin Testperson",
+      "last_pull": "2026-03-05T12:00:00Z"
+    },
+    {
+      "id": "s_rsdwb2el6qpiwgbwtco4",
+      "kind": "fhir",
+      "person": "p_nnrap2tkqt7ibv4ixp76",
+      "cli": "fakeprov",
+      "organization": "example-health",
+      "organization_name": "Example Health",
+      "fhir_base": "https://fhir.example.org/r4",
+      "patient_id": "pat-0001",
+      "patient_label": "Robin Testperson",
+      "last_pull": "2026-03-05T12:00:00Z"
+    }
+  ]
+}
