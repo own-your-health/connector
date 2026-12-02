@@ -7,11 +7,11 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.21 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.22 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
 same too: `test/golden.test.ts` holds 858 recorded calls of `medrec mcp` to
 this connector's answers, to the character. No answer says how many items are
-private (below), as medrec 0.9.21 does not. What some of them need is in
+private (below), as medrec 0.9.22 does not. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
@@ -226,7 +226,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
 - **Public pages hold nothing of yours.** With no sign-in, `/` says what this
   is, `GET /terms` gives LOINC's notice, and `GET /version` gives the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.21"}`. None says anything of
+  `{"version": "0.1.0", "medrec_contract": "0.9.22"}`. None says anything of
   the folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -560,7 +560,7 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.21's. Of views that name a later one, or a value it
+This version follows 0.9.22's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
