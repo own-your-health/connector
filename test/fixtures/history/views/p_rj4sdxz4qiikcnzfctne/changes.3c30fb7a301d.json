@@ -1,1 +1,0 @@
-{"schema":"medrec-changes-index/v1","person":"p_rj4sdxz4qiikcnzfctne","months":[{"month":"2026-12","open":{"added":{"allergy":1,"claim":1,"coverage":1,"document":2,"encounter":1,"immunization":1,"medication":1,"report":1,"result":1},"changed":{"result":1},"derived":{"now_current":{"allergy":1,"medication":1},"result_flagged":{"result":1}}},"at":"2026-12-02T16:18:28Z"}]}

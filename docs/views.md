@@ -125,7 +125,7 @@ fills a reader leaves out one by one; from 0.9.19, the history of data updates,
 whose entries name private ids; from 0.9.20, card charges in `bills.json`,
 private by `private.json` `cards` and `unjudged_cards`; from 0.9.21, `viewers` in
 `views.json` (Who sees everything, below). medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.21's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15; 0.9.22 added none, and names 0.9.21. This connector follows 0.9.22's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes

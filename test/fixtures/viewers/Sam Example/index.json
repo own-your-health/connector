@@ -1,10 +1,10 @@
 {
   "schema": "medrec-index/v1",
-  "person": "p_s3kg446urabhhlcihofi",
+  "person": "p_pflbczqlhzdaogcuyhed",
   "rev": 2,
   "documents": [
     {
-      "id": "d_mm6y34suksjh7uwofy4i",
+      "id": "d_4dvccjoae7b2rqvxp2py",
       "path": "Sam Example/Documents/2026/2026-03-04_visit_summary_example_health_visit_summary_bin-0001.pdf",
       "sha256": "732cd14affe7ada4d7bd85be15044ad012799fbbd1ce0e3b2b26b8ee145d75c8",
       "md5": "acd8c33695db50a933b6cdf35633a073",
@@ -16,7 +16,7 @@
       "loinc": "34133-9",
       "date": "2026-03-04",
       "organization": "Example Health",
-      "filed_at": "2026-12-02T16:18:33Z",
+      "filed_at": "2026-12-02T18:46:15Z",
       "origin": {
         "kind": "fhir",
         "action": "imported"
@@ -109,13 +109,13 @@
           "last_updated": "2026-03-05T11:00:00Z"
         },
         "fetched_at": "2026-03-05T12:00:00Z",
-        "filed_at": "2026-12-02T16:18:33Z",
+        "filed_at": "2026-12-02T18:46:15Z",
         "raw_path": "Sam Example/Records/fakeprov-example-health/Binary/bin-0001.json",
-        "filed_by": "medrec 0.9.21"
+        "filed_by": "medrec 0.9.22"
       }
     },
     {
-      "id": "d_sl7qs2oofxaurikykbag",
+      "id": "d_zosjltjtwntzvlhm32gb",
       "path": "Sam Example/Claims/2026/2026-03-10_eob_example_health_explanation_of_benefits_bin-0002.pdf",
       "sha256": "47de9e84d845af3d9975fed5a42b51ad18de259f154ca60fed419bcbefe56287",
       "md5": "0c9bb8faf0f8324e2db94e34ecb2cf64",
@@ -126,7 +126,7 @@
       "doc_type": "eob",
       "date": "2026-03-10",
       "organization": "Example Health",
-      "filed_at": "2026-12-02T16:18:33Z",
+      "filed_at": "2026-12-02T18:46:15Z",
       "origin": {
         "kind": "fhir",
         "action": "imported"
@@ -219,15 +219,15 @@
           "last_updated": "2026-03-05T11:00:00Z"
         },
         "fetched_at": "2026-03-05T12:00:00Z",
-        "filed_at": "2026-12-02T16:18:33Z",
+        "filed_at": "2026-12-02T18:46:15Z",
         "raw_path": "Sam Example/Records/fakeprov-example-health/Binary/bin-0002.json",
-        "filed_by": "medrec 0.9.21"
+        "filed_by": "medrec 0.9.22"
       }
     }
   ],
   "records": [
     {
-      "id": "r_lc5nzhu5zhsfvged5njw",
+      "id": "r_dkr4d5rovcwd3p7hwtoq",
       "kind": "encounter",
       "key": "encounter|office visit|2026-03-04",
       "date": "2026-03-04",
@@ -262,14 +262,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/Encounter/enc-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_oaxafq4ml77lyvnbgd2i",
+      "id": "r_lfw5fqcpsc5vvn4bqlvh",
       "kind": "result",
       "key": "result|http://loinc.org|718-7|2026-03-04",
       "date": "2026-03-04",
@@ -311,14 +311,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/Observation/obs-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_qakqceia3uh7dnjhbwkj",
+      "id": "r_jhj475azt64u5sej3alh",
       "kind": "condition",
       "key": "condition|http://hl7.org/fhir/sid/icd-10-cm|J45.909|2025-06-01",
       "date": "2025-06-01",
@@ -358,14 +358,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/Condition/cond-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_bni2c7hiny646bqarpwz",
+      "id": "r_mlmmpe6ewrzx6fxq3vzy",
       "kind": "medication",
       "key": "medication|http://www.nlm.nih.gov/research/umls/rxnorm|745679|2026-03-04",
       "date": "2026-03-04",
@@ -406,14 +406,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/MedicationRequest/med-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_lzmeqnrggl5javz4wqln",
+      "id": "r_7if7tflamky56emo453p",
       "kind": "allergy",
       "key": "allergy|http://snomed.info/sct|91935009|2025-09-10",
       "date": "2025-09-10",
@@ -455,14 +455,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/AllergyIntolerance/alg-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_ctrzskqhvbcqj4j5sqb6",
+      "id": "r_ofz536ybxwm2zwkhjxj6",
       "kind": "immunization",
       "key": "immunization|http://hl7.org/fhir/sid/cvx|08|2020-02-03",
       "date": "2020-02-03",
@@ -493,14 +493,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/Immunization/imm-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_rztsqsmk3jndkukzwfzl",
+      "id": "r_pbrsknfrypc6wiiogmbt",
       "kind": "report",
       "key": "report|http://loinc.org|58410-2|2026-03-04",
       "date": "2026-03-04",
@@ -516,7 +516,7 @@
         "conclusion": "Within normal limits.",
         "results": 1,
         "members": [
-          "r_oaxafq4ml77lyvnbgd2i"
+          "r_lfw5fqcpsc5vvn4bqlvh"
         ]
       },
       "lists": {
@@ -541,14 +541,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/DiagnosticReport/rep-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_ci54ecm7v4gpjuqswz66",
+      "id": "r_yc36hycyncuovvhin2ah",
       "kind": "coverage",
       "key": "coverage|medical|2026-01-01",
       "date": "2026-01-01",
@@ -583,14 +583,14 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/Coverage/cov-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     },
     {
-      "id": "r_zmv3rmr6iz3wkqcqpe3d",
+      "id": "r_sg4j3v7knglvntjqvtv4",
       "kind": "claim",
       "key": "claim|id|https://fhir.example.org/r4|fakeprov|example-health|eob-0001|2026-03-04",
       "date": "2026-03-04",
@@ -695,7 +695,7 @@
               }
             ],
             "records": [
-              "r_lc5nzhu5zhsfvged5njw"
+              "r_dkr4d5rovcwd3p7hwtoq"
             ]
           }
         ],
@@ -731,10 +731,10 @@
             ]
           }
         ],
-        "visit": "r_lc5nzhu5zhsfvged5njw"
+        "visit": "r_dkr4d5rovcwd3p7hwtoq"
       },
       "documents": [
-        "d_sl7qs2oofxaurikykbag"
+        "d_zosjltjtwntzvlhm32gb"
       ],
       "provenance": [
         {
@@ -753,9 +753,9 @@
             "last_updated": "2026-03-05T11:00:00Z"
           },
           "fetched_at": "2026-03-05T12:00:00Z",
-          "filed_at": "2026-12-02T16:18:33Z",
+          "filed_at": "2026-12-02T18:46:15Z",
           "raw_path": "Sam Example/Records/fakeprov-example-health/ExplanationOfBenefit/eob-0001.json",
-          "filed_by": "medrec 0.9.21"
+          "filed_by": "medrec 0.9.22"
         }
       ]
     }
@@ -763,7 +763,7 @@
   "studies": [],
   "imports": [
     {
-      "id": "i_r5q5lptkie36ogh4s2lx",
+      "id": "i_pdjak53vzmv443zgdmk3",
       "source_dir": "Sam Example/Records/fakeprov-example-health",
       "stream_sha256": "24e9425623bd8dac66e13f19c94ee0c5a2ca134802c93acbcca35a42e8a8e107",
       "stream_bytes": 9528,
@@ -773,7 +773,7 @@
       "patient_id": "pat-0001",
       "pulled_at": "2026-03-05T12:00:00Z",
       "from_files": false,
-      "imported_at": "2026-12-02T16:18:33Z",
+      "imported_at": "2026-12-02T18:46:15Z",
       "counts": {
         "AllergyIntolerance": 1,
         "Binary": 2,
