@@ -226,7 +226,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
 - **Public pages hold nothing of yours.** With no sign-in, `/` says what this
   is, `GET /terms` gives LOINC's notice, and `GET /version` gives the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.20"}`. None says anything of
+  `{"version": "0.1.0", "medrec_contract": "0.9.21"}`. None says anything of
   the folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -560,12 +560,15 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.20's. Of views that name a later one, or a value it
+This version follows 0.9.21's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.20's
+a script can check it before a newer medrec writes the views. medrec 0.9.21's
+views name 0.9.21: a connector of an earlier contract would not know who sees
+everything (`viewers`) and would give every account the private rules, so it
+reads none of them and asks to be updated. medrec 0.9.20's
 views name 0.9.20: a connector of an earlier contract would show card charges
 to the whole household with no visit's privacy reaching them, so it reads none
 of them and asks to be updated. medrec 0.9.19's

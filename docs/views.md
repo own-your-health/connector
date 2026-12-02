@@ -130,9 +130,10 @@ which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
 `reader` 0.9.15 (`VIEWS_READER`): the oldest contract whose content it writes.
-It writes no `medicines.json`, no history and no card charges, so its views
-name none of 0.9.18, 0.9.19 and 0.9.20, and a connector of 0.9.15's contract
-or later still reads them.
+It writes no `medicines.json`, no history, no card charges and no `viewers`,
+so its views name none of 0.9.18 to 0.9.21, and a connector of 0.9.15's
+contract or later still reads them. Without `viewers`, every account gets the
+private rules.
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
