@@ -7,13 +7,11 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.19 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.20 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 828 recorded calls of `medrec mcp` to
-this connector's answers, to the character. One difference is deliberate: an
-answer never says how many items are private, where medrec 0.9.19 gives the
-number (below), and the server's instructions say so. The golden test compares
-the two without it. What some of them need is in
+same too: `test/golden.test.ts` holds 834 recorded calls of `medrec mcp` to
+this connector's answers, to the character. No answer says how many items are
+private (below), as medrec 0.9.20 does not. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
@@ -217,7 +215,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
 - **Public pages hold nothing of yours.** With no sign-in, `/` says what this
   is, `GET /terms` gives LOINC's notice, and `GET /version` gives the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.19"}`. None says anything of
+  `{"version": "0.1.0", "medrec_contract": "0.9.20"}`. None says anything of
   the folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -395,6 +393,20 @@ At the limits:
   their records, as owing what each says. When the person is read from views
   (medrec's or `npm run views`'), whose records name no statements, they come
   with no `fields.papers` and those statements are listed as papers too.
+- **Card charges.** From medrec 0.9.20 the household can keep card charges
+  read from Huishouden Spending as evidence of what was paid at a visit
+  (`medrec bills cards --write`). `kind: "bills"` lists each, with `doc_type`
+  `payment` and its `c_` id, as kind `payment` titled `Card charge <amount>
+  <currency>`, the shop as `source`, and in `detail` what it paid: `card
+  charge, paid a visit (<event>)`, `paid one claim of a visit`, `payment
+  pending at a visit`, `also fits another person's visits, so it pays none`,
+  `fits more than one visit or claim, so it pays none`, `the same as the
+  source's payment` or `paid no visit`. It never gives the card's digits. A
+  charge is private with any visit of its shop in its window, and with the
+  source's payment it is the same as. An answer about the whole household
+  leaves out a private charge, and one near no visit or fitting another
+  person's visits too, even one its `name` names, since every charge has the
+  same title. It names a visit only where it would show it.
 - **Inferred amounts.** From medrec 0.9.13 an invoice no label gives an amount
   due for may take its only amount as one (`amount_due_from`). The connector
   says it is inferred, "the invoice's only amount", in the document's
@@ -537,12 +549,15 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.19's. Of views that name a later one, or a value it
+This version follows 0.9.20's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.19's
+a script can check it before a newer medrec writes the views. medrec 0.9.20's
+views name 0.9.20: a connector of an earlier contract would show card charges
+to the whole household with no visit's privacy reaching them, so it reads none
+of them and asks to be updated. medrec 0.9.19's
 views name 0.9.19: a connector of an earlier contract would not leave the
 private ids out of a history of data updates, so it reads none of them and asks
 to be updated. medrec 0.9.18's

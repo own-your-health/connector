@@ -27,12 +27,7 @@ exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
 what they say (`documents.json`), of a schedule's doses on file
 (`schedule.json`), and of the file named in the error for a history that does
-not read (`changes.json`, below). Whoever wrote the views, no answer here says
-how many items are private, where medrec 0.9.19 does: a household-wide answer
-of `medrec_records` or `medrec_search` warns `private-per-person` in place of
-`private-left-out`, and the server's instructions say so, an event has no
-`private_members`, and what a part leaves out is said without a number
-(Private parts, below). The test compares both answers without these. Over the reference writer's views, the `no-schedule` warning
+not read (`changes.json`, below). Over the reference writer's views, the `no-schedule` warning
 also says a schedule needs medrec 0.9.12 or later (`schedule.json`). Another
 writer is right when its views pass the same calls. For medrec's
 (`scripts/medrec-views.sh`, from a throwaway profile; `MEDREC` names the binary,
@@ -127,14 +122,16 @@ statement and `conflict` of a bill (`documents.json`, `bills.json` and
 `events.json`, and `message` records; from 0.9.15, a source's bills in
 `bills.json`, keyed by record id; from 0.9.18, `medicines.json`, whose private
 fills a reader leaves out one by one; from 0.9.19, the history of data updates,
-whose entries name private ids. medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.19's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+whose entries name private ids; from 0.9.20, card charges in `bills.json`,
+private by `private.json` `cards` and `unjudged_cards`. medrec 0.9.12 added none, and named
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.20's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
 `reader` 0.9.15 (`VIEWS_READER`): the oldest contract whose content it writes.
-It writes no `medicines.json` and no history, so its views name neither 0.9.18
-nor 0.9.19, and a connector of 0.9.15's to 0.9.18's contract still reads them.
+It writes no `medicines.json`, no history and no card charges, so its views
+name none of 0.9.18, 0.9.19 and 0.9.20, and a connector of 0.9.15's contract
+or later still reads them.
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -507,9 +504,14 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   those an answer about the whole household holds back. A statement in
   `papers` has no row of its own. `payments`, `self_paid`,
   `marked_on_source` and a `not_billed` row's `paid_total` and `paid_from`
-  are in no answer.
+  are in no answer. From medrec 0.9.20, `cards` lists the card charges the
+  household kept, each with its `c_` id (`card`), `provider` (the shop),
+  `on`, `amount`, `currency`, the `events` of its shop in its window, and
+  `same_as`, `applied`, `conflict` or `other_person` for what it paid.
+  `kind: "bills"` lists each as kind `payment` (README, "Card charges"). Its
+  `evidence`, the card's digits among it, is in no answer.
 - **`private.json`**, by id within `records`, `documents`, `events` and, from
-  medrec 0.9.5, `studies`: the person's private items, each with its `area`
+  medrec 0.9.5, `studies`, and from 0.9.20 `cards`: the person's private items, each with its `area`
   and why (`from`). `marks_unreadable` says medrec could not read the
   household's marks, so any of the person's records, documents, events and
   studies may be private. `labels_unreadable` (medrec 0.9.7 and later, with
@@ -518,14 +520,17 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   imaging studies with no report to judge them by (absent when there are
   none). A reader holds those back from an answer about the whole household
   as it does private items, and shows them in an answer about their person
-  with no area. From
+  with no area. From medrec 0.9.20, `unjudged_cards` does the same for card
+  charges near no visit, or fitting another person's visits too; and no name
+  brings a card charge back into an answer about the whole household, since
+  every charge has the same title. From
   medrec 0.9.9, `parts` has what of an open item is private (Private parts,
   below), `{}` when there is none. `clear_events` has the open events whose stay
   another's event may name ("An event's members, links and `could_join`",
   below), and is absent when there are none. Every answer about the whole
   household of `medrec_records` and `medrec_search` warns `private-per-person`, "Private items show only in their
   person's own answers.", once, whether or not it held anything back. It never
-  says how many items it held back (medrec 0.9.19's `private-left-out` does).
+  says how many items it held back (medrec 0.9.19's `private-left-out` did).
 
 Both are made from the person's views, their `overrides.json`, the
 `linked` people's records, and their `marks.json` (the household's payments
@@ -602,7 +607,7 @@ person's `private.json`:
 | another person's private document | left out | left out |
 | a private event in `links` or `could_join` | left out | left out when it is another person's |
 
-No answer says how many members it left out (medrec 0.9.19 gives
+No answer says how many members it left out (medrec 0.9.19 gave
 `private_members`), and `members` stays, empty or not. `links` or `could_join` is absent when nothing is
 left of it. From medrec 0.9.14 a portal visit's member has `same_visit`, the
 other members that are the same visit from another source, and `differences`
@@ -823,8 +828,12 @@ answers.", whether or not anything is private, and never says how many entries
 held something back: a count would tell that private items exist and when they
 changed. Every other household-wide answer of `medrec_records` and
 `medrec_search` carries the same line (`bills.json` and `private.json`,
-above). medrec 0.9.19 warns `private-left-out` with that number
-instead. A person's summary has a `changes` section of
+above), as medrec 0.9.20 gives it; 0.9.19 warned `private-left-out` with that
+number. From medrec 0.9.20 a month of `changes.json` is `{month, at, open}`
+with no `counts`, and `at` is absent when nothing in it is open. An answer
+about the whole household reads no month whose `open` counts nothing, since
+only what is private changed then, so such a month costs it no request. One
+about the person reads every month. A person's summary has a `changes` section of
 one line, `<n> data updates since <day>` with their summed counts, when there
 were updates in the 30 days before the answer's day.
 

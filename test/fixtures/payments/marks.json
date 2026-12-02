@@ -4,16 +4,67 @@
   "payments": [],
   "private": [
     {
-      "id": "o_rpchyqdow5kawew6odho",
-      "item": "r_2bs4s7csgb7xacfxb4he",
+      "id": "o_nl6htln4mkagvv3s64zz",
+      "item": "r_e7tnzndy5223goxqzyxr",
       "private": true,
-      "at": "2026-11-29T19:43:01Z"
+      "at": "2026-12-02T13:57:37Z"
     },
     {
-      "id": "o_wfm7ehnnqsehlejdrf3m",
-      "item": "r_ik7icjv4voyrpcbxsum7",
+      "id": "o_jvvyifnwrms55ypreiww",
+      "item": "r_32o7zw7zw5cul7g64v2a",
       "private": true,
-      "at": "2026-11-29T19:43:01Z"
+      "at": "2026-12-02T13:57:37Z"
     }
-  ]
+  ],
+  "cards": [
+    {
+      "transaction": "t_example_01",
+      "merchant": "Example Health",
+      "date": "2026-03-05",
+      "amount": {
+        "amount": "10.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_example_02",
+      "merchant": "Example Health",
+      "date": "2026-03-06",
+      "amount": {
+        "amount": "25.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_example_06",
+      "merchant": "Example Health",
+      "date": "2026-03-19",
+      "amount": {
+        "amount": "20.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_example_03",
+      "merchant": "Example Health",
+      "date": "2026-03-28",
+      "amount": {
+        "amount": "7.50",
+        "currency": "USD"
+      },
+      "card_last4": "0000",
+      "pending": true
+    }
+  ],
+  "cards_refunds": [
+    "t_example_05"
+  ],
+  "cards_read": {
+    "at": "2026-12-02T13:57:37Z",
+    "from": "2026-03-01",
+    "to": "2026-12-02"
+  }
 }
