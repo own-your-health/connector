@@ -24,6 +24,7 @@ import { isObject, removed } from './numbers';
 import { valueText } from './values';
 import { clip, cmpOpt as cmpOptRaw, cmpStr as cmpS, day, firstLine, fold, printable, trim } from './text';
 import { NO_MEDREC, NO_TABLES, scheduleRows } from './schedule';
+import { WEARABLE, wearableItems } from './wearables';
 import { capped, drugLine, dueLine, followUpLine, inferred, leftOut, type Place } from './fields';
 import {
   CLIP,
@@ -74,7 +75,7 @@ const NOTE_CLIP = 2_000;
 
 /** medrec's own server instructions, after the standard ones (pk-cli-mcp `instructions`). */
 const MEDREC_INSTRUCTIONS =
-  'medrec keeps the household\'s medical records, imported from patient portals and insurers and filed from scans, in one folder; these tools read it and change nothing. Start with medrec_summary; medrec_search finds anything by its words. For what happened or what it cost, use medrec_records kind events: one item per visit, ER trip, stay, test or fill, with the household\'s share. Items about mental health, reproductive or sexual health or substance use carry private, with its area. Where the household\'s readers see everything, every answer has them, tagged: an answer without the private-per-person warning includes every private item it matched, each marked private. Otherwise an answer about the whole household leaves them out (medrec_records and medrec_search then always warn private-per-person, whether or not any were, never how many), and leaves such lines out of a claim, an event or a paper\'s text, which not_shown or hint says; they are in answers about that person, or that name the item. Keep them out of anything shared outside the household. Give the date and source of each fact you use, and say when the records do not answer the question. Each result carries its lab\'s own reference range and flag, and labs may report one test in different units. provider_labels say who a printed provider is, beside the source\'s words: call a likely one likely and give its evidence, and say where a phone is from. standing is what a condition, an allergy or a medicine is by all of its sources, and says has each source\'s word and the day it was read: where sources differ, give each word and choose none. A medicine\'s fields.derived (runs_out, next_refill, gaps, paid_by_year) is worked out by medrec from its fills, not said by a pharmacy: say so, and never call a refill due or overdue. For decisions about care, suggest the user ask their clinician.';
+  'medrec keeps the household\'s medical records, imported from patient portals and insurers and filed from scans, in one folder; these tools read it and change nothing. Start with medrec_summary; medrec_search finds anything by its words. For what happened or what it cost, use medrec_records kind events: one item per visit, ER trip, stay, test or fill, with the household\'s share. Items about mental health, reproductive or sexual health or substance use carry private, with its area. Where the household\'s readers see everything, every answer has them, tagged: an answer without the private-per-person warning includes every private item it matched, each marked private. Otherwise an answer about the whole household leaves them out (medrec_records and medrec_search then always warn private-per-person, whether or not any were, never how many), and leaves such lines out of a claim, an event or a paper\'s text, which not_shown or hint says; they are in answers about that person, or that name the item. Keep them out of anything shared outside the household. Give the date and source of each fact you use, and say when the records do not answer the question. Each result carries its lab\'s own reference range and flag, and labs may report one test in different units. provider_labels say who a printed provider is, beside the source\'s words: call a likely one likely and give its evidence, and say where a phone is from. standing is what a condition, an allergy or a medicine is by all of its sources, and says has each source\'s word and the day it was read: where sources differ, give each word and choose none. A medicine\'s fields.derived (runs_out, next_refill, gaps, paid_by_year) is worked out by medrec from its fills, not said by a pharmacy: say so, and never call a refill due or overdue. Kind wearables is one person\'s watch or band data (daily values, sleep and exercise): unless since or until, the 31 days ending on the newest day with wearable data, which may be long ago (the window warning says); no other answer has it. For decisions about care, suggest the user ask their clinician.';
 
 export const SERVER: ServerInfo & { host: string } = {
   host: "through the open-source Own Your Health connector, running in the household's own Cloudflare account, which reads their records folder in Google Drive with their own Google sign-in",
@@ -806,6 +807,7 @@ const KINDS: Record<string, string | null> = {
   timeline: null,
   schedule: null,
   changes: null,
+  wearables: null,
 };
 
 const ITEM_KEYS = [
@@ -854,6 +856,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   if (kind === 'schedule' && (person === undefined || active || r.since !== undefined || r.until !== undefined)) {
     throw ToolError.usage('kind `schedule` takes a person, and not active, since or until');
   }
+  if (kind === 'wearables' && (person === undefined || active)) throw ToolError.usage('kind `wearables` takes a person, and not active');
   if (active && kind === 'messages') throw ToolError.usage('active does not apply to kind `messages`: a message is not current or ended');
   if (active && kind === 'changes') throw ToolError.usage('active does not apply to kind `changes`: an update is not current or ended');
   if (active && kind === 'events') throw ToolError.usage('active does not apply to kind `events`; status says which are still waiting');
@@ -888,7 +891,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const shared = household && !(await seesAll(ctx, h));
   const left = new LeftOut(household);
   // Only what the kind takes: `active` is refused for messages.
-  const hint = kind === 'schedule' ? 'name' : kind === 'messages' || kind === 'changes' ? 'person, since/until or name' : 'person, since/until, active or name';
+  const hint = kind === 'schedule' ? 'name' : kind === 'wearables' ? 'since/until or name' : kind === 'messages' || kind === 'changes' ? 'person, since/until or name' : 'person, since/until, active or name';
   const said: Warning[] = [];
   const gate = (await gateOf(ctx, h, chosen, shared, kind))();
   const filterOf = (p: Person): RecordFilter => ({ range: r, active, name, errors: gate.errorsOf(p), parts: gate.parts(p) });
@@ -958,6 +961,13 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         if (!named(row.title)) continue;
         rows.push({ p, group: Math.min(n, 255), members: row.members, it: { kind: 'schedule', person: p.name, title: row.title, detail: row.detail, id: `schedule:${p.id}:${n}` } });
       }
+    }
+  } else if (kind === 'wearables') {
+    // One person's watch or band data (medrec 0.9.23), in no other answer: each series' points, then the sessions; first of the warnings, the days it covers.
+    for (const p of chosen) {
+      const { items, window } = wearableItems(await ctx.store.wearables(h, p), r.since, r.until, named, name);
+      said.push({ code: 'window', message: window });
+      for (const w of items) rows.push({ p, it: { kind: WEARABLE, person: p.name, date: w.date, end: w.end, title: w.title, detail: w.detail, id: w.id, code: w.code, fields: w.fields } });
     }
   } else if (kind === 'changes') {
     // Each data update, newest first (medrec 0.9.19). An answer about the whole household names no private id: it gives each

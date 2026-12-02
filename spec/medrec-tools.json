@@ -342,9 +342,10 @@
               "timeline",
               "events",
               "schedule",
-              "changes"
+              "changes",
+              "wearables"
             ],
-            "description": "tests: each test's latest. bills: papers; kind bill: open fields.papers. timeline: all. schedule: vaccines by age. changes: updates."
+            "description": "tests: latest of each. bills: papers; kind bill: open fields.papers. timeline: all. schedule: vaccines by age. changes: updates."
           },
           "person": {
             "type": "string",
@@ -368,11 +369,11 @@
           },
           "doc_type": {
             "type": "string",
-            "description": "`lab_report`, `bill`... (`documents`)."
+            "description": "`lab_report`, `bill`... (documents)."
           },
           "id": {
             "type": "string",
-            "description": "One event (`events`)."
+            "description": "One event (events)."
           },
           "limit": {
             "type": "integer",

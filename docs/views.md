@@ -17,11 +17,12 @@ The reference writer is `src/views/write.ts`. Its output for the demo folder,
 the large synthetic folder and medrec's own folder for provider labels, with
 the views only medrec makes as it wrote them for each (`events.json`,
 `bills.json`, `private.json`, `code-names.json`, `providers.json`,
-`standing.json`, `medicines.json` and `changes.json`, in `test/fixtures`), and all of medrec's own views for its fifteen
+`standing.json`, `medicines.json` and `changes.json`, in `test/fixtures`), and all of medrec's own views for its seventeen
 other folders (`words`, `errors`, `given`, `questionnaires`, `child`, `parts`,
 `vaccines`, `fills`, `papers`, `schedule`, `invoices`, `messages`, `payments`,
-`refills`, medrec's `medicines`, and `history`, a household medrec 0.9.19 kept a
-history of), answer all the recorded calls
+`refills`, medrec's `medicines`, `history`, a household medrec 0.9.19 kept a
+history of, `viewers`, one whose adults are viewers (medrec 0.9.21), and
+`wearables`, one whose child has a watch's data (medrec 0.9.23)), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
@@ -73,6 +74,7 @@ views/<person id>/schedule.json           medrec 0.9.12 on; medrec's own, below
 views/<person id>/medicines.json          medrec 0.9.18 on; medrec's own, below
 views/<person id>/changes.json            medrec 0.9.19 on; medrec's own, below
 views/<person id>/changes-YYYY-MM.json    medrec 0.9.19 on; medrec's own, below
+views/<person id>/wearables.json          medrec 0.9.23 on; below
 ```
 
 `views/` is at the top of the records folder, beside `household.json`. A
@@ -124,15 +126,19 @@ statement and `conflict` of a bill (`documents.json`, `bills.json` and
 fills a reader leaves out one by one; from 0.9.19, the history of data updates,
 whose entries name private ids; from 0.9.20, card charges in `bills.json`,
 private by `private.json` `cards` and `unjudged_cards`; from 0.9.21, `viewers` in
-`views.json` (Who sees everything, below). medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15; 0.9.22 added none, and names 0.9.21. This connector follows 0.9.22's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+`views.json` (Who sees everything, below); from 0.9.23, `wearable` records in
+`index.json`, which a reader that falls back to it leaves out of every answer
+but their own (`wearables.json`, below). medrec 0.9.12 added none, and named
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15; 0.9.22 added none, and named 0.9.21. This connector follows 0.9.23's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
 `reader` 0.9.15 (`VIEWS_READER`): the oldest contract whose content it writes.
 It writes no `medicines.json`, no history, no card charges and no `viewers`,
 so its views name none of 0.9.18 to 0.9.21, and a connector of 0.9.15's
-contract or later still reads them. Without `viewers`, every account gets the
+contract or later still reads them. It writes `wearables.json` as medrec does,
+and no wearable record in any other view, so a connector of an earlier contract
+reading them shows no wearable anywhere. Without `viewers`, every account gets the
 private rules.
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
@@ -864,6 +870,35 @@ there. medrec names the file by its path on that computer, which the views do
 not hold. The person's summary has a `changes` section of no line and a note
 saying so. Without a current history, the summary has no `changes` section and
 kind `changes` says medrec has not prepared it.
+
+## `wearables.json` (medrec 0.9.23 and later)
+
+A person's watch or band data, in medrec's layout `medrec-wearables/v1`
+(medrec's `docs/data-contract.md`, "Wearables"): `series`, one per googlehealth
+data type, by type, each with its points oldest first, and `sessions` (sleep and
+exercise), oldest first. Every person has one, with empty lists when they have
+none, made from the whole of `index.json`: its records of kind `wearable`, which
+no other view has. The reference writer writes it the same way, byte for byte.
+
+Only `medrec_records` with `kind: "wearables"` reads it. It takes `person` and
+refuses `active`, and gives one item per point or session: `kind: "wearable"`,
+`title` the series' or session's name, `detail` its value and unit, `date`,
+`end` of a session, `code` of a series, and `fields` (`type`, `value`, `unit`,
+`time`, `start`, `parts`, `note`, each where it has one). Without `since` or
+`until` it covers the 31 days ending on the newest day with data. Its `window`
+warning gives the days, or says there is no wearable data. `name` matches a
+title's words or a type. Wearables are never in an answer about the household,
+and none is private: like any answer about one named person, they are shown to
+whoever asks about that person.
+
+A reader uses it when the person's views are current, and knows the file of a
+person with none by its MD5 without reading it. Without one (views of a medrec
+before 0.9.23, or the person's records changed since), it reads the person's
+`index.json` whole when it is small enough, and otherwise the answer is an
+error that says medrec prepares it on its next pass. medrec's own answer reads
+the records themselves and takes a series' name, unit and code from its first
+point in the days asked. The view gives those of the series' first point of
+all, so the two differ only where a type's name or unit changed over time.
 
 ## `schedule.json` (medrec 0.9.12 and later)
 

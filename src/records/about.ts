@@ -10,12 +10,15 @@ import { grownAnswers } from './questionnaires';
 import { everyList, noneBut, withoutMembers } from './panels';
 import { withoutPapers } from './papers';
 import { cmpStr } from './text';
+import { withoutWearables } from './wearables';
 
 /** The age from which a person answers a screening of themselves. */
 const ANSWERS_FROM = 11;
 
-/** The index without what is about somebody else, whose ids it has: what is so by medrec's rule, and `also`. */
-export function shownIndex(p: Person, idx: PersonIndex, also: readonly string[] = []): PersonIndex {
+/** The index without its wearables and what is about somebody else, whose ids it has: what is so by medrec's rule, and `also`. */
+export function shownIndex(p: Person, whole: PersonIndex, also: readonly string[] = []): PersonIndex {
+  // A wearable's values show only in their own answer (medrec 0.9.23).
+  const idx = withoutWearables(whole);
   const gone = aboutAnother(p, idx, also);
   return gone.size === 0 ? idx : without(idx, gone);
 }

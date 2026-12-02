@@ -13,6 +13,7 @@ import { heads } from '../records/panels';
 import { sourcesOf, type SourceOf } from '../records/sources';
 import { recordOrder, eventOrder } from '../records/store';
 import { claimVaccines } from '../records/vaccines';
+import { buildWearables } from '../records/wearables';
 import { VIEWS_READER } from '../version';
 import { cmpOpt, day, fold, wordStarts } from '../records/text';
 import { SUMMARY_LINES, isLab, newestFirst, personRow, recordDetail, searchables, seriesKey, summarize, timelineEvents, type Event } from '../records/views';
@@ -219,6 +220,9 @@ function writePerson(h: Household, f: PersonFiles, out: Map<string, string | Uin
     bills: s.bills,
   };
   out.set(paths.summary(pid), json(sv));
+
+  // ---- wearables: the only view that has them (medrec 0.9.23) ----
+  out.set(paths.wearables(pid), json(buildWearables(pid, f.index)));
 
   // ---- records of each kind ----
   // The vaccines claims tell of are immunizations too, by their claim's id.
