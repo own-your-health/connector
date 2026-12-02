@@ -579,8 +579,13 @@ export class ViewsStore implements Store {
     if (st.newer) {
       throw ToolError.upstream(`medrec prepared ${p.name}'s records in a newer layout (${st.newer}) than this connector reads, and they are too large to read here without it`).withFix(UPDATE).personUnavailable(p.id);
     }
-    throw ToolError.upstream(`medrec has not prepared ${p.name}'s wearable data for assistants, and their records are too large to read here until it does`)
-      .withFix("Tell the user medrec 0.9.23 or later prepares it on its next pass on the household's computer (medrec refresh), then ask again")
+    if (st.older) {
+      throw ToolError.upstream(`${p.name}'s records were prepared for assistants in an older layout (${st.older}) than this connector reads, and they are too large to read here without it`).withFix(
+        "Tell the user medrec 0.8.0 or later prepares them in the current one on its next pass (medrec refresh), or `npm run views` does if they use it; then ask again",
+      ).personUnavailable(p.id);
+    }
+    throw ToolError.upstream(`${p.name}'s wearable data has not been prepared for assistants, and their records are too large to read here until it is`)
+      .withFix('Tell the user medrec 0.9.23 or later prepares it on its next pass (medrec refresh), or `npm run views` does if they use it; then ask again')
       .personUnavailable(p.id);
   }
 

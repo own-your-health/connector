@@ -895,7 +895,11 @@ A reader uses it when the person's views are current, and knows the file of a
 person with none by its MD5 without reading it. Without one (views of a medrec
 before 0.9.23, or the person's records changed since), it reads the person's
 `index.json` whole when it is small enough, and otherwise the answer is an
-error that says medrec prepares it on its next pass. medrec's own answer reads
+error that says medrec 0.9.23 or later prepares it on its next pass, or
+`npm run views` does. Views an earlier release of `npm run views` wrote over an
+`index.json` that already holds wearable records carry them in the other views
+too, and name the same `reader`: the missing `wearables.json` is what tells
+them apart, and one more run of it writes both. medrec's own answer reads
 the records themselves and takes a series' name, unit and code from its first
 point in the days asked. The view gives those of the series' first point of
 all, so the two differ only where a type's name or unit changed over time.
