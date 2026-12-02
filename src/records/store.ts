@@ -13,6 +13,7 @@
 // many items as the page it answers needs.
 
 import { shownIndex } from './about';
+import { buildWearables, type WearablesView } from './wearables';
 import { NO_NAMES, type CodeNames } from './code-names';
 import { allOf, enteredInError, type Errors } from './errors';
 import { withMedicines, type PaperFields } from './fields';
@@ -267,6 +268,12 @@ export interface Store {
   schedule(h: Household, p: Person): Promise<ScheduleView | NoSchedule>;
   /** A paper's fields, each drug with the person's medicine of an equal code; undefined where it has none. */
   paperFields(h: Household, p: Person, d: DocumentEntry): Promise<PaperFields | undefined>;
+  /**
+   * The person's watch or band data (wearables.json, medrec 0.9.23 and later),
+   * in no other answer; throws when it is neither prepared nor small enough to
+   * read from their files.
+   */
+  wearables(h: Household, p: Person): Promise<WearablesView>;
 }
 
 /** The records tool's order: date, newest first (the day only, unless detailed), then title. */
@@ -457,6 +464,12 @@ export class RawStore implements Store {
 
   async paperFields(h: Household, p: Person, d: DocumentEntry): Promise<PaperFields | undefined> {
     return d.fields ? withMedicines(d.fields, (await this.index(h, p)).records ?? []) : undefined;
+  }
+
+  /** Made from the whole of index.json, as medrec makes wearables.json. */
+  async wearables(_h: Household, p: Person): Promise<WearablesView> {
+    const path = `${p.folder}/index.json`;
+    return this.folder.derived(`wearables:${p.id}`, [path], async () => ({ value: buildWearables(p.id, await this.folder.index(p)), size: (await this.folder.size(path)) ?? 0 }));
   }
 
   household(): Promise<Household> {

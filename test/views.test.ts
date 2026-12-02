@@ -378,8 +378,8 @@ describe('the contract a reader of the views must follow (views.json reader, med
 
   it('refuses the whole folder when the views need a newer contract, and reads none of its files instead', async () => {
     await refused(
-      saying('reader-newer', (v) => (v.reader = '0.9.23')),
-      /medrec prepared the household's records for readers that follow its contract of 0\.9\.23 or later, and this connector follows 0\.9\.22's, so it reads none of them/,
+      saying('reader-newer', (v) => (v.reader = '0.9.24')),
+      /medrec prepared the household's records for readers that follow its contract of 0\.9\.24 or later, and this connector follows 0\.9\.23's, so it reads none of them/,
       UPDATE,
     );
   });
@@ -388,9 +388,9 @@ describe('the contract a reader of the views must follow (views.json reader, med
     await refused(
       saying('reader-absent-newer', (v) => {
         delete v.reader;
-        v.medrec = '0.9.23';
+        v.medrec = '0.9.24';
       }),
-      /contract of 0\.9\.23 or later/,
+      /contract of 0\.9\.24 or later/,
       UPDATE,
     );
     await answers(

@@ -11,7 +11,9 @@
 // source's own bills and payments) or test/fixtures/history (a household of
 // its own: each person's files and medrec's history of their data updates, one
 // of which does not read) or test/fixtures/viewers (a household of its own whose
-// adults are viewers: one sees everything, one keeps the private rules) as medrec reads it, with the views medrec
+// adults are viewers: one sees everything, one keeps the private rules) or
+// test/fixtures/wearables (a household of its own whose child has a watch's
+// data, from medrec's invented googlehealth stream) as medrec reads it, with the views medrec
 // wrote for it when `views`. All are of the household in test/fixtures/words. `child` is
 // test/fixtures/questionnaires in a child's chart, born as in medrec's own tests,
 // and `schedule` test/fixtures/vaccines of a person born as in medrec's own test
@@ -24,10 +26,10 @@ import { join } from 'node:path';
 const FIXTURES = join(import.meta.dirname, '../test/fixtures');
 const HOUSEHOLD = join(FIXTURES, 'words/household.json');
 
-export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule', 'invoices', 'messages', 'payments', 'refills', 'history', 'viewers'];
+export const OWN = ['words', 'errors', 'given', 'questionnaires', 'child', 'parts', 'vaccines', 'fills', 'papers', 'schedule', 'invoices', 'messages', 'payments', 'refills', 'history', 'viewers', 'wearables'];
 export const TABLED = ['vaccines', 'schedule'];
 /** The folders of a household of their own, each person's files in their own folder. */
-const HOUSEHOLDS = ['history', 'viewers'];
+const HOUSEHOLDS = ['history', 'viewers', 'wearables'];
 
 /** The fixtures a folder's files are, and when its people were born. */
 const BORN = { child: ['questionnaires', '2015-02-03'], schedule: ['vaccines', '2020-02-02'] };
