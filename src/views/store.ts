@@ -10,7 +10,7 @@
 
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
-import { CHANGES_INDEX_SCHEMA, CHANGES_SCHEMA, historyNotPrepared, historyTooLong, type History } from '../records/history';
+import { CHANGES_INDEX_SCHEMA, CHANGES_SCHEMA, countsNothing, historyNotPrepared, historyTooLong, type History } from '../records/history';
 import { MEDICINES_SCHEMA, type MedicinesView } from '../records/medicines';
 import { ToolError } from '../mcp/errors';
 import { MEDREC_CONTRACT } from '../version';
@@ -21,7 +21,7 @@ import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Pe
 import { isObject, parseExact } from '../records/numbers';
 import { OpenText, nameOf, notShown, shownClaim, type Parts, type SearchParts } from '../records/parts';
 import { atBase, sourcesOf } from '../records/sources';
-import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Bills, type Candidate, type SourceBillRow, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
+import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Bills, type Candidate, type CardRow, type SourceBillRow, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
 import type { PaperFields } from '../records/fields';
 import type { Privacy } from '../records/private';
 import { SCHEDULE_SCHEMA, SCHEDULE_SINCE, type NoSchedule, type ScheduleView } from '../records/schedule';
@@ -184,12 +184,13 @@ const DEPENDS = {
 } as const satisfies Record<string, readonly (keyof typeof MADE_FROM)[]>;
 
 /** private.json as a reader needs it (medrec-private/v1). */
-export type PrivateView = { marks_unreadable?: boolean; labels_unreadable?: boolean; unreported_studies?: unknown; parts?: Json; clear_events?: Json } & Partial<Record<'records' | 'documents' | 'events' | 'studies', Record<string, { area?: unknown; heading?: unknown }>>>;
+export type PrivateView = { marks_unreadable?: boolean; labels_unreadable?: boolean; unreported_studies?: unknown; unjudged_cards?: unknown; parts?: Json; clear_events?: Json } & Partial<Record<'records' | 'documents' | 'events' | 'studies' | 'cards', Record<string, { area?: unknown; heading?: unknown }>>>;
 
 /** The private items private.json gives, each by id with its area; all of the person's held back when their marks, or what their provider labels make private, did not read. */
 export function privacyOf(view: PrivateView): Privacy {
   const areas = new Map<string, string>();
-  for (const kind of ['records', 'documents', 'events', 'studies'] as const) {
+  // Card charges (medrec 0.9.20 and later) by their `c_` id, as any private item.
+  for (const kind of ['records', 'documents', 'events', 'studies', 'cards'] as const) {
     for (const [id, w] of Object.entries(view[kind] ?? {})) if (typeof w?.area === 'string') areas.set(id, w.area);
   }
   const parts = new Map(isObject(view.parts) ? Object.entries(view.parts).flatMap(([id, v]) => (isObject(v) ? [[id, v] as const] : [])) : []);
@@ -204,11 +205,13 @@ export function privacyOf(view: PrivateView): Privacy {
     // medrec 0.9.4 and earlier say of no document or study that a private record or report makes it private.
     return { areas, unknown: { why: 'not-prepared', detail: 'the views medrec wrote for them do not cover linked documents and imaging studies' } };
   }
-  return { ...known, unjudged: new Set(unreported) };
+  // Card charges near no visit, or fitting another person's too, are held back as an unjudged study is (medrec 0.9.20 and later).
+  const cards = Array.isArray(view.unjudged_cards) ? view.unjudged_cards.filter((x): x is string => typeof x === 'string') : [];
+  return { ...known, unjudged: new Set([...unreported, ...cards]) };
 }
 
 /** bills.json as a reader needs it (medrec-bills/v1). */
-export type BillsView = { bills?: Record<string, { settled?: unknown; left?: unknown; conflict?: { event?: unknown } | null; record?: unknown; date?: unknown; organization?: unknown; title?: unknown; currency?: unknown; status?: unknown; amount_due?: unknown; papers?: Json }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
+export type BillsView = { cards?: unknown; bills?: Record<string, { settled?: unknown; left?: unknown; conflict?: { event?: unknown } | null; record?: unknown; date?: unknown; organization?: unknown; title?: unknown; currency?: unknown; status?: unknown; amount_due?: unknown; papers?: Json }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
 
 /** What bills.json gives of a person's bills, by document id. */
 export function billsOf(view: BillsView): Bills {
@@ -230,6 +233,18 @@ export function billsOf(view: BillsView): Bills {
         if (v !== undefined) row[k] = v;
       }
       if (Object.hasOwn(b, 'papers')) row.papers = b.papers;
+      return [row];
+    }),
+    cards: (Array.isArray(view.cards) ? view.cards : []).flatMap((c): CardRow[] => {
+      if (!isObject(c) || typeof c.card !== 'string') return [];
+      const text = (v: Json | undefined) => (typeof v === 'string' ? v : undefined);
+      const row: CardRow = { card: c.card, otherPerson: c.other_person === true, conflict: c.conflict === true };
+      for (const [k, v] of [['provider', c.provider], ['on', c.on], ['amount', c.amount], ['currency', c.currency], ['sameAs', c.same_as]] as const) {
+        const t = text(v);
+        if (t !== undefined) row[k] = t;
+      }
+      const a = Array.isArray(c.applied) ? c.applied[0] : undefined;
+      if (isObject(a)) row.paid = { ...(typeof a.event === 'string' ? { event: a.event } : {}), pending: a.pending === true, claim: a.equals === 'claim' };
       return [row];
     }),
   };
@@ -405,9 +420,9 @@ export class ViewsStore implements Store {
   }
 
   async privacy(h: Household, p: Person): Promise<Privacy> {
-    // As medrec 0.9.9 and later, and 0.9.5 to 0.9.8, write it for a person with nothing private and no study without a report.
+    // As medrec 0.9.20 and later, 0.9.9 to 0.9.19, and 0.9.5 to 0.9.8, write it for a person with nothing private and no study without a report.
     const none = { schema: PRIVATE_SCHEMA, person: p.id, records: {}, documents: {}, events: {}, studies: {} };
-    const got = await this.derived<PrivateView>(h, p, 'private.json', PRIVATE_SCHEMA, [JSON.stringify({ ...none, parts: {} }), JSON.stringify(none)]);
+    const got = await this.derived<PrivateView>(h, p, 'private.json', PRIVATE_SCHEMA, [JSON.stringify({ ...none, cards: {}, parts: {} }), JSON.stringify({ ...none, parts: {} }), JSON.stringify(none)]);
     const known: Privacy = 'not' in got ? { areas: new Map(), unknown: { why: 'not-prepared', detail: got.not } } : privacyOf(got.view);
     if (known.unknown?.why !== 'not-prepared') return known;
     // An earlier medrec's pass names no provider-state.json, so once that file is gone too, it would end this warning with the labels unjudged.
@@ -460,13 +475,14 @@ export class ViewsStore implements Store {
     return 'not' in got ? null : billsOf(got.view);
   }
 
-  async changes(h: Household, p: Person, { from, to }: { from?: string; to?: string } = {}): Promise<History> {
+  async changes(h: Household, p: Person, { from, to, open = false }: { from?: string; to?: string; open?: boolean } = {}): Promise<History> {
     const found = await this.findDerived(h, p, 'changes.json');
     if ('not' in found) throw historyNotPrepared(p, found.not);
     const got = await this.readDerived<{ months?: Json; unreadable?: Json }>(p, found.v, 'changes.json', CHANGES_INDEX_SCHEMA);
     if ('not' in got) throw historyNotPrepared(p, got.not);
     if (got.view.unreadable === true) return { unreadable: true };
-    const months = (Array.isArray(got.view.months) ? got.view.months : []).flatMap((m) => (isObject(m) && typeof m.month === 'string' && /^\d{4}-\d{2}$/.test(m.month) ? [m.month] : []));
+    // A month whose `open` counts nothing changed only what is private: an answer about the whole household reads none of it, so it costs nothing (medrec 0.9.20).
+    const months = (Array.isArray(got.view.months) ? got.view.months : []).flatMap((m) => (isObject(m) && typeof m.month === 'string' && /^\d{4}-\d{2}$/.test(m.month) && !(open && countsNothing(m.open)) ? [m.month] : []));
     const reader = new PersonReader(this.folder, p, found.v);
     const entries: JsonObject[] = [];
     for (const month of months.filter((m) => (from === undefined || m >= from) && (to === undefined || m <= to))) {

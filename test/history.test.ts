@@ -47,8 +47,8 @@ describe('kind changes', () => {
   it('gives the household what is open, one line of what is private that counts nothing, and whose history does not read', async () => {
     const got = (await ask({ kind: 'changes' })).structuredContent as unknown as Answer;
     expect(got.items.every((i) => Object.keys(i.fields).join() === 'by,open')).toBe(true);
-    expect(got.warnings!.map((w) => w.code)).toEqual(['private-per-person', 'history-unreadable']);
-    expect(got.warnings![0]!.message).toBe("Private items show only in their person's own answers.");
+    expect(got.warnings!.map((w) => w.code)).toEqual(['history-unreadable', 'private-per-person']);
+    expect(got.warnings!.at(-1)!.message).toBe("Private items show only in their person's own answers.");
     expect(got.warnings!.find((w) => w.code === 'history-unreadable')!.message).toContain('Alex Example');
   });
 
@@ -61,7 +61,7 @@ describe('kind changes', () => {
   it('says the same of what is private when nothing is held back', async () => {
     const got = (await ask({ kind: 'changes', since: '2000-01-01', until: '2000-12-31' })).structuredContent as unknown as Answer;
     expect(got.items).toEqual([]);
-    expect(got.warnings!.map((w) => w.code)).toEqual(['private-per-person', 'history-unreadable']);
+    expect(got.warnings!.map((w) => w.code)).toEqual(['history-unreadable', 'private-per-person']);
   });
 
   it('refuses active', async () => {
@@ -90,8 +90,8 @@ describe('kind changes', () => {
   });
 });
 
-/** The views of test/fixtures/history with Robin's one month as each of `months`, and Alex's history readable and empty. */
-function longHistory(at: string, months: string[]): string {
+/** The views of test/fixtures/history with Robin's one month as each of `months`, and Alex's history readable and empty. In the index, a month of `closed` changed only what is private: its `open` counts nothing and it has no `at`, as medrec 0.9.20 writes it. */
+function longHistory(at: string, months: string[], closed: readonly string[] = []): string {
   const root = ownFolder('history', at, { views: true });
   const index = JSON.parse(readFileSync(join(root, VIEWS_INDEX), 'utf8')) as ViewsIndex;
   const md5 = (b: string) => createHash('md5').update(b).digest('hex');
@@ -100,7 +100,7 @@ function longHistory(at: string, months: string[]): string {
     const was = JSON.parse(readFileSync(name('changes.json'), 'utf8')) as { months: { month: string }[]; unreadable?: boolean };
     const one = was.months[0];
     const body = one === undefined ? undefined : readFileSync(name(`changes-${one.month}.json`), 'utf8');
-    const idx = JSON.stringify({ schema: 'medrec-changes-index/v1', person: pid, months: body === undefined ? [] : months.map((month) => ({ ...one, month })) });
+    const idx = JSON.stringify({ schema: 'medrec-changes-index/v1', person: pid, months: body === undefined ? [] : months.map((month) => (closed.includes(month) ? { month, open: {} } : { ...one, month })) });
     v.files['changes.json'] = md5(idx);
     writeFileSync(join(root, personDir(pid) + storedName('changes.json', md5(idx))), idx);
     if (body === undefined) continue;
@@ -133,6 +133,20 @@ describe('a long history', () => {
     const store = new ViewsStore(new Folder(source, new ParsedCache(), root));
     await ask({ kind: 'changes', person: 'Robin', since: '2025-03-01', until: '2025-04-30' }, store);
     expect([...new Set(source.readPaths.filter((x) => /changes-\d{4}-\d{2}/.test(x)).map((x) => x.match(/changes-(\d{4}-\d{2})/)![1]))].sort()).toEqual(['2025-03', '2025-04']);
+  });
+
+  it('reads, for the whole household, no month in which only what is private changed, so such months cost no request', async () => {
+    const closed = months.filter((_, i) => i % 3 !== 0);
+    const root = longHistory(join(scratch, 'closed'), months, closed);
+    const source = new LocalSource(root);
+    const store = new ViewsStore(new Folder(source, new ParsedCache(), root));
+    const read = () => [...new Set(source.readPaths.flatMap((x) => x.match(/changes-(\d{4}-\d{2})/)?.[1] ?? []))].sort();
+    const household = await ask({ kind: 'changes' }, store);
+    expect(household.isError).toBeFalsy();
+    expect(read()).toEqual(months.filter((m) => !closed.includes(m)).sort());
+    // An answer about the person reads every month.
+    await ask({ kind: 'changes', person: 'Robin' }, store);
+    expect(read()).toEqual([...months].sort());
   });
 
   it('asks for a person or fewer months when its months are more than the call may read', async () => {

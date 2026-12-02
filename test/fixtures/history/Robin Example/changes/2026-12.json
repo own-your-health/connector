@@ -1,0 +1,149 @@
+{
+  "schema": "medrec-changes/v1",
+  "person": "p_erwiz6jgfxltanwdthjq",
+  "month": "2026-12",
+  "entries": [
+    {
+      "id": "g_y3jlsyej54hjbs2i5tgq",
+      "at": "2026-12-02T13:57:32Z",
+      "medrec": "0.9.20",
+      "by": {
+        "kind": "import",
+        "cli": "fakeprov",
+        "cli_version": "0.0.1",
+        "source": "s_owidaikbdswkywfiru6v",
+        "import": "i_hntnmduoxdwkbuqpl2pm"
+      },
+      "records": {
+        "changed": [
+          {
+            "id": "r_bzww5rtfki6jzs6qe5pl",
+            "fields": [
+              "fields.interpretation"
+            ],
+            "why": "new_version"
+          },
+          {
+            "id": "r_ilrlvylxe4h42sru53qj",
+            "fields": [
+              "status",
+              "words"
+            ],
+            "why": "new_version"
+          }
+        ]
+      },
+      "derived": [
+        {
+          "what": "no_longer_current",
+          "id": "r_ilrlvylxe4h42sru53qj",
+          "why": "status_resolved"
+        },
+        {
+          "what": "result_flagged",
+          "id": "r_bzww5rtfki6jzs6qe5pl",
+          "flag": "high"
+        }
+      ],
+      "counts": {
+        "changed": {
+          "condition": 1,
+          "result": 1
+        },
+        "derived": {
+          "no_longer_current": {
+            "condition": 1
+          },
+          "result_flagged": {
+            "result": 1
+          }
+        }
+      },
+      "kinds": {
+        "r_bzww5rtfki6jzs6qe5pl": "result",
+        "r_ilrlvylxe4h42sru53qj": "condition"
+      },
+      "base": "w_7xhnhn4yhyh4wdcrgvqr"
+    },
+    {
+      "id": "g_m4r6sbmukeke3xuoouqo",
+      "at": "2026-12-02T13:57:26Z",
+      "medrec": "0.9.20",
+      "by": {
+        "kind": "import",
+        "cli": "fakeprov",
+        "cli_version": "0.0.1",
+        "source": "s_owidaikbdswkywfiru6v",
+        "import": "i_nmqczt5k56xbdzxaz7gz"
+      },
+      "records": {
+        "added": [
+          "r_467fq7o23nstjphh6gzp",
+          "r_67srxm3pxds5nh5rwmtn",
+          "r_bzww5rtfki6jzs6qe5pl",
+          "r_go6vj2kp4fv7jnmgn7dw",
+          "r_ilrlvylxe4h42sru53qj",
+          "r_jg3qrb4q5vf4b4v5stph",
+          "r_qtktiphaovp3glluh7mt",
+          "r_x7ibohvgz3ozjadayojd",
+          "r_zuwa3oqrpkuk4ebcsqay"
+        ]
+      },
+      "documents": {
+        "added": [
+          "d_rk4uns23fxtlxp7zl4zu",
+          "d_woyhp3fgjber2xvcby2o"
+        ]
+      },
+      "derived": [
+        {
+          "what": "now_current",
+          "id": "r_ilrlvylxe4h42sru53qj"
+        },
+        {
+          "what": "now_current",
+          "id": "r_467fq7o23nstjphh6gzp"
+        },
+        {
+          "what": "now_current",
+          "id": "r_x7ibohvgz3ozjadayojd"
+        }
+      ],
+      "counts": {
+        "added": {
+          "allergy": 1,
+          "claim": 1,
+          "condition": 1,
+          "coverage": 1,
+          "document": 2,
+          "encounter": 1,
+          "immunization": 1,
+          "medication": 1,
+          "report": 1,
+          "result": 1
+        },
+        "derived": {
+          "now_current": {
+            "allergy": 1,
+            "condition": 1,
+            "medication": 1
+          }
+        }
+      },
+      "kinds": {
+        "d_rk4uns23fxtlxp7zl4zu": "document",
+        "d_woyhp3fgjber2xvcby2o": "document",
+        "r_467fq7o23nstjphh6gzp": "allergy",
+        "r_67srxm3pxds5nh5rwmtn": "coverage",
+        "r_bzww5rtfki6jzs6qe5pl": "result",
+        "r_go6vj2kp4fv7jnmgn7dw": "report",
+        "r_ilrlvylxe4h42sru53qj": "condition",
+        "r_jg3qrb4q5vf4b4v5stph": "claim",
+        "r_qtktiphaovp3glluh7mt": "encounter",
+        "r_x7ibohvgz3ozjadayojd": "medication",
+        "r_zuwa3oqrpkuk4ebcsqay": "immunization"
+      },
+      "base": "w_42rb2g7dopadorj6c7gx"
+    }
+  ]
+}

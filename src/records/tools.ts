@@ -14,7 +14,7 @@ import { HEADING, heads } from './panels';
 import { withoutPapers } from './papers';
 import { STANDING_KINDS, differ, paperNote, type Line as StandingLine, type Standings } from './standing';
 import { each, mapped, standingRows, type ListRows } from './standing-rows';
-import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
+import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type CardRow, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
 import { addCounts, countsNothing, entryFields, historyUnreadable, said as historySaid, title as historyTitle } from './history';
@@ -956,7 +956,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
     const unread: string[] = [];
     for (const p of chosen) {
       // Only the months the range touches are read.
-      const got = await left.of(p, () => ctx.store.changes(h, p, { from: r.since?.slice(0, 7), to: r.until?.slice(0, 7) }), null);
+      const got = await left.of(p, () => ctx.store.changes(h, p, { from: r.since?.slice(0, 7), to: r.until?.slice(0, 7), open: household }), null);
       if (got === null) continue;
       if ('unreadable' in got) {
         if (!household) throw historyUnreadable(p);
@@ -981,7 +981,8 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         rows.push({ p, it: { kind: 'change', person: p.name, date: day, title: `Data update: ${t}`, detail: historySaid(counts), id: typeof e.id === 'string' ? e.id : '', fields } });
       }
     }
-    if (unread.length > 0) extra.push({ code: 'history-unreadable', message: `the history of ${unread.join(', ')} does not read and is left out: \`medrec changes\` names the file` });
+    // Before the private line, as medrec 0.9.20 gives it.
+    if (unread.length > 0) said.push({ code: 'history-unreadable', message: `the history of ${unread.join(', ')} does not read and is left out: \`medrec changes\` names the file` });
   } else if (kind === 'notes') {
     const notes: { p: Person; note: Note }[] = [];
     for (const p of chosen) for (const n of await ctx.store.notes(h, p)) if (holdsRange(r, n.date)) notes.push({ p, note: n });
@@ -1045,6 +1046,15 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         const it: Item = { kind: 'bill', person: p.name, date: b.date, title: clip(title, CLIP), detail, not_shown: notShown(gate.part(p, b.id)), source: b.organization, id: b.id, amount_due: b.amount_due === undefined ? undefined : `${b.amount_due} ${currency}`, doc_type: 'bill' };
         rows.push({ p, it: papers === undefined ? it : { ...it, fields: papers } });
       }
+      // Card charges the household read (medrec 0.9.20 and later): what paid a visit, where and when, never the card's digits.
+      for (const c of of?.cards ?? []) {
+        if ((docType !== undefined && docType !== 'payment') || !holdsRange(r, c.on)) continue;
+        const currency = c.currency ?? 'USD';
+        const title = `Card charge ${c.amount ?? ''} ${currency}`;
+        // Asked for by where as well.
+        if (!named(title) && !(c.provider !== undefined && named(c.provider))) continue;
+        rows.push({ p, it: { kind: 'payment', person: p.name, date: c.on, title, detail: `card charge, ${cardPaid(c, (event) => !household || !gate.heldBack(p, event))}`, source: c.provider, id: c.card, doc_type: 'payment' } });
+      }
     }
   }
   rows.sort((x, y) => (x.group ?? 0) - (y.group ?? 0) || cmpOptS(y.it.date, x.it.date) || cmpS(x.it.title as string, y.it.title as string));
@@ -1053,7 +1063,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const gaps = await addLabels(ctx, h, gate, household, page, items, (i) => {
     const { p, it } = kept[i]!;
     // A source's bill prints who billed it, as a paper does.
-    return { p, printed: it.kind === 'document' || it.kind === 'bill' ? printedOfDocument(it.source as string | undefined) : [] };
+    return { p, printed: it.kind === 'document' || it.kind === 'bill' || it.kind === 'payment' ? printedOfDocument(it.source as string | undefined) : [] };
   });
   return gatedPage(page, gate, chosen, left, household, items, hint, { notes: [...said, ...aside], extra, gaps, bills: kind === 'bills' });
 }
@@ -1590,4 +1600,16 @@ export function marked(cs: string[], first: number): string {
     } else out += c;
   }
   return out;
+}
+
+/** What a card charge paid, in medrec 0.9.20's words. The event it paid is named only where `shown` says the answer may name it. */
+export function cardPaid(c: CardRow, shown: (event: string) => boolean): string {
+  if (c.sameAs !== undefined) return "the same as the source's payment";
+  if (c.otherPerson) return "also fits another person's visits, so it pays none";
+  if (c.conflict) return 'fits more than one visit or claim, so it pays none';
+  if (c.paid === undefined) return 'paid no visit';
+  const event = c.paid.event ?? '';
+  const at = shown(event) ? ` (${event})` : '';
+  if (c.paid.pending) return `payment pending at a visit${at}`;
+  return c.paid.claim ? `paid one claim of a visit${at}` : `paid a visit${at}`;
 }

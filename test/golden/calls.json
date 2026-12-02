@@ -6362,6 +6362,58 @@
       "folder": "payments",
       "name": "medrec_records",
       "arguments": {
+        "kind": "bills",
+        "name": "Card charge"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "name": "Card charge",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "name": "Card charge 10.00 USD"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "doc_type": "payment"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "doc_type": "payment",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "doc_type": "bill",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "payments",
+      "name": "medrec_records",
+      "arguments": {
         "kind": "documents",
         "person": "Robin"
       }

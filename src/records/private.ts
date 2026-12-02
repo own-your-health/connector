@@ -56,8 +56,8 @@ const GENERIC = new Set([
   'little', 'often', 'days', 'with', 'without', 'type', 'the', 'and', 'for', 'from',
 ]);
 
-/** The ids private.json can name: records, documents, events and studies. */
-const HELD = /^[rdem]_/;
+/** The ids private.json can name: records, documents, events, studies and (medrec 0.9.20 and later) card charges. */
+const HELD = /^[rdemc]_/;
 
 const words = (s: string) => fold(s).split(/[^\p{Alphabetic}\p{N}]+/u).filter((w) => w !== '');
 
@@ -167,7 +167,8 @@ export class Gate {
    * (`members`), and counted once. `wrong` is why else one is left out.
    */
   keep(p: Person, id: string, named: () => boolean, members: readonly string[] = [], wrong: Why | undefined = this.inError(p, id) ? 'error' : undefined): boolean {
-    const held = this.household && (this.heldBack(p, id) || members.some((m) => this.heldBack(p, m))) && !named();
+    // A card charge is never opened by a name: every one has the same title (medrec 0.9.20).
+    const held = this.household && (this.heldBack(p, id) || members.some((m) => this.heldBack(p, m))) && (id.startsWith('c_') || !named());
     const why = held ? 'private' : wrong;
     if (why) this.skipped(why);
     else this.kept();

@@ -118,6 +118,25 @@ export interface Bills {
   kept(paper: string): number;
   /** A source's own bills (rows with `record`, medrec 0.9.15 and later), in bills.json's order. */
   sources: readonly SourceBillRow[];
+  /** The card charges kept as evidence of what was paid (bills.json `cards`, medrec 0.9.20 and later), in its order. */
+  cards: readonly CardRow[];
+}
+
+/** A card charge as bills.json has it: what the answers show of it. The card's digits are not kept here. */
+export interface CardRow {
+  /** Its `c_` id. */
+  card: string;
+  /** The shop. */
+  provider?: string;
+  on?: string;
+  amount?: string;
+  currency?: string;
+  /** The source's payment it is the same as. */
+  sameAs?: string;
+  otherPerson: boolean;
+  conflict: boolean;
+  /** What it paid, the first of `applied`: the event, whether pending, and whether it equals one claim and not the visit's share. */
+  paid?: { event?: string; pending: boolean; claim: boolean };
 }
 
 /** A source's bill as bills.json has it (a row with `record`): what the answers show of it, each as given. */
@@ -214,7 +233,8 @@ export interface Store {
    * when given; throws when medrec has not prepared it or their records
    * changed since, and when its months are more than the call may read.
    */
-  changes(h: Household, p: Person, months?: { from?: string; to?: string }): Promise<History>;
+  /** `open`: only months something open changed in (an answer about the whole household; medrec 0.9.20 and later). */
+  changes(h: Household, p: Person, months?: { from?: string; to?: string; open?: boolean }): Promise<History>;
   /** The plain names of the person's condition codes (code-names.json, medrec 0.9.4 and later); none when missing or stale. */
   codeNames(h: Household, p: Person): Promise<CodeNames>;
   /** Who the providers the person's items print are (providers.json, medrec 0.9.7 and later), to read; null when missing or stale. */

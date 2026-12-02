@@ -63,7 +63,8 @@ describe("medrec's answers", () => {
     expect(visits(whole)).toHaveLength(1);
     expect(visits(whole)[0]!.same_visit).toBeUndefined();
     expect(whole.fields!.differences).toBeUndefined();
-    expect(whole.fields!.private_members).toBe(2);
+    // medrec 0.9.20 says nothing of how many members it left out.
+    expect(whole.fields!.private_members).toBeUndefined();
   });
 });
 

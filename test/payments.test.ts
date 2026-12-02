@@ -13,10 +13,11 @@ import { ParsedCache } from '../src/records/folder';
 import type { DocumentEntry, RecordEntry } from '../src/records/model';
 import { parseExact } from '../src/records/numbers';
 import { RawStore, type Store } from '../src/records/store';
-import { callTool } from '../src/records/tools';
+import { callTool, cardPaid } from '../src/records/tools';
+import { Gate } from '../src/records/private';
 import { bills, recordDetail, sourceBills } from '../src/records/views';
 import { writeViewsAt } from '../src/views/local';
-import { ViewsStore, billsOf } from '../src/views/store';
+import { ViewsStore, billsOf, privacyOf } from '../src/views/store';
 import { folderAt } from './support';
 
 interface Result {
@@ -45,7 +46,7 @@ const billSection = (args: Record<string, unknown>) => ((answer('payments', 'med
 
 describe("medrec's answers", () => {
   it("list a source's bills by their records, with what is left and their statements", () => {
-    const rows = items({ kind: 'bills', person: 'Robin' }).map((i) => [i.kind, i.detail, i.amount_due, i.fields?.papers]);
+    const rows = items({ kind: 'bills', person: 'Robin' }).filter((i) => i.kind === 'bill').map((i) => [i.kind, i.detail, i.amount_due, i.fields?.papers]);
     expect(rows).toEqual([
       ['bill', 'bill, 45.00 USD left', '45.00 USD', undefined],
       ['bill', 'bill, cancelled', '25.00 USD', undefined],
@@ -72,7 +73,7 @@ describe("medrec's answers", () => {
     expect((person.fields!.members as Member[]).find((m) => m.record === bill.id)).toMatchObject({ role: 'bill' });
     const whole = event({ kind: 'events', response_format: 'detailed' });
     expect(roles(whole).filter((r) => r === 'payment')).toEqual(['payment']);
-    expect(whole.fields!.private_members).toBe(1);
+    expect(whole.fields!.private_members).toBeUndefined();
     const held = items({ kind: 'timeline', person: 'Robin' }).find((i) => i.kind === 'payment' && i.private !== undefined)!;
     expect((whole.fields!.members as Member[]).map((m) => m.record)).not.toContain(held.id);
   });
@@ -115,7 +116,8 @@ describe('the bills and payments', () => {
     it(`are listed as bills from ${from}, without medrec's bills.json, by their records`, async () => {
       const args = { kind: 'bills', person: 'Robin' };
       const got = (await callTool('medrec_records', args, { store: store(), today: golden.as_of }))!.structuredContent as { items: Item[]; warnings?: { code: string }[] };
-      const want = open(items(args));
+      // Without bills.json there are no card charges (medrec 0.9.20), which only it lists.
+      const want = open(items(args)).filter((i) => i.kind !== 'payment');
       // The views' records name no statements, so there the statement is listed too, as a paper.
       if (from === 'the files') expect(got.items).toEqual(want);
       else expect(got.items.filter((i) => i.kind === 'bill')).toEqual(want.map(({ fields: _, ...i }) => i));
@@ -160,5 +162,55 @@ describe('the pieces', () => {
   it("read a source's bill rows from bills.json, and only those with record", () => {
     const got = billsOf({ bills: { d_x: { settled: false }, r_x: { record: 'r_x', title: 'Example Health', date: '2025-03-01', currency: 'USD', status: 'issued', amount_due: '5.00', left: '5.00', settled: false, papers: ['d_y'] } } });
     expect(got.sources).toEqual([{ id: 'r_x', settled: false, date: '2025-03-01', title: 'Example Health', currency: 'USD', status: 'issued', left: '5.00', amount_due: '5.00', papers: ['d_y'] }]);
+  });
+});
+
+describe('card charges (medrec 0.9.20)', () => {
+  const card = { card: 'c_example', otherPerson: false, conflict: false };
+  const shown = () => true;
+
+  it('say what they paid in medrec\'s words, naming the visit only where the answer may', () => {
+    expect(cardPaid({ ...card, sameAs: 'r_x' }, shown)).toBe("the same as the source's payment");
+    expect(cardPaid({ ...card, otherPerson: true, conflict: true }, shown)).toBe("also fits another person's visits, so it pays none");
+    expect(cardPaid({ ...card, conflict: true }, shown)).toBe('fits more than one visit or claim, so it pays none');
+    expect(cardPaid(card, shown)).toBe('paid no visit');
+    expect(cardPaid({ ...card, paid: { event: 'e_x', pending: false, claim: false } }, shown)).toBe('paid a visit (e_x)');
+    expect(cardPaid({ ...card, paid: { event: 'e_x', pending: false, claim: true } }, shown)).toBe('paid one claim of a visit (e_x)');
+    expect(cardPaid({ ...card, paid: { event: 'e_x', pending: true, claim: false } }, () => false)).toBe('payment pending at a visit');
+  });
+
+  it('are read from bills.json without the card\'s digits', () => {
+    const { cards } = billsOf({
+      cards: [
+        { card: 'c_one', provider: 'Example Health', on: '2026-03-06', amount: '25.00', currency: 'USD', evidence: { card_last4: '0000' }, events: ['e_x'], applied: [{ event: 'e_x', claims: ['r_x'], amount: '25.00', by: 'card', equals: 'claim', pending: true }] },
+        { card: 'c_two', other_person: true, conflict: true, events: [] },
+        { provider: 'no id' },
+      ],
+    });
+    expect(cards).toEqual([
+      { card: 'c_one', provider: 'Example Health', on: '2026-03-06', amount: '25.00', currency: 'USD', otherPerson: false, conflict: false, paid: { event: 'e_x', pending: true, claim: true } },
+      { card: 'c_two', otherPerson: true, conflict: true },
+    ]);
+    expect(JSON.stringify(cards)).not.toContain('0000');
+  });
+
+  it('are private by private.json, and held back unjudged, and never opened by a name in an answer about the whole household', () => {
+    const privacy = privacyOf({ records: {}, documents: {}, events: {}, studies: {}, unreported_studies: [], cards: { c_private: { area: 'household' } }, unjudged_cards: ['c_unjudged'] });
+    expect(privacy.areas.get('c_private')).toBe('household');
+    expect(privacy.unjudged?.has('c_unjudged')).toBe(true);
+    const p = { id: 'p_one', name: 'Robin Example', folder: 'Robin Example' } as Parameters<Gate['keep']>[0];
+    const gate = new Gate(true, new Map([[p.id, privacy]]));
+    expect(gate.keep(p, 'c_private', () => true)).toBe(false);
+    expect(gate.keep(p, 'c_unjudged', () => true)).toBe(false);
+    expect(gate.keep(p, 'c_open', () => false)).toBe(true);
+    // A record a name opens, as before.
+    const named = new Gate(true, new Map([[p.id, privacyOf({ records: { r_x: { area: 'mental_health' } }, documents: {}, events: {}, studies: {}, unreported_studies: [] })]]));
+    expect(named.keep(p, 'r_x', () => true)).toBe(true);
+  });
+
+  it('are all held back from an answer about the whole household when the person\'s marks do not read', () => {
+    const p = { id: 'p_one', name: 'Robin Example', folder: 'Robin Example' } as Parameters<Gate['keep']>[0];
+    const gate = new Gate(true, new Map([[p.id, privacyOf({ marks_unreadable: true })]]));
+    expect(gate.keep(p, 'c_any', () => false)).toBe(false);
   });
 });
