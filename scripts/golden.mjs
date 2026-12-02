@@ -82,9 +82,9 @@ function codeNames(folder, from) {
 const version = medrec('-V').trim().split(' ').pop();
 const today = new Date().toISOString().slice(0, 10);
 
-/** One `medrec mcp` per folder, spoken to over stdio, one request at a time. */
-function server(profile) {
-  const child = spawn('medrec', ['--profile', profile, 'mcp'], { env: envOf(profile), stdio: ['pipe', 'pipe', 'inherit'] });
+/** One `medrec mcp` per folder and viewer (`--viewer`), spoken to over stdio, one request at a time. */
+function server(profile, viewer) {
+  const child = spawn('medrec', ['--profile', profile, 'mcp', ...(viewer === undefined ? [] : ['--viewer', viewer])], { env: envOf(profile), stdio: ['pipe', 'pipe', 'inherit'] });
   const lines = createInterface({ input: child.stdout });
   const waiting = [];
   // Numbers as medrec prints them: JSON.parse would write its 4.0 as 4.
@@ -100,15 +100,25 @@ function server(profile) {
 
 const servers = {};
 const init = {};
-for (const name of Object.keys(folders)) {
-  const s = server(name);
-  init[name] = await s.request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'golden', version: '1' } });
+const start = async (name, viewer) => {
+  const s = server(name, viewer);
+  const answer = await s.request('initialize', { protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'golden', version: '1' } });
   s.notify('notifications/initialized');
+  return { s, answer };
+};
+for (const name of Object.keys(folders)) {
+  const { s, answer } = await start(name);
+  init[name] = answer;
   servers[name] = s;
 }
 const tools = await servers.demo.request('tools/list', {});
 
 const { calls } = JSON.parse(readFileSync(join(ROOT, 'test/golden/calls.json'), 'utf8'));
+// A call with a viewer is answered as that person.
+for (const c of calls) {
+  const key = `${c.folder}/${c.viewer}`;
+  if (c.viewer !== undefined && !servers[key]) servers[key] = (await start(c.folder, c.viewer)).s;
+}
 const byLabel = {};
 const results = [];
 for (const c of calls) {
@@ -116,10 +126,10 @@ for (const c of calls) {
   const args = plain ? { ...c.arguments } : c.arguments;
   if (c.cursor_from) args.cursor = byLabel[c.cursor_from].result.structuredContent.next_cursor;
   if (c.id_from) args.id = byLabel[c.id_from.label].result.structuredContent.items[c.id_from.item].id;
-  const answer = await servers[c.folder].request('tools/call', { name: c.name, ...(args === undefined ? {} : { arguments: args }) });
+  const answer = await servers[c.viewer === undefined ? c.folder : `${c.folder}/${c.viewer}`].request('tools/call', { name: c.name, ...(args === undefined ? {} : { arguments: args }) });
   delete answer.id;
   if (c.label) byLabel[c.label] = answer;
-  results.push({ folder: c.folder, name: c.name, ...(args === undefined ? {} : { arguments: args }), answer });
+  results.push({ folder: c.folder, ...(c.viewer === undefined ? {} : { viewer: c.viewer }), name: c.name, ...(args === undefined ? {} : { arguments: args }), answer });
 }
 for (const s of Object.values(servers)) s.child.stdin.end();
 

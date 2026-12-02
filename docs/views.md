@@ -123,15 +123,17 @@ statement and `conflict` of a bill (`documents.json`, `bills.json` and
 `bills.json`, keyed by record id; from 0.9.18, `medicines.json`, whose private
 fills a reader leaves out one by one; from 0.9.19, the history of data updates,
 whose entries name private ids; from 0.9.20, card charges in `bills.json`,
-private by `private.json` `cards` and `unjudged_cards`. medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.20's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+private by `private.json` `cards` and `unjudged_cards`; from 0.9.21, `viewers` in
+`views.json` (Who sees everything, below). medrec 0.9.12 added none, and named
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15. This connector follows 0.9.21's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
 `reader` 0.9.15 (`VIEWS_READER`): the oldest contract whose content it writes.
-It writes no `medicines.json`, no history and no card charges, so its views
-name none of 0.9.18, 0.9.19 and 0.9.20, and a connector of 0.9.15's contract
-or later still reads them.
+It writes no `medicines.json`, no history, no card charges and no `viewers`,
+so its views name none of 0.9.18 to 0.9.21, and a connector of 0.9.15's
+contract or later still reads them. Without `viewers`, every account gets the
+private rules.
 Views it wrote before 0.9.11's contract have `medrec: "connector"` and no
 `reader`, and every tool asks for one more run of it. `vaccine_tables`, per
 person (medrec 0.9.11), says which of CDC's tables made the person's vaccines
@@ -531,6 +533,23 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   household of `medrec_records` and `medrec_search` warns `private-per-person`, "Private items show only in their
   person's own answers.", once, whether or not it held anything back. It never
   says how many items it held back (medrec 0.9.19's `private-left-out` did).
+
+### Who sees everything (medrec 0.9.21 and later)
+
+`views.json` `viewers` holds, by person id, each person who reads the records:
+`{"sees": "everything" | "private-rules", "accounts": [{"provider": "google",
+"email": "…"}]}`, set with `medrec people sees` and absent when no one is a
+viewer. The connector matches the signed-in Google account to the one viewer
+whose `accounts` hold its address, without regard to case. A viewer who sees
+`everything` gets every answer as an answer about its person gives it: every
+private item with its `private` area, nothing left out of a claim, an event or
+a paper's text, every person's members, links and places in an event, totals
+over every item, and no `private-per-person`. Everyone else gets the private
+rules above: a viewer with `private-rules`, an account no viewer holds (or
+that more than one does), and anyone when `views.json` was made from another
+`household.json` than the folder's or has no `viewers`. Who is admitted at all
+is still `ALLOWED_ACCOUNTS`; `viewers` only says what an admitted account sees.
+The Worker has no setting of its own for it.
 
 Both are made from the person's views, their `overrides.json`, the
 `linked` people's records, and their `marks.json` (the household's payments

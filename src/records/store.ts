@@ -174,10 +174,18 @@ export const NO_EVENTS: Events = { events: [], lost: [], kept: () => 0 };
  * answers without them (partial.ts). Every other failure, a corrupt file, a
  * Drive sign-in or the request budget, is never so marked, and fails the call.
  */
+/** A signed-in account, as views.json `viewers` names one. */
+export interface Account {
+  provider: 'google';
+  email: string;
+}
+
 export interface Store {
   /** Throws when nothing of the folder may be read: its views need a newer connector. Every tool asks first. */
   readable?(): Promise<void>;
   household(): Promise<Household>;
+  /** Whether the account signs in as a viewer who sees everything (views.json `viewers`); false for anyone else. */
+  seesEverything?(h: Household, account: Account): Promise<boolean>;
   people(h: Household): Promise<PersonRow[]>;
   summary(h: Household, p: Person, today: string, perList: number): Promise<Summary>;
   /** A person's records of one kind that pass the filter, ordered as the records tool lists them in that format. */

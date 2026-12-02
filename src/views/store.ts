@@ -21,7 +21,7 @@ import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Pe
 import { isObject, parseExact } from '../records/numbers';
 import { OpenText, nameOf, notShown, shownClaim, type Parts, type SearchParts } from '../records/parts';
 import { atBase, sourcesOf } from '../records/sources';
-import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Bills, type Candidate, type CardRow, type SourceBillRow, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
+import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Account, type Bills, type Candidate, type CardRow, type SourceBillRow, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
 import type { PaperFields } from '../records/fields';
 import type { Privacy } from '../records/private';
 import { SCHEDULE_SCHEMA, SCHEDULE_SINCE, type NoSchedule, type ScheduleView } from '../records/schedule';
@@ -265,7 +265,7 @@ const UPDATE = "Tell the user the connector needs updating: its README's Updatin
 export class ViewsStore implements Store {
   private readonly raw: RawStore;
   private index_: Promise<ViewsIndex | null> | null = null;
-  private state_: Promise<{ index: ViewsIndex | null; newer?: string; older?: string; fresh: Set<string> }> | null = null;
+  private state_: Promise<{ index: ViewsIndex | null; newer?: string; older?: string; fresh: Set<string>; current?: boolean }> | null = null;
   /** Byte ranges fetched for snippets this call, by file: each one's first byte, and the bytes. */
   private windows = new Map<string, { start: number; bytes: Uint8Array }[]>();
 
@@ -276,6 +276,21 @@ export class ViewsStore implements Store {
 
   household(): Promise<Household> {
     return this.folder.household();
+  }
+
+  /**
+   * Whether the account signs in as a viewer who sees everything: the one
+   * person whose views.json `viewers` accounts hold its provider and address,
+   * compared without regard to case, with `sees` `everything` (medrec 0.9.21).
+   * Views made from another household.json than the folder's say nothing of
+   * who reads now, so then no one does.
+   */
+  async seesEverything(h: Household, account: Account): Promise<boolean> {
+    const st = await this.state(h);
+    if (!st.index || !st.current) return false;
+    const email = account.email.toLowerCase();
+    const as = Object.values(st.index.viewers ?? {}).filter((v) => (v.accounts ?? []).some((a) => a.provider === account.provider && a.email?.toLowerCase() === email));
+    return as.length === 1 && as[0]!.sees === 'everything';
   }
 
   /**
@@ -322,13 +337,14 @@ export class ViewsStore implements Store {
       );
       const md5 = await this.folder.md5(files);
       const fresh = new Set<string>();
-      if (md5[0] === index.household) {
+      const current = md5[0] === index.household;
+      if (current) {
         h.people.forEach((p, i) => {
           const v = index.people[p.id];
           if (v?.files && md5[1 + 2 * i] === v.index && md5[2 + 2 * i] === v.text) fresh.add(p.id);
         });
       }
-      return { index, fresh };
+      return { index, fresh, current };
     })();
     return this.state_;
   }

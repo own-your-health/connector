@@ -7,11 +7,11 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.20 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.21 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 834 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 858 recorded calls of `medrec mcp` to
 this connector's answers, to the character. No answer says how many items are
-private (below), as medrec 0.9.20 does not. What some of them need is in
+private (below), as medrec 0.9.21 does not. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
@@ -59,6 +59,17 @@ it gives all of it without `person` too, and its `hint` says so. What an item
 cost stays.
 This is discretion, not access control: anyone the connector lets in can ask
 about one person.
+
+All of that is the private rules, and they hold for everyone the household has
+not said otherwise of. From medrec 0.9.21 the household says, per person, who
+sees everything (`medrec people sees`) and which Google accounts sign in as
+them; medrec's views carry it (`views.json` `viewers`). An account that signs
+in as a person who sees everything gets every answer as one about its person
+gives it: every private item with its area, nothing left out of a claim, an
+event or a paper's text, every person's members, links and places in an event,
+and no `private-per-person`. Every other account gets the rules above: one of
+a person who keeps them, and one no person has. The connector has no
+setting of its own for it (docs/views.md, "Who sees everything").
 
 What a chart holds about somebody else (a screening a parent answers of
 themselves in their child's chart, a result its source says is of another, or,
@@ -215,7 +226,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
 - **Public pages hold nothing of yours.** With no sign-in, `/` says what this
   is, `GET /terms` gives LOINC's notice, and `GET /version` gives the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.20"}`. None says anything of
+  `{"version": "0.1.0", "medrec_contract": "0.9.21"}`. None says anything of
   the folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -549,12 +560,15 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.20's. Of views that name a later one, or a value it
+This version follows 0.9.21's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.20's
+a script can check it before a newer medrec writes the views. medrec 0.9.21's
+views name 0.9.21: a connector of an earlier contract would not know who sees
+everything (`viewers`) and would give every account the private rules, so it
+reads none of them and asks to be updated. medrec 0.9.20's
 views name 0.9.20: a connector of an earlier contract would show card charges
 to the whole household with no visit's privacy reaching them, so it reads none
 of them and asks to be updated. medrec 0.9.19's

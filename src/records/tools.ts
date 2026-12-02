@@ -14,7 +14,7 @@ import { HEADING, heads } from './panels';
 import { withoutPapers } from './papers';
 import { STANDING_KINDS, differ, paperNote, type Line as StandingLine, type Standings } from './standing';
 import { each, mapped, standingRows, type ListRows } from './standing-rows';
-import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type CardRow, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why } from './store';
+import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type CardRow, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why, type Account } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
 import { addCounts, countsNothing, entryFields, historyUnreadable, said as historySaid, title as historyTitle } from './history';
@@ -74,7 +74,7 @@ const NOTE_CLIP = 2_000;
 
 /** medrec's own server instructions, after the standard ones (pk-cli-mcp `instructions`). */
 const MEDREC_INSTRUCTIONS =
-  'medrec keeps the household\'s medical records, imported from patient portals and insurers and filed from scans, in one folder; these tools read it and change nothing. Start with medrec_summary; medrec_search finds anything by its words. For what happened or what it cost, use medrec_records kind events: one item per visit, ER trip, stay, test or fill, with the household\'s share. Items about mental health, reproductive or sexual health or substance use carry private, with its area: an answer about the whole household leaves them out (medrec_records and medrec_search always warn private-per-person, whether or not any were, never how many), and leaves such lines out of a claim, an event or a paper\'s text, which not_shown or hint says; they are in answers about that person, or that name the item. Keep them out of anything shared. Give the date and source of each fact you use, and say when the records do not answer the question. Each result carries its lab\'s own reference range and flag, and labs may report one test in different units. provider_labels say who a printed provider is, beside the source\'s words: call a likely one likely and give its evidence, and say where a phone is from. standing is what a condition, an allergy or a medicine is by all of its sources, and says has each source\'s word and the day it was read: where sources differ, give each word and choose none. A medicine\'s fields.derived (runs_out, next_refill, gaps, paid_by_year) is worked out by medrec from its fills, not said by a pharmacy: say so, and never call a refill due or overdue. For decisions about care, suggest the user ask their clinician.';
+  'medrec keeps the household\'s medical records, imported from patient portals and insurers and filed from scans, in one folder; these tools read it and change nothing. Start with medrec_summary; medrec_search finds anything by its words. For what happened or what it cost, use medrec_records kind events: one item per visit, ER trip, stay, test or fill, with the household\'s share. Items about mental health, reproductive or sexual health or substance use carry private, with its area. Where the household\'s readers see everything, every answer has them, tagged. Otherwise an answer about the whole household leaves them out (medrec_records and medrec_search then always warn private-per-person, whether or not any were, never how many), and leaves such lines out of a claim, an event or a paper\'s text, which not_shown or hint says; they are in answers about that person, or that name the item. Keep them out of anything shared outside the household. Give the date and source of each fact you use, and say when the records do not answer the question. Each result carries its lab\'s own reference range and flag, and labs may report one test in different units. provider_labels say who a printed provider is, beside the source\'s words: call a likely one likely and give its evidence, and say where a phone is from. standing is what a condition, an allergy or a medicine is by all of its sources, and says has each source\'s word and the day it was read: where sources differ, give each word and choose none. A medicine\'s fields.derived (runs_out, next_refill, gaps, paid_by_year) is worked out by medrec from its fills, not said by a pharmacy: say so, and never call a refill due or overdue. For decisions about care, suggest the user ask their clinician.';
 
 export const SERVER: ServerInfo & { host: string } = {
   host: "through the open-source Own Your Health connector, running in the household's own Cloudflare account, which reads their records folder in Google Drive with their own Google sign-in",
@@ -100,6 +100,13 @@ export interface CallResult {
 export interface Context {
   store: Store;
   today: string;
+  /** Who is signed in: a viewer who sees everything gets every private item, tagged (medrec 0.9.21). */
+  account?: Account;
+}
+
+/** Whether who asks is a viewer who sees everything (views.json `viewers`); no one else is. */
+async function seesAll(ctx: Context, h: Household): Promise<boolean> {
+  return ctx.account !== undefined && (await ctx.store.seesEverything?.(h, ctx.account)) === true;
 }
 
 /** A `tools/call`: the result, or null for a tool this server does not have. */
@@ -733,8 +740,10 @@ async function searchTool(a: Args, ctx: Context): Promise<Record<string, unknown
   if (terms.length === 0) throw ToolError.usage('search needs at least one word');
   const chosen = selected(h, person);
   const household = person === undefined;
+  // The private rules hold for an answer about the whole household, unless who asks sees everything.
+  const shared = household && !(await seesAll(ctx, h));
   const left = new LeftOut(household);
-  const gates = await gateOf(ctx, h, chosen, household);
+  const gates = await gateOf(ctx, h, chosen, shared);
   let asked = chosen;
   let gate;
   let kept;
@@ -742,7 +751,7 @@ async function searchTool(a: Args, ctx: Context): Promise<Record<string, unknown
   for (;;) {
     const g = (gate = gates());
     // Where they rank: a question about everyone holds back the private hits it does not name, and none shows what is entered in error.
-    const skip = (p: Person) => (c: { id: string; title: string }) => (household && g.heldBack(p, c.id) && !names(c.title, query) ? ('private' as const) : g.inError(p, c.id) ? ('error' as const) : undefined);
+    const skip = (p: Person) => (c: { id: string; title: string }) => (shared && g.heldBack(p, c.id) && !names(c.title, query) ? ('private' as const) : g.inError(p, c.id) ? ('error' as const) : undefined);
     const hits = await searchHousehold(ctx.store, h, asked, terms, r, page.wanted(), left.of, skip, (p) => g.parts(p));
     kept = hits.filter(({ c }) => {
       if (c.held) g.skipped(c.held);
@@ -768,7 +777,7 @@ async function searchTool(a: Args, ctx: Context): Promise<Record<string, unknown
       ['person', 'kind', 'id', 'date', 'title', 'snippet', 'not_shown', 'private'],
     );
   }
-  return gatedPage(page, gate, chosen, left, household, items, 'person, since/until, or more words');
+  return gatedPage(page, gate, chosen, left, shared, items, 'person, since/until, or more words');
 }
 
 /** A page as medrec gives it, with its warnings last when there are any (pk-cli-mcp `PageInfo`). */
@@ -876,11 +885,12 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const rows: { p: Person; it: Item; members?: string[]; wrong?: Why; group?: number }[] = [];
   const recordKind = KINDS[kind];
   const household = person === undefined;
+  const shared = household && !(await seesAll(ctx, h));
   const left = new LeftOut(household);
   // Only what the kind takes: `active` is refused for messages.
   const hint = kind === 'schedule' ? 'name' : kind === 'messages' || kind === 'changes' ? 'person, since/until or name' : 'person, since/until, active or name';
   const said: Warning[] = [];
-  const gate = (await gateOf(ctx, h, chosen, household, kind))();
+  const gate = (await gateOf(ctx, h, chosen, shared, kind))();
   const filterOf = (p: Person): RecordFilter => ({ range: r, active, name, errors: gate.errorsOf(p), parts: gate.parts(p) });
   // A question about everyone holds back the private items it does not name; each one an answer includes carries its area.
   // A test series is private when any of its results is (medrec 0.9.3): `members` are those of its results that are.
@@ -899,14 +909,14 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
     const order = recordOrder(detailed);
     const lists = await Promise.all(
       chosen.map((p) =>
-        left.of(p, () => listRows(ctx, h, p, recordKind, filterOf(p), detailed, household ? (id) => gate.heldBack(p, id) : undefined), { rows: each([]), notes: [] }),
+        left.of(p, () => listRows(ctx, h, p, recordKind, filterOf(p), detailed, shared ? (id) => gate.heldBack(p, id) : undefined), { rows: each([]), notes: [] }),
       ),
     );
     const tagged = chosen.map((p, i) => tag(p, left.rows(p, lists[i]!.rows)));
     // What each medicine works out to, on each of its items (medicines.json, medrec 0.9.18 and later).
     const medicines =
       recordKind === 'medication'
-        ? new Map(await Promise.all(chosen.map(async (p) => [p.id, medicineFields(await left.of(p, () => ctx.store.medicines(h, p), null), household, detailed, (id) => gate.heldBack(p, id))] as const)))
+        ? new Map(await Promise.all(chosen.map(async (p) => [p.id, medicineFields(await left.of(p, () => ctx.store.medicines(h, p), null), shared, detailed, (id) => gate.heldBack(p, id))] as const)))
         : undefined;
     const found = await takeMerged(
       tagged,
@@ -917,7 +927,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         const it = recordItem(p.name, x.record, detailed);
         const more = medicines?.get(p.id)?.get(x.record.id);
         if (more !== undefined) it.fields = { ...((it.fields as JsonObject | undefined) ?? {}), ...more };
-        if (household && it.fields !== undefined) it.fields = withoutHeld(gate, p, it.fields as JsonObject);
+        if (shared && it.fields !== undefined) it.fields = withoutHeld(gate, p, it.fields as JsonObject);
         // Its words say its status, each source's.
         return marked(p, x.standing !== undefined ? { ...it, status: undefined, standing: x.standing, says: x.says } : { ...it, ...differ(x.record.says) });
       },
@@ -926,12 +936,12 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
     const top = found.map(({ x: { p, x } }) => ({ p, x: x.record }));
     const items = found.map((f) => f.item);
     const notes = chosen.flatMap((p, i) => lists[i]!.notes.map((n): Warning => ({ code: 'no-problem-list', message: household ? `${p.name}: ${n}` : n })));
-    const gaps = await addLabels(ctx, h, gate, household, page, items, (i) => {
+    const gaps = await addLabels(ctx, h, gate, shared, page, items, (i) => {
       const { p, x } = top[i]!;
       return { p, printed: detailed ? printedOfRecord(x.fields) : x.kind === 'claim' ? printedOfClaim(x.fields) : [] };
     });
-    const { out, warnings } = cutPage(page, gate, chosen, left, household, items, hint, { notes: [...notes, ...aside], gaps });
-    if (kind === 'conditions') out.items = await withPlainNames(ctx, h, gate, household, top.slice(page.offset, page.offset + out.returned), out.items);
+    const { out, warnings } = cutPage(page, gate, chosen, left, shared, items, hint, { notes: [...notes, ...aside], gaps });
+    if (kind === 'conditions') out.items = await withPlainNames(ctx, h, gate, shared, top.slice(page.offset, page.offset + out.returned), out.items);
     return pageJson(out, warnings);
   } else if (kind === 'schedule') {
     // An answer about one person: each group of their schedule, in its order (by the date of its first dose), and none with a date of its own.
@@ -956,7 +966,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
     const unread: string[] = [];
     for (const p of chosen) {
       // Only the months the range touches are read.
-      const got = await left.of(p, () => ctx.store.changes(h, p, { from: r.since?.slice(0, 7), to: r.until?.slice(0, 7), open: household }), null);
+      const got = await left.of(p, () => ctx.store.changes(h, p, { from: r.since?.slice(0, 7), to: r.until?.slice(0, 7), open: shared }), null);
       if (got === null) continue;
       if ('unreadable' in got) {
         if (!household) throw historyUnreadable(p);
@@ -969,7 +979,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         if ((r.since !== undefined && day < r.since) || (r.until !== undefined && day > r.until) || !named(t)) continue;
         let fields: JsonObject;
         let counts: Json | undefined;
-        if (!household) {
+        if (!shared) {
           fields = entryFields(e);
           counts = e.counts;
         } else {
@@ -1003,11 +1013,11 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
       page.full(),
     );
     const events = top.map((t) => t.item);
-    const gaps = await addLabels(ctx, h, gate, household, page, events, (i) => {
+    const gaps = await addLabels(ctx, h, gate, shared, page, events, (i) => {
       const { p, x: e } = top[i]!.x;
       return { p, printed: e.kind === 'document' ? printedOfDocument(e.source) : e.kind === 'claim' ? printedOfTitle(e.title) : [] };
     });
-    return gatedPage(page, gate, chosen, left, household, events, hint, { notes: aside, gaps });
+    return gatedPage(page, gate, chosen, left, shared, events, hint, { notes: aside, gaps });
   } else {
     const bills = kind === 'bills';
     for (const p of chosen) {
@@ -1029,7 +1039,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         if (!named(title)) continue;
         const standing = of?.standing.get(d.id);
         // The other visit's event is named only where the answer would show it.
-        const conflict = standing?.conflict === undefined ? undefined : household && gate.heldBack(p, standing.conflict) ? null : standing.conflict;
+        const conflict = standing?.conflict === undefined ? undefined : shared && gate.heldBack(p, standing.conflict) ? null : standing.conflict;
         const it = documentItem(p.name, d, title, ctx.today, standing, conflict);
         rows.push({ p, it: errors.has(d.id) ? it : { ...it, ...differ(d.says) }, wrong: of?.lost.get(d.id) ? 'paid' : undefined });
       }
@@ -1042,7 +1052,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         if (b.status === 'cancelled') detail += ', cancelled';
         else if (b.settled) detail += ', paid';
         else if (b.left !== undefined) detail += `, ${b.left} ${currency} left`;
-        const papers = b.papers === undefined ? undefined : household ? withoutHeld(gate, p, { papers: b.papers }) : { papers: b.papers };
+        const papers = b.papers === undefined ? undefined : shared ? withoutHeld(gate, p, { papers: b.papers }) : { papers: b.papers };
         const it: Item = { kind: 'bill', person: p.name, date: b.date, title: clip(title, CLIP), detail, not_shown: notShown(gate.part(p, b.id)), source: b.organization, id: b.id, amount_due: b.amount_due === undefined ? undefined : `${b.amount_due} ${currency}`, doc_type: 'bill' };
         rows.push({ p, it: papers === undefined ? it : { ...it, fields: papers } });
       }
@@ -1053,19 +1063,19 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         const title = `Card charge ${c.amount ?? ''} ${currency}`;
         // Asked for by where as well.
         if (!named(title) && !(c.provider !== undefined && named(c.provider))) continue;
-        rows.push({ p, it: { kind: 'payment', person: p.name, date: c.on, title, detail: `card charge, ${cardPaid(c, (event) => !household || !gate.heldBack(p, event))}`, source: c.provider, id: c.card, doc_type: 'payment' } });
+        rows.push({ p, it: { kind: 'payment', person: p.name, date: c.on, title, detail: `card charge, ${cardPaid(c, (event) => !shared || !gate.heldBack(p, event))}`, source: c.provider, id: c.card, doc_type: 'payment' } });
       }
     }
   }
   rows.sort((x, y) => (x.group ?? 0) - (y.group ?? 0) || cmpOptS(y.it.date, x.it.date) || cmpS(x.it.title as string, y.it.title as string));
   const kept = rows.filter(({ p, it, members, wrong }) => keep(p, it, members, wrong));
   const items = kept.map(({ p, it, members }) => marked(p, it, members));
-  const gaps = await addLabels(ctx, h, gate, household, page, items, (i) => {
+  const gaps = await addLabels(ctx, h, gate, shared, page, items, (i) => {
     const { p, it } = kept[i]!;
     // A source's bill prints who billed it, as a paper does.
     return { p, printed: it.kind === 'document' || it.kind === 'bill' || it.kind === 'payment' ? printedOfDocument(it.source as string | undefined) : [] };
   });
-  return gatedPage(page, gate, chosen, left, household, items, hint, { notes: [...said, ...aside], extra, gaps, bills: kind === 'bills' });
+  return gatedPage(page, gate, chosen, left, shared, items, hint, { notes: [...said, ...aside], extra, gaps, bills: kind === 'bills' });
 }
 
 const NONE_IN_ERROR: ReadonlySet<string> = new Set();
@@ -1115,8 +1125,11 @@ async function eventsList(ctx: Context, person: string | undefined, name: string
     throw personError(e);
   }
   const household = person === undefined;
+  // Who sees everything has each event whole, with every person's members, links and places.
+  const all = await seesAll(ctx, h);
+  const shared = household && !all;
   const left = new LeftOut(household);
-  const gate = (await gateOf(ctx, h, chosen, household, 'events'))();
+  const gate = (await gateOf(ctx, h, chosen, shared, 'events'))();
   const rows: { p: Person; e: JsonObject; lost: boolean }[] = [];
   for (const p of chosen) {
     const { events, lost } = await left.of(p, () => ctx.store.events(h, p), NO_EVENTS);
@@ -1126,14 +1139,14 @@ async function eventsList(ctx: Context, person: string | undefined, name: string
       if ((r.since !== undefined && cmpS(end, r.since) < 0) || (r.until !== undefined && cmpS(start, r.until) > 0)) continue;
       const shown = shownEvent(e, gate.part(p, str(e.id) ?? ''), (record) => gate.part(p, record));
       // One that is private itself has all of its own.
-      const whole = !household || gate.area(p, str(e.id) ?? '') !== undefined;
+      const whole = !shared || gate.area(p, str(e.id) ?? '') !== undefined;
       rows.push({ p, e: whole ? shown : shownOf(shown, (x) => !gate.heldBackOf(p, x)), lost: i >= events.length });
     }
   }
   const linked = rows.filter(({ e }) => e.place_from === 'linked');
   const bornOf = linkedTo(h, linked).filter((q) => !chosen.includes(q));
   const theirs = gate.judging(await privacyOfOthers(ctx, h, bornOf));
-  for (const row of linked) if (!bornIn(h, theirs, row.e)) row.e = { ...row.e, place: null, place_from: null };
+  for (const row of linked) if (!all && !bornIn(h, theirs, row.e)) row.e = { ...row.e, place: null, place_from: null };
   const k = (e: JsonObject, f: string) => str(e[f]) ?? '';
   rows.sort((a, b) => cmpS(k(b.e, 'start'), k(a.e, 'start')) || cmpS(k(b.e, 'end'), k(a.e, 'end')) || cmpS(k(a.e, 'id'), k(b.e, 'id')));
   const full = detailed || id !== undefined;
@@ -1147,7 +1160,7 @@ async function eventsList(ctx: Context, person: string | undefined, name: string
   if (id !== undefined && found.length === 0) {
     // A question about everyone that left someone out may have missed it: say who, as a list would.
     const warnings = left.done(chosen);
-    if (warnings.length > 0) return pageJson(page.page([], hint, left.ids()), household ? [PRIVATE_PER_PERSON, ...warnings] : warnings);
+    if (warnings.length > 0) return pageJson(page.page([], hint, left.ids()), shared ? [PRIVATE_PER_PERSON, ...warnings] : warnings);
     throw ToolError.notFound(`no event ${id}`).withFix('List events with medrec_records kind events to find the id');
   }
   // An event asked for by id is named; one whose title, detail or place the question names is too.
@@ -1159,12 +1172,12 @@ async function eventsList(ctx: Context, person: string | undefined, name: string
   const judge = theirs.judging(await privacyOfOthers(ctx, h, others.filter((q) => !bornOf.includes(q))));
   const items = kept.map(({ p, it }, i) => {
     const area = gate.area(p, it.id as string);
-    return item({ ...it, private: area, fields: full && onPage(i) ? shownFields(h, judge, p, it.fields as JsonObject, household, area === undefined) : it.fields });
+    return item({ ...it, private: area, fields: full && onPage(i) ? shownFields(h, judge, p, it.fields as JsonObject, shared, area === undefined, all) : it.fields });
   });
-  const gaps = await addLabels(ctx, h, gate, household, page, items, (i) => ({ p: kept[i]!.p, printed: printedOfEvent(kept[i]!.e, full) }));
-  const { out, warnings } = cutPage(page, gate, chosen, left, household, items, hint, { gaps });
+  const gaps = await addLabels(ctx, h, gate, shared, page, items, (i) => ({ p: kept[i]!.p, printed: printedOfEvent(kept[i]!.e, full) }));
+  const { out, warnings } = cutPage(page, gate, chosen, left, shared, items, hint, { gaps });
   const named = new Set(othersNamed(h, kept.slice(page.offset, page.offset + out.returned)));
-  return pageJson(out, [...warnings, ...judge.warningsOfOthers(others.filter((q) => named.has(q)))]);
+  return pageJson(out, [...warnings, ...(all ? [] : judge.warningsOfOthers(others.filter((q) => named.has(q))))]);
 }
 
 const str = (v: Json | undefined): string | undefined => (typeof v === 'string' ? v : undefined);
@@ -1203,11 +1216,11 @@ function bornIn(h: Household, judge: Gate, e: JsonObject): boolean {
  * Any answer leaves out another person's paper or event that is private, or
  * cannot be judged. How many are left out is not said.
  */
-function shownFields(h: Household, judge: Gate, p: Person, fields: JsonObject, household: boolean, open: boolean): JsonObject {
+function shownFields(h: Household, judge: Gate, p: Person, fields: JsonObject, household: boolean, open: boolean, all = false): JsonObject {
   const held = (whose: string | undefined, id: string | undefined, own: boolean): boolean => {
     if (whose === undefined || whose === p.id) return own && id !== undefined && judge.heldBack(p, id);
     const other = h.people.find((q) => q.id === whose);
-    return other === undefined || (id !== undefined && judge.heldBack(other, id));
+    return other === undefined || (!all && id !== undefined && judge.heldBack(other, id));
   };
   const hides: Record<string, (x: Json) => boolean> = {
     members: (m) => isObject(m) && held(str(m.person), str(m.record) ?? str(m.document), household && open),
@@ -1483,7 +1496,8 @@ async function documentTool(a: Args, ctx: Context): Promise<Record<string, unkno
     if (of.id !== p.id) throw ToolError.usage(`${id} is a document of ${p.name}`);
   }
   const [linked, privacy] = await Promise.all([ctx.store.documentRecords(h, p, d), ctx.store.privacy(h, p)]);
-  const gate = new Gate(household, new Map([[p.id, privacy]]));
+  const shared = household && !(await seesAll(ctx, h));
+  const gate = new Gate(shared, new Map([[p.id, privacy]]));
   const part = gate.part(p, d.id);
   const text = shownText(await ctx.store.documentText(h, p, d), part);
   const cs = Array.from(text);
@@ -1501,14 +1515,14 @@ async function documentTool(a: Args, ctx: Context): Promise<Record<string, unkno
   // Views from before medrec 0.9.9 do not say which record a name is.
   const any = privacy.unknown !== undefined || [...privacy.areas.keys()].some((id) => id.startsWith('r_'));
   const held = (id: string | undefined) => (id === undefined ? any : gate.heldBack(p, id));
-  const records = linked.filter(({ id }) => !household || privacy.areas.has(d.id) || !held(id)).map(({ id, name }) => (id === undefined ? name : clip(nameOf(gate.part(p, id), name), CLIP)));
+  const records = linked.filter(({ id }) => !shared || privacy.areas.has(d.id) || !held(id)).map(({ id, name }) => (id === undefined ? name : clip(nameOf(gate.part(p, id), name), CLIP)));
   const printed = printedOfDocument(d.organization);
-  const labels = printed.length > 0 ? ((await providerLabels(ctx, h, [p])).read.get(p.id)?.shown(d.id, printed, asked(gate, p, household)) ?? []) : [];
+  const labels = printed.length > 0 ? ((await providerLabels(ctx, h, [p])).read.get(p.id)?.shown(d.id, printed, asked(gate, p, shared)) ?? []) : [];
   const note = await noteOf(ctx, h, p, d);
   const more =
     notShown(part) !== undefined
       ? `${notShown(part)}: pass ${p.name} as person for all of it.`
-      : household && privacy.unknown?.why === 'not-prepared' && !privacy.areas.has(d.id) && cs.length > 0
+      : shared && privacy.unknown?.why === 'not-prepared' && !privacy.areas.has(d.id) && cs.length > 0
         ? 'Which of its lines are private is not known, so it is given whole: keep it out of anything shared.'
         : undefined;
   const hint = (text?: string) => [note, more, text].filter((x) => x !== undefined).join(' ') || undefined;
@@ -1520,7 +1534,7 @@ async function documentTool(a: Args, ctx: Context): Promise<Record<string, unkno
   const labeled = capped([
     ...[dueLine(s?.amount_due, s?.due_date, inferred(s))].filter((x) => x !== undefined),
     ...(fields?.follow_up ?? []).filter((x) => shown(x.lines)).map(followUpLine),
-    ...(fields?.drugs ?? []).filter((x) => shown(x.lines)).map((x) => drugLine(x, x.medicine !== undefined && !(household && gate.heldBack(p, x.medicine)) ? x.medicine : undefined)),
+    ...(fields?.drugs ?? []).filter((x) => shown(x.lines)).map((x) => drugLine(x, x.medicine !== undefined && !(shared && gate.heldBack(p, x.medicine)) ? x.medicine : undefined)),
   ]);
   const out: Record<string, unknown> = {
     id: d.id,

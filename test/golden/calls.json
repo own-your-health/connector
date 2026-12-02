@@ -1,5 +1,5 @@
 {
-  "about": "The calls scripts/golden.mjs makes of `medrec mcp`, and test/golden.test.ts of this connector, over the same folders. `cursor_from` and `id_from` name an earlier call's label, whose result supplies the argument.",
+  "about": "The calls scripts/golden.mjs makes of `medrec mcp`, and test/golden.test.ts of this connector, over the same folders. `viewer` answers as that person (`medrec mcp --viewer`; the connector signs in with their account). `cursor_from` and `id_from` name an earlier call's label, whose result supplies the argument.",
   "calls": [
     {
       "folder": "demo",
@@ -6718,6 +6718,196 @@
       "arguments": {
         "kind": "changes",
         "person": "Robin"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "asthma"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "conditions"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "claims"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "conditions",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "viewers",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "asthma",
+        "person": "Sam"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "asthma"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "conditions"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "claims"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "conditions",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Alex",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "asthma",
+        "person": "Sam"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "asthma"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "conditions"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "claims"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "conditions",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "viewers",
+      "viewer": "Sam",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "asthma",
+        "person": "Sam"
       }
     }
   ]
