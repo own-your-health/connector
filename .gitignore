@@ -9,3 +9,5 @@ client_secret*.json
 dist/
 # vitest's own reports.
 .vitest/
+# The fixtures' search-items packs: test/global-setup.ts writes them.
+test/fixtures/*/views/p_*/search-items.*.bin
