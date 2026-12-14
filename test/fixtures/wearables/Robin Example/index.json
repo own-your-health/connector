@@ -1,0 +1,2410 @@
+{
+  "schema": "medrec-index/v1",
+  "person": "p_peu2qvjybdl3zwofbruk",
+  "rev": 2,
+  "documents": [
+    {
+      "id": "d_4on3llfpiwgl4yg2nuq5",
+      "path": "Robin Example/Documents/2026/2026-03-04_visit_summary_example_health_visit_summary_bin-0001.pdf",
+      "sha256": "732cd14affe7ada4d7bd85be15044ad012799fbbd1ce0e3b2b26b8ee145d75c8",
+      "md5": "acd8c33695db50a933b6cdf35633a073",
+      "size": 698,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "title": "Visit summary",
+      "doc_type": "visit_summary",
+      "loinc": "34133-9",
+      "date": "2026-03-04",
+      "organization": "Example Health",
+      "filed_at": "2026-12-02T21:07:45Z",
+      "origin": {
+        "kind": "fhir",
+        "action": "imported"
+      },
+      "text": {
+        "chars": 84,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        258784550,
+        75938058,
+        509543810,
+        173552581,
+        197633796,
+        177326994,
+        151727870,
+        194807202,
+        242731147,
+        56897658,
+        101084880,
+        16602949,
+        457948664,
+        1720617,
+        223569533,
+        376352622,
+        450087972,
+        210869837,
+        89475958,
+        419657825,
+        863623183,
+        376157524,
+        226591553,
+        801451485,
+        543230073,
+        102176137,
+        231243005,
+        59864897,
+        1367781586,
+        325737799,
+        197603581,
+        172719142,
+        108551006,
+        98207422,
+        172441556,
+        176935461,
+        679115746,
+        404139246,
+        791535503,
+        108969094,
+        159436059,
+        285264489,
+        362449232,
+        114285534,
+        174989658,
+        159922850,
+        222916391,
+        124658800,
+        240964421,
+        508048073,
+        275866203,
+        955112817,
+        313584426,
+        103636874,
+        292303834,
+        33620841,
+        18755749,
+        11737885,
+        233480725,
+        1650409706,
+        370068243,
+        3028919,
+        692962024,
+        206513275
+      ],
+      "provenance": {
+        "source": {
+          "kind": "fhir",
+          "cli": "fakeprov",
+          "cli_version": "0.0.1",
+          "organization_id": "example-health",
+          "fhir_base": "https://fhir.example.org/r4"
+        },
+        "method": "fhir-api",
+        "source_resource": {
+          "type": "DocumentReference",
+          "id": "doc-0001",
+          "version_id": "1",
+          "last_updated": "2026-03-05T11:00:00Z"
+        },
+        "fetched_at": "2026-03-05T12:00:00Z",
+        "filed_at": "2026-12-02T21:07:45Z",
+        "raw_path": "Robin Example/Records/fakeprov-example-health/Binary/bin-0001.json",
+        "filed_by": "medrec 0.9.23"
+      }
+    },
+    {
+      "id": "d_nhfhcqt4b3bujo3fr6a7",
+      "path": "Robin Example/Claims/2026/2026-03-10_eob_example_health_explanation_of_benefits_bin-0002.pdf",
+      "sha256": "47de9e84d845af3d9975fed5a42b51ad18de259f154ca60fed419bcbefe56287",
+      "md5": "0c9bb8faf0f8324e2db94e34ecb2cf64",
+      "size": 700,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "title": "Explanation of benefits",
+      "doc_type": "eob",
+      "date": "2026-03-10",
+      "organization": "Example Health",
+      "filed_at": "2026-12-02T21:07:45Z",
+      "origin": {
+        "kind": "fhir",
+        "action": "imported"
+      },
+      "text": {
+        "chars": 86,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        281464721,
+        75938058,
+        122375111,
+        1214754055,
+        30430851,
+        177326994,
+        279250689,
+        226847099,
+        759973162,
+        56897658,
+        101084880,
+        252532447,
+        264065871,
+        31050395,
+        177152171,
+        119426786,
+        62628213,
+        48665044,
+        272709210,
+        177177759,
+        400145561,
+        741931179,
+        467756717,
+        658142588,
+        332835564,
+        291106190,
+        836695369,
+        25186015,
+        201587522,
+        114341801,
+        219699264,
+        30235764,
+        640971055,
+        98207422,
+        7322570,
+        113475808,
+        65287060,
+        324432745,
+        113937673,
+        248365452,
+        315065447,
+        366891949,
+        288676742,
+        158078611,
+        34838787,
+        32314924,
+        407541118,
+        469755028,
+        323424466,
+        150917057,
+        429166089,
+        719808866,
+        619295406,
+        28759525,
+        128412352,
+        230008691,
+        370008818,
+        533195769,
+        201621253,
+        310719197,
+        862055439,
+        133164811,
+        141163422,
+        391538435
+      ],
+      "provenance": {
+        "source": {
+          "kind": "fhir",
+          "cli": "fakeprov",
+          "cli_version": "0.0.1",
+          "organization_id": "example-health",
+          "fhir_base": "https://fhir.example.org/r4"
+        },
+        "method": "fhir-api",
+        "source_resource": {
+          "type": "DocumentReference",
+          "id": "doc-0002",
+          "version_id": "1",
+          "last_updated": "2026-03-05T11:00:00Z"
+        },
+        "fetched_at": "2026-03-05T12:00:00Z",
+        "filed_at": "2026-12-02T21:07:45Z",
+        "raw_path": "Robin Example/Records/fakeprov-example-health/Binary/bin-0002.json",
+        "filed_by": "medrec 0.9.23"
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "r_7yryaq4ihb3gfaotvic6",
+      "kind": "encounter",
+      "key": "encounter|office visit|2026-03-04",
+      "date": "2026-03-04",
+      "code": {
+        "display": "Office visit"
+      },
+      "display": "Office visit",
+      "status": "finished",
+      "fields": {
+        "when": "2026-03-04T09:30:00Z",
+        "class": "ambulatory",
+        "service_provider": "Example Health",
+        "period": {
+          "start": "2026-03-04T09:30:00Z",
+          "end": "2026-03-04T10:00:00Z"
+        }
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Encounter",
+            "id": "enc-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Encounter/enc-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_hdkgkb6nqcec6pdbygco",
+      "kind": "result",
+      "key": "result|http://loinc.org|718-7|2026-03-04",
+      "date": "2026-03-04",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "718-7",
+        "display": "Hemoglobin [Mass/volume] in Blood"
+      },
+      "display": "Hemoglobin [Mass/volume] in Blood",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-04T09:45:00Z",
+        "value": {
+          "value": 12.5,
+          "unit": "g/dL",
+          "system": "http://unitsofmeasure.org"
+        },
+        "reference_range": "11.5 g/dL – 15.5 g/dL",
+        "interpretation": "Normal",
+        "category": "laboratory",
+        "categories": [
+          "laboratory"
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "obs-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/obs-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_o6oavikhje3zedehwxdq",
+      "kind": "condition",
+      "key": "condition|http://hl7.org/fhir/sid/icd-10-cm|J45.909|2025-06-01",
+      "date": "2025-06-01",
+      "code": {
+        "system": "http://hl7.org/fhir/sid/icd-10-cm",
+        "code": "J45.909",
+        "display": "Unspecified asthma, uncomplicated"
+      },
+      "display": "Unspecified asthma, uncomplicated",
+      "status": "active",
+      "fields": {
+        "when": "2025-06-01",
+        "onset": "2025-06-01",
+        "recorded": "2025-06-01"
+      },
+      "words": [
+        {
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Condition/cond-0001.json",
+          "status": "active",
+          "version": "399107947f2fece7"
+        }
+      ],
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Condition",
+            "id": "cond-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Condition/cond-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_waublt4wzlr3gsytcwxj",
+      "kind": "medication",
+      "key": "medication|http://www.nlm.nih.gov/research/umls/rxnorm|745679|2026-03-04",
+      "date": "2026-03-04",
+      "code": {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "745679",
+        "display": "albuterol inhaler"
+      },
+      "display": "albuterol inhaler",
+      "status": "active",
+      "fields": {
+        "when": "2026-03-04",
+        "dosage": "2 puffs every 4 hours as needed",
+        "intent": "order",
+        "source": "request"
+      },
+      "words": [
+        {
+          "raw_path": "Robin Example/Records/fakeprov-example-health/MedicationRequest/med-0001.json",
+          "status": "active",
+          "version": "c1b4df8b83333427"
+        }
+      ],
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "MedicationRequest",
+            "id": "med-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/MedicationRequest/med-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_r74yjgez2wdfcn23jn2x",
+      "kind": "allergy",
+      "key": "allergy|http://snomed.info/sct|91935009|2025-09-10",
+      "date": "2025-09-10",
+      "code": {
+        "system": "http://snomed.info/sct",
+        "code": "91935009",
+        "display": "Allergy to peanut"
+      },
+      "display": "Allergy to peanut",
+      "status": "active",
+      "fields": {
+        "when": "2025-09-10",
+        "recorded": "2025-09-10",
+        "reaction": [
+          "Hives"
+        ]
+      },
+      "words": [
+        {
+          "raw_path": "Robin Example/Records/fakeprov-example-health/AllergyIntolerance/alg-0001.json",
+          "status": "active",
+          "version": "ee6f6faafd176fec"
+        }
+      ],
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "AllergyIntolerance",
+            "id": "alg-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/AllergyIntolerance/alg-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_nlf2fn36q4dsfifmcfdw",
+      "kind": "immunization",
+      "key": "immunization|http://hl7.org/fhir/sid/cvx|08|2020-02-03",
+      "date": "2020-02-03",
+      "code": {
+        "system": "http://hl7.org/fhir/sid/cvx",
+        "code": "08",
+        "display": "Hep B, adolescent or pediatric"
+      },
+      "display": "Hep B, adolescent or pediatric",
+      "status": "completed",
+      "fields": {
+        "when": "2020-02-03"
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Immunization",
+            "id": "imm-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Immunization/imm-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_iifybomtbqqbebvuv5gp",
+      "kind": "report",
+      "key": "report|http://loinc.org|58410-2|2026-03-04",
+      "date": "2026-03-04",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "58410-2",
+        "display": "CBC panel"
+      },
+      "display": "CBC panel",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-04T09:45:00Z",
+        "conclusion": "Within normal limits.",
+        "results": 1,
+        "members": [
+          "r_hdkgkb6nqcec6pdbygco"
+        ]
+      },
+      "lists": {
+        "Robin Example/Records/fakeprov-example-health/DiagnosticReport/rep-0001.json": [
+          "Observation/obs-0001.json"
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "DiagnosticReport",
+            "id": "rep-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/DiagnosticReport/rep-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_4pozgjqipbh7bzshiemh",
+      "kind": "coverage",
+      "key": "coverage|medical|2026-01-01",
+      "date": "2026-01-01",
+      "code": {
+        "display": "Medical"
+      },
+      "display": "Medical",
+      "status": "active",
+      "fields": {
+        "when": "2026-01-01",
+        "payer": "Example Health Plan",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "subscriber_id": "MEMBER-0000000001"
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Coverage",
+            "id": "cov-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Coverage/cov-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_2tngykcrd6q6mokbf4ye",
+      "kind": "claim",
+      "key": "claim|id|https://fhir.example.org/r4|fakeprov|example-health|eob-0001|2026-03-04",
+      "date": "2026-03-04",
+      "code": {
+        "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+        "code": "professional"
+      },
+      "display": "Office visit · Example Health",
+      "status": "active",
+      "fields": {
+        "when": "2026-03-04",
+        "provider": "Example Health",
+        "outcome": "complete",
+        "billable_period": {
+          "start": "2026-03-04",
+          "end": "2026-03-04"
+        },
+        "total": [
+          {
+            "category": "submitted",
+            "amount": {
+              "amount": "150.0",
+              "currency": "USD"
+            }
+          }
+        ],
+        "payment": {
+          "amount": "110.0",
+          "currency": "USD"
+        },
+        "type": "professional",
+        "use": "claim",
+        "facility": "Example Health Clinic",
+        "category": "visit",
+        "amounts": {
+          "billed": {
+            "amount": "150.0",
+            "currency": "USD"
+          },
+          "plan_paid": {
+            "amount": "110.0",
+            "currency": "USD"
+          },
+          "copay": {
+            "amount": "25.0",
+            "currency": "USD"
+          }
+        },
+        "items": [
+          {
+            "sequence": 1,
+            "category": "visit",
+            "amounts": {
+              "billed": {
+                "amount": "150.0",
+                "currency": "USD"
+              },
+              "plan_paid": {
+                "amount": "110.0",
+                "currency": "USD"
+              },
+              "copay": {
+                "amount": "25.0",
+                "currency": "USD"
+              }
+            },
+            "service": {
+              "system": "http://www.ama-assn.org/go/cpt",
+              "code": "99213",
+              "display": "Office visit"
+            },
+            "serviced": "2026-03-04",
+            "quantity": null,
+            "net": {
+              "amount": "150.0",
+              "currency": "USD"
+            },
+            "adjudication": [
+              {
+                "category": "Billed",
+                "amount": {
+                  "amount": "150.0",
+                  "currency": "USD"
+                },
+                "reason": null
+              },
+              {
+                "category": "Plan paid",
+                "amount": {
+                  "amount": "110.0",
+                  "currency": "USD"
+                },
+                "reason": null
+              },
+              {
+                "category": "Copay",
+                "amount": {
+                  "amount": "25.0",
+                  "currency": "USD"
+                },
+                "reason": null
+              }
+            ],
+            "records": [
+              "r_7yryaq4ihb3gfaotvic6"
+            ]
+          }
+        ],
+        "benefit_balance": [
+          {
+            "category": "Medical",
+            "network": "In network",
+            "unit": "Individual",
+            "term": "Annual",
+            "financial": [
+              {
+                "type": "Deductible",
+                "allowed": {
+                  "amount": "1500.0",
+                  "currency": "USD"
+                },
+                "used": {
+                  "amount": "250.0",
+                  "currency": "USD"
+                }
+              },
+              {
+                "type": "Out of pocket maximum",
+                "allowed": {
+                  "amount": "5000.0",
+                  "currency": "USD"
+                },
+                "used": {
+                  "amount": "400.0",
+                  "currency": "USD"
+                }
+              }
+            ]
+          }
+        ],
+        "visit": "r_7yryaq4ihb3gfaotvic6"
+      },
+      "documents": [
+        "d_nhfhcqt4b3bujo3fr6a7"
+      ],
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "ExplanationOfBenefit",
+            "id": "eob-0001",
+            "version_id": "1",
+            "last_updated": "2026-03-05T11:00:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/ExplanationOfBenefit/eob-0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_wb62oriwe7tdsnc7h3cj",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-sleep-sleep0002|2026-03-03",
+      "date": "2026-03-03",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "93832-4",
+        "display": "Sleep duration"
+      },
+      "display": "Sleep duration",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T23:10:00-05:00",
+        "value": {
+          "value": 400,
+          "unit": "min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "93828-2",
+              "display": "Nighttime awakening duration"
+            },
+            "value": {
+              "value": 50,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "93830-8",
+              "display": "Light sleep duration"
+            },
+            "value": {
+              "value": 200,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "93831-6",
+              "display": "Deep sleep duration"
+            },
+            "value": {
+              "value": 100,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "93829-0",
+              "display": "REM sleep duration"
+            },
+            "value": {
+              "value": 100,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "sleep-time-in-bed",
+              "display": "Time in sleep period"
+            },
+            "value": {
+              "value": 450,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "sleep-latency",
+              "display": "Minutes to fall asleep"
+            },
+            "value": {
+              "value": 10,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "sleep",
+        "civil_date": "2026-03-03",
+        "period": {
+          "start": "2026-03-02T23:10:00-05:00",
+          "end": "2026-03-03T06:40:00-05:00"
+        },
+        "session": true,
+        "note": "Main sleep"
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-sleep-sleep0002",
+            "last_updated": "2026-03-03T12:05:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-sleep-sleep0002.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_62vut3y6lehoilxwaxoc",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-sleep-sleep0001|2026-03-01",
+      "date": "2026-03-01",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "93832-4",
+        "display": "Sleep duration"
+      },
+      "display": "Sleep duration",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-01T14:00:00-05:00",
+        "value": {
+          "value": 40,
+          "unit": "min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "sleep-asleep-unstaged",
+              "display": "Asleep, no stages"
+            },
+            "value": {
+              "value": 40,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "sleep-restless",
+              "display": "Restless"
+            },
+            "value": {
+              "value": 5,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "sleep-time-in-bed",
+              "display": "Time in sleep period"
+            },
+            "value": {
+              "value": 45,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "sleep-latency",
+              "display": "Minutes to fall asleep"
+            },
+            "value": {
+              "value": 0,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "sleep",
+        "civil_date": "2026-03-01",
+        "period": {
+          "start": "2026-03-01T14:00:00-05:00",
+          "end": "2026-03-01T14:45:00-05:00"
+        },
+        "session": true,
+        "note": "Nap"
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-sleep-sleep0001",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-sleep-sleep0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_xqnkjcb6y7eaccwz426v",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-rhr-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "40443-4",
+        "display": "Heart rate --resting"
+      },
+      "display": "Heart rate --resting",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 60,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "daily-resting-heart-rate",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-rhr-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-rhr-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_ddswucqhuopxkk7l3fsq",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-rhr-2026-03-01|2026-03-01",
+      "date": "2026-03-01",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "40443-4",
+        "display": "Heart rate --resting"
+      },
+      "display": "Heart rate --resting",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-01",
+        "value": {
+          "value": 61,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "daily-resting-heart-rate",
+        "civil_date": "2026-03-01",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-rhr-2026-03-01",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-rhr-2026-03-01.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_xg7lmxtqiia2o3kdsctf",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-hrv-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "hrv-rmssd",
+        "display": "Heart rate variability (RMSSD) during sleep"
+      },
+      "display": "Heart rate variability (RMSSD) during sleep",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 40.5,
+          "unit": "ms",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "daily-heart-rate-variability",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-hrv-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-hrv-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_sexpnvjjdjnqv35lkiyx",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-spo2-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "59408-5",
+        "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
+      },
+      "display": "Oxygen saturation in Arterial blood by Pulse oximetry",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 96,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "lower-bound",
+              "display": "Lower bound"
+            },
+            "value": {
+              "value": 94,
+              "unit": "%",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "upper-bound",
+              "display": "Upper bound"
+            },
+            "value": {
+              "value": 98,
+              "unit": "%",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "daily-oxygen-saturation",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-spo2-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-spo2-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_vulaimtk7v355lhxhiyu",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-rr-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "9279-1",
+        "display": "Respiratory rate"
+      },
+      "display": "Respiratory rate",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 15.5,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "daily-respiratory-rate",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-rr-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-rr-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_qe4sgfg3ht3fqjkejpwh",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-skin-temp-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "skin-temp-deviation",
+        "display": "Nightly skin temperature change from baseline"
+      },
+      "display": "Nightly skin temperature change from baseline",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 0.25,
+          "unit": "Cel",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "39106-0",
+              "display": "Temperature of Skin"
+            },
+            "value": {
+              "value": 34.25,
+              "unit": "Cel",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "skin-temp-baseline",
+              "display": "Baseline skin temperature"
+            },
+            "value": {
+              "value": 34,
+              "unit": "Cel",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "daily-sleep-temperature-derivations",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-skin-temp-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-skin-temp-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_ueootkkbqgz2n2kr3nsk",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-vo2max-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "vo2-max-estimate",
+        "display": "Cardio fitness (VO2 max estimate)"
+      },
+      "display": "Cardio fitness (VO2 max estimate)",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 45,
+          "unit": "mL/kg/min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "cardio-fitness-level",
+              "display": "Cardio fitness level"
+            },
+            "value": "very good"
+          }
+        ],
+        "data_type": "daily-vo2-max",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-vo2max-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-vo2max-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_q7ro5bivonwoyl42ducg",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-hr-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "41924-2",
+        "display": "Heart rate 24 hour mean"
+      },
+      "display": "Heart rate 24 hour mean",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 70,
+          "unit": "/min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "minimum",
+              "display": "Minimum"
+            },
+            "value": {
+              "value": 50,
+              "unit": "/min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "maximum",
+              "display": "Maximum"
+            },
+            "value": {
+              "value": 150,
+              "unit": "/min",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "heart-rate",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-hr-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-hr-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_fzif6y6ibdvrtg7q54s2",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-weight-weight0001|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "29463-7",
+        "display": "Body weight"
+      },
+      "display": "Body weight",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T07:00:00-05:00",
+        "value": {
+          "value": 70,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "weight",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-weight-weight0001",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-weight-weight0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_yr7pidvl6inuhbm5qy4q",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-body-fat-bodyfat0001|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "41982-0",
+        "display": "Percentage of body fat Measured"
+      },
+      "display": "Percentage of body fat Measured",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T07:00:00-05:00",
+        "value": {
+          "value": 20,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "body-fat",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-body-fat-bodyfat0001",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-body-fat-bodyfat0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_c7g4njbgdmmzlbquh3p4",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-steps-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "41950-7",
+        "display": "Number of steps in 24 hour Measured"
+      },
+      "display": "Number of steps in 24 hour Measured",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 8000,
+          "unit": "steps",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "steps",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-steps-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-steps-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_xetoo3veunz76ub3tdbk",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-steps-2026-03-01|2026-03-01",
+      "date": "2026-03-01",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "41950-7",
+        "display": "Number of steps in 24 hour Measured"
+      },
+      "display": "Number of steps in 24 hour Measured",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-01",
+        "value": {
+          "value": 0,
+          "unit": "steps",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "steps",
+        "civil_date": "2026-03-01",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-steps-2026-03-01",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-steps-2026-03-01.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_zme3lzfugee6hlpmiuwj",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-distance-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "distance-daily",
+        "display": "Distance, daily total"
+      },
+      "display": "Distance, daily total",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 0.9,
+          "unit": "km",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "distance",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-distance-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-distance-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_7mq5a2ph6xv4l7mqkjr4",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-floors-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "93833-2",
+        "display": "Flights climbed 24 hour"
+      },
+      "display": "Flights climbed 24 hour",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 10,
+          "unit": "floors",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "floors",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-floors-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-floors-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_sgthhg7g2pttqa7eqic5",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-active-energy-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "active-energy-daily",
+        "display": "Active energy burned, daily total"
+      },
+      "display": "Active energy burned, daily total",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 500.5,
+          "unit": "kcal",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "active-energy-burned",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-active-energy-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-active-energy-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_tpoig7qqjgzhmi4wanrq",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-active-minutes-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "active-minutes-daily",
+        "display": "Active minutes, daily total"
+      },
+      "display": "Active minutes, daily total",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 130,
+          "unit": "min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "active-minutes-light",
+              "display": "Light"
+            },
+            "value": {
+              "value": 100,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "active-minutes-moderate",
+              "display": "Moderate"
+            },
+            "value": {
+              "value": 20,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "active-minutes-vigorous",
+              "display": "Vigorous"
+            },
+            "value": {
+              "value": 10,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "active-minutes",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-active-minutes-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-active-minutes-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_6lw5nig6f6ppnvkts7ky",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-azm-2026-03-02|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "active-zone-minutes-daily",
+        "display": "Active zone minutes, daily total"
+      },
+      "display": "Active zone minutes, daily total",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02",
+        "value": {
+          "value": 35,
+          "unit": "min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "azm-fat-burn",
+              "display": "Fat burn zone"
+            },
+            "value": {
+              "value": 20,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "azm-cardio",
+              "display": "Cardio zone"
+            },
+            "value": {
+              "value": 10,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "azm-peak",
+              "display": "Peak zone"
+            },
+            "value": {
+              "value": 5,
+              "unit": "min",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "active-zone-minutes",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-azm-2026-03-02",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-azm-2026-03-02.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_dslnyl5pc2ct4jsqobpt",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-exercise-exercise0001|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "55411-3",
+        "display": "Exercise duration"
+      },
+      "display": "Exercise duration",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T17:00:00-05:00",
+        "value": {
+          "value": 35,
+          "unit": "min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "55421-2",
+              "display": "Calories burned Machine estimate"
+            },
+            "value": {
+              "value": 150,
+              "unit": "kcal",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "103205-1",
+              "display": "Mean heart rate"
+            },
+            "value": {
+              "value": 100,
+              "unit": "/min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "55423-8",
+              "display": "Number of steps in unspecified time Pedometer"
+            },
+            "value": {
+              "value": 4000,
+              "unit": "steps",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "exercise-distance",
+              "display": "Distance"
+            },
+            "value": {
+              "value": 0.3,
+              "unit": "km",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "exercise",
+        "civil_date": "2026-03-02",
+        "period": {
+          "start": "2026-03-02T17:00:00-05:00",
+          "end": "2026-03-02T17:40:00-05:00"
+        },
+        "session": true
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-exercise-exercise0001",
+            "last_updated": "2026-03-02T22:42:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-exercise-exercise0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_ffocgqdu4d3qasfozidz",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-ecg-ecg0001|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "ecg-classification",
+        "display": "ECG reading"
+      },
+      "display": "ECG reading",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T10:00:00-05:00",
+        "value": "Normal sinus rhythm",
+        "components": [
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "103205-1",
+              "display": "Mean heart rate"
+            },
+            "value": {
+              "value": 65,
+              "unit": "/min",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "electrocardiogram",
+        "civil_date": "2026-03-02",
+        "period": {
+          "start": "2026-03-02T10:00:00-05:00",
+          "end": "2026-03-02T10:00:30-05:00"
+        },
+        "session": true
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-ecg-ecg0001",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-ecg-ecg0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_44gik3ljj6lggzs77ulr",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-irn-irn0001|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+        "code": "irregular-rhythm-notification",
+        "display": "Irregular rhythm notification"
+      },
+      "display": "Irregular rhythm notification",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T01:00:00-05:00",
+        "value": "Irregular rhythm notification: 1 of 2 checks suggested an irregular rhythm",
+        "data_type": "irregular-rhythm-notification",
+        "civil_date": "2026-03-02",
+        "period": {
+          "start": "2026-03-02T01:00:00-05:00",
+          "end": "2026-03-02T03:00:00-05:00"
+        },
+        "session": true
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-irn-irn0001",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-irn-irn0001.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_6jns65let6stfuxhbvrp",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-weight-weight0002|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "29463-7",
+        "display": "Body weight"
+      },
+      "display": "Body weight",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T19:30:00-05:00",
+        "value": {
+          "value": 70.4,
+          "unit": "kg",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "weight",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-weight-weight0002",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-weight-weight0002.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_cn4afwjqhmfa3fwm6d5x",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-body-fat-bodyfat0002|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "41982-0",
+        "display": "Percentage of body fat Measured"
+      },
+      "display": "Percentage of body fat Measured",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T19:30:00-05:00",
+        "value": {
+          "value": 20.2,
+          "unit": "%",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "body-fat",
+        "civil_date": "2026-03-02",
+        "session": false
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-body-fat-bodyfat0002",
+            "last_updated": "2026-12-02T14:54:09Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-body-fat-bodyfat0002.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_qjuwd3s54zgtq3bifzl4",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-sleep-sleep0003|2026-03-03",
+      "date": "2026-03-03",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "93832-4",
+        "display": "Sleep duration"
+      },
+      "display": "Sleep duration",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-03T13:10:00-05:00",
+        "value": {
+          "value": 30,
+          "unit": "min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "data_type": "sleep",
+        "civil_date": "2026-03-03",
+        "period": {
+          "start": "2026-03-03T13:10:00-05:00",
+          "end": "2026-03-03T13:40:00-05:00"
+        },
+        "session": true,
+        "note": "Nap"
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-sleep-sleep0003",
+            "last_updated": "2026-03-03T12:05:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-sleep-sleep0003.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    },
+    {
+      "id": "r_h53sfrdy2fjh35nt4prd",
+      "kind": "wearable",
+      "key": "wearable|id|https://fhir.example.org/r4|fakeprov|example-health|gh-exercise-exercise0002|2026-03-02",
+      "date": "2026-03-02",
+      "code": {
+        "system": "http://loinc.org",
+        "code": "55411-3",
+        "display": "Exercise duration"
+      },
+      "display": "Exercise duration",
+      "status": "final",
+      "fields": {
+        "when": "2026-03-02T17:00:00-05:00",
+        "value": {
+          "value": 25,
+          "unit": "min",
+          "system": "http://unitsofmeasure.org"
+        },
+        "components": [
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "55421-2",
+              "display": "Calories burned Machine estimate"
+            },
+            "value": {
+              "value": 150,
+              "unit": "kcal",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "103205-1",
+              "display": "Mean heart rate"
+            },
+            "value": {
+              "value": 100,
+              "unit": "/min",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "http://loinc.org",
+              "code": "55423-8",
+              "display": "Number of steps in unspecified time Pedometer"
+            },
+            "value": {
+              "value": 4000,
+              "unit": "steps",
+              "system": "http://unitsofmeasure.org"
+            }
+          },
+          {
+            "code": {
+              "system": "https://github.com/own-your-health/googlehealth-cli/fhir/code",
+              "code": "exercise-distance",
+              "display": "Distance"
+            },
+            "value": {
+              "value": 0.3,
+              "unit": "km",
+              "system": "http://unitsofmeasure.org"
+            }
+          }
+        ],
+        "data_type": "exercise",
+        "civil_date": "2026-03-02",
+        "period": {
+          "start": "2026-03-02T17:00:00-05:00",
+          "end": "2026-03-02T17:25:00-05:00"
+        },
+        "session": true
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "example-health",
+            "fhir_base": "https://fhir.example.org/r4"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Observation",
+            "id": "gh-exercise-exercise0002",
+            "last_updated": "2026-03-02T22:42:00Z"
+          },
+          "fetched_at": "2026-03-05T12:00:00Z",
+          "filed_at": "2026-12-02T21:07:45Z",
+          "raw_path": "Robin Example/Records/fakeprov-example-health/Observation/gh-exercise-exercise0002.json",
+          "filed_by": "medrec 0.9.23"
+        }
+      ]
+    }
+  ],
+  "studies": [],
+  "imports": [
+    {
+      "id": "i_x4ricmlzbktgdfw43zqa",
+      "source_dir": "Robin Example/Records/fakeprov-example-health",
+      "stream_sha256": "3a545d9641eed69a6ef2d3285cad0b3c9d7d91f15f005c1eeecdaffe3d001888",
+      "stream_bytes": 45346,
+      "cli": "fakeprov",
+      "cli_version": "0.0.1",
+      "organization": "example-health",
+      "patient_id": "pat-0001",
+      "pulled_at": "2026-03-05T12:00:00Z",
+      "from_files": false,
+      "imported_at": "2026-12-02T21:07:45Z",
+      "counts": {
+        "AllergyIntolerance": 1,
+        "Binary": 2,
+        "Condition": 1,
+        "Coverage": 1,
+        "DiagnosticReport": 1,
+        "DocumentReference": 2,
+        "Encounter": 1,
+        "ExplanationOfBenefit": 1,
+        "Immunization": 1,
+        "MedicationRequest": 1,
+        "Observation": 28,
+        "Patient": 1
+      },
+      "skipped": [
+        {
+          "resource_type": "Media",
+          "search": "Media?patient=pat-0001",
+          "reason": "the server does not support Media",
+          "code": "unsupported"
+        },
+        {
+          "resource_type": "Observation",
+          "id": "gh-hr-sample0001",
+          "reason": "intraday wearable data is not filed",
+          "code": "unsupported"
+        }
+      ],
+      "records_added": 35,
+      "records_updated": 0,
+      "records_unchanged": 0,
+      "records_older": 0,
+      "records_not_served": 0,
+      "resources_written": 40,
+      "resources_unchanged": 0,
+      "documents_added": 2
+    }
+  ]
+}

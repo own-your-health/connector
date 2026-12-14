@@ -7,18 +7,18 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.9.22 under the same names, with the
+It offers the four tools of `medrec mcp` 0.9.23 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 858 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 889 recorded calls of `medrec mcp` to
 this connector's answers, to the character. No answer says how many items are
-private (below), as medrec 0.9.22 does not. What some of them need is in
+private (below), as medrec 0.9.23 does not. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 | Tool | What it answers |
 |---|---|
 | `medrec_summary` | The household's people; with `person`, their current medicines, conditions, allergies, vaccines, latest results, recent visits and bills |
 | `medrec_search` | Every document, record, study and note holding all the query's words |
-| `medrec_records` | One kind of record (medications, results, tests, visits, messages, claims, bills, documents, notes, the timeline…), filtered and paged; `events`: what happened, one per visit, ER trip, stay or fill, with what the household owes; `bills`: whether each is paid, or what is left; `schedule`: a person's vaccine schedule |
+| `medrec_records` | One kind of record (medications, results, tests, visits, messages, claims, bills, documents, notes, the timeline…), filtered and paged; `events`: what happened, one per visit, ER trip, stay or fill, with what the household owes; `bills`: whether each is paid, or what is left; `schedule`: a person's vaccine schedule; `wearables`: a person's watch or band data |
 | `medrec_document` | A document's extracted text, a part at a time, and what it labels: a bill's amount due, follow-ups and drugs |
 
 Records, documents, events and imaging studies about mental health,
@@ -120,6 +120,15 @@ them (`medicines.json`). An answer about the whole household works them out
 without private fills and lists none of them. medrec works these out; no
 pharmacy says them, and the server's instructions ask the assistant to say so
 and never call a refill due or overdue.
+
+`kind: "wearables"` gives one person's watch or band data that medrec 0.9.23
+or later imported from googlehealth: each daily value, reading and session
+(sleep, exercise), with its value and unit. Without `since` or `until` it
+covers the 31 days ending on the newest day with data, and its `window` warning
+gives both days. No other answer has wearable data: not search, results,
+tests, the timeline, events, the summary or the history. It is never part of
+an answer about the household, and none of it is private. medrec writes it to
+`wearables.json`; without that file, a small enough person's files are read.
 
 `kind: "changes"` lists each data update medrec 0.9.19 or later kept: what an
 import, a reindex, a mark or an edit added, changed and removed, and what that
@@ -226,7 +235,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
 - **Public pages hold nothing of yours.** With no sign-in, `/` says what this
   is, `GET /terms` gives LOINC's notice, and `GET /version` gives the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.9.22"}`. None says anything of
+  `{"version": "0.1.0", "medrec_contract": "0.9.23"}`. None says anything of
   the folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -560,12 +569,15 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.9.22's. Of views that name a later one, or a value it
+This version follows 0.9.23's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.9.21's
+a script can check it before a newer medrec writes the views. medrec 0.9.23's
+views name 0.9.23: a connector of an earlier contract that read a person's own
+files would show their wearable records as plain records everywhere, so it
+reads none of them and asks to be updated. medrec 0.9.21's
 views name 0.9.21: a connector of an earlier contract would not know who sees
 everything (`viewers`) and would give every account the private rules, so it
 reads none of them and asks to be updated. medrec 0.9.20's

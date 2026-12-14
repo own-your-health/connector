@@ -289,6 +289,8 @@ export const paths = {
   private: (pid: string) => `${VIEWS_DIR}/${pid}/private.json`,
   /** medrec 0.9.12 on: the person's vaccine schedule (medrec-schedule/v1), on a machine that keeps a schedule table; this connector does not write it. */
   schedule: (pid: string) => `${VIEWS_DIR}/${pid}/schedule.json`,
+  /** medrec 0.9.23 on: the person's watch or band data (medrec-wearables/v1), made from the whole of index.json. */
+  wearables: (pid: string) => `${VIEWS_DIR}/${pid}/wearables.json`,
 };
 
 export type { Json };

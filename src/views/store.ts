@@ -29,6 +29,7 @@ import { NO_LABELS, PROVIDERS_SCHEMA, providerLabelsOf, type LabelsFile, type Pr
 import { STANDING_SCHEMA, standingsOf, type StandingView, type Standings } from '../records/standing';
 import { clip, cmpOpt, cmpStr, day } from '../records/text';
 import { fromClaim } from '../records/vaccines';
+import { WEARABLES_FILE, WEARABLES_SCHEMA, noWearables, type WearablesView } from '../records/wearables';
 import {
   CLIP,
   LAB_QUERIES,
@@ -553,6 +554,39 @@ export class ViewsStore implements Store {
       throw e;
     }
     return view.schema === STANDING_SCHEMA ? standingsOf(view, p.id) : null;
+  }
+
+  /**
+   * wearables.json, made from index.json alone, so it is as current as the
+   * person's views. Without it (views of a medrec before 0.9.23), their files
+   * are read when small enough.
+   */
+  async wearables(h: Household, p: Person): Promise<WearablesView> {
+    const st = await this.state(h);
+    const v = st.fresh.has(p.id) ? st.index!.people[p.id]! : undefined;
+    const sum = v?.files[WEARABLES_FILE];
+    if (v && sum !== undefined) {
+      // What medrec writes for a person with none, known by its MD5 without reading it.
+      const none = noWearables(p.id);
+      if (createHash('md5').update(JSON.stringify(none)).digest('hex') === sum) return none;
+      const view = await new PersonReader(this.folder, p, v).json<WearablesView>(paths.wearables(p.id), parseExact);
+      if (view.schema !== WEARABLES_SCHEMA) {
+        throw ToolError.upstream(`medrec prepared ${p.name}'s wearable data in a layout (${String(view.schema)}) this connector does not read`).withFix(UPDATE).personUnavailable(p.id);
+      }
+      return view;
+    }
+    if (await this.small(p)) return this.raw.wearables(h, p);
+    if (st.newer) {
+      throw ToolError.upstream(`medrec prepared ${p.name}'s records in a newer layout (${st.newer}) than this connector reads, and they are too large to read here without it`).withFix(UPDATE).personUnavailable(p.id);
+    }
+    if (st.older) {
+      throw ToolError.upstream(`${p.name}'s records were prepared for assistants in an older layout (${st.older}) than this connector reads, and they are too large to read here without it`).withFix(
+        "Tell the user medrec 0.8.0 or later prepares them in the current one on its next pass (medrec refresh), or `npm run views` does if they use it; then ask again",
+      ).personUnavailable(p.id);
+    }
+    throw ToolError.upstream(`${p.name}'s wearable data has not been prepared for assistants, and their records are too large to read here until it is`)
+      .withFix('Tell the user medrec 0.9.23 or later prepares it on its next pass (medrec refresh), or `npm run views` does if they use it; then ask again')
+      .personUnavailable(p.id);
   }
 
   async aboutAnother(h: Household, p: Person): Promise<number> {

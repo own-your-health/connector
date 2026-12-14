@@ -1,1 +1,0 @@
-{"schema":"medrec-medicines/v1","person":"p_63nwx3bocmtmb7p2eyap","medicines":[{"line":"http://www.nlm.nih.gov/research/umls/rxnorm|745679","name":"albuterol inhaler","records":["r_pvs7m4vifnsztyc6e24a"],"prescriptions":[{"dosage":"2 puffs every 4 hours as needed","record":"r_pvs7m4vifnsztyc6e24a","date":"2026-03-04","fills":[],"refills_used":0}],"fills":[]}]}

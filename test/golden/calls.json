@@ -6909,6 +6909,265 @@
         "query": "asthma",
         "person": "Sam"
       }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "since": "2026-03-02"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "until": "2026-03-01"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "since": "2026-03-01",
+        "until": "2026-03-01"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "since": "2027-01-01"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "name": "weight"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "name": "steps"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "name": "sleep"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "name": "rate",
+        "since": "2026-03-02"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "name": "nothing like it"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "response_format": "concise"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Alex"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "active": true
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "since": "March"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "id": "e_1"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "limit": 5
+      },
+      "label": "wearables-page"
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "wearables",
+        "person": "Robin",
+        "limit": 5
+      },
+      "cursor_from": "wearables-page"
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_summary",
+      "arguments": {}
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "results",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "results"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "tests",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "changes",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "heart rate"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "sleep",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "wearables",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "steps"
+      }
     }
   ]
 }
