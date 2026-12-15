@@ -17,12 +17,13 @@ The reference writer is `src/views/write.ts`. Its output for the demo folder,
 the large synthetic folder and medrec's own folder for provider labels, with
 the views only medrec makes as it wrote them for each (`events.json`,
 `bills.json`, `private.json`, `code-names.json`, `providers.json`,
-`standing.json`, `medicines.json` and `changes.json`, in `test/fixtures`), and all of medrec's own views for its seventeen
+`standing.json`, `medicines.json` and `changes.json`, in `test/fixtures`), and all of medrec's own views for its eighteen
 other folders (`words`, `errors`, `given`, `questionnaires`, `child`, `parts`,
 `vaccines`, `fills`, `papers`, `schedule`, `invoices`, `messages`, `payments`,
 `refills`, medrec's `medicines`, `history`, a household medrec 0.9.19 kept a
-history of, `viewers`, one whose adults are viewers (medrec 0.9.21), and
-`wearables`, one whose child has a watch's data (medrec 0.9.23)), answer all the recorded calls
+history of, `viewers`, one whose adults are viewers (medrec 0.9.21),
+`wearables`, one whose child has a watch's data (medrec 0.9.23), and `plans`,
+one with payment plans on their bills (medrec 0.12.0)), answer all the recorded calls
 exactly as `medrec mcp` does (`test/golden.test.ts`, "from the views"). The
 exceptions are what medrec's views do not hold, in an answer that names the
 person: of a claim's vaccines (Records, below), of a paper's fields private by
@@ -128,14 +129,17 @@ whose entries name private ids; from 0.9.20, card charges in `bills.json`,
 private by `private.json` `cards` and `unjudged_cards`; from 0.9.21, `viewers` in
 `views.json` (Who sees everything, below); from 0.9.23, `wearable` records in
 `index.json`, which a reader that falls back to it leaves out of every answer
-but their own (`wearables.json`, below). medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15; 0.9.22 added none, and named 0.9.21; 0.10.0 to 0.11.1 added none, and named 0.9.23. This connector follows 0.11.1's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+but their own (`wearables.json`, below); from 0.12.0, `plan` and `plan_on` of a
+bill in `bills.json`, which is then neither unpaid nor past due, and a card
+charge that paid a bill's plan and no event. medrec 0.9.12 added none, and named
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15; 0.9.22 added none, and named 0.9.21; 0.10.0 to 0.11.1 added none, and named 0.9.23. This connector follows 0.12.0's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
 `reader` 0.9.15 (`VIEWS_READER`): the oldest contract whose content it writes.
-It writes no `medicines.json`, no history, no card charges and no `viewers`,
-so its views name none of 0.9.18 to 0.9.21, and a connector of 0.9.15's
+It writes no `medicines.json`, no history, no `bills.json` (so no card charges
+and no payment plans) and no `viewers`,
+so its views name none of 0.9.18 to 0.9.21, nor 0.12.0, and a connector of 0.9.15's
 contract or later still reads them. It writes `wearables.json` as medrec does,
 and no wearable record in any other view, so a connector of an earlier contract
 reading them shows no wearable anywhere. Without `viewers`, every account gets the
@@ -518,6 +522,19 @@ Two more views only medrec makes, in its layouts `medrec-bills/v1` and
   `same_as`, `applied`, `conflict` or `other_person` for what it paid.
   `kind: "bills"` lists each as kind `payment` (README, "Card charges"). Its
   `evidence`, the card's digits among it, is in no answer.
+  From medrec 0.12.0 a bill can have a `plan`, the payment plan the household
+  recorded on it, or `plan_on`, the id of the bill whose plan pays it. Unless
+  it is `settled`, its `detail` says what that plan comes to on the day of the
+  answer, from `paid_count`, `payments`, `left`, `currency` and `schedule`, in
+  place of what is left. A `schedule` row with `derived` is `about` its day.
+  One before the day of the answer with no `paid`, `pending` or `missed` is `no
+  payment seen yet for` it. While the plan's `missed` is 0, the bill is not
+  past due and is left out of the summary's `bills` as a settled one is. The
+  summary's `payment_plans`, after `bills`, has a line for each bill with a
+  `plan` of its own that is not settled, so `summary.json` does not have it. A
+  card charge whose first `applied` entry has `plan` paid the plan of its
+  `bill`, and no event. `card_last4`, the plan's `id`, `also` and `agreement`,
+  and `worth_a_call` are in no answer.
 - **`private.json`**, by id within `records`, `documents`, `events` and, from
   medrec 0.9.5, `studies`, and from 0.9.20 `cards`: the person's private items, each with its `area`
   and why (`from`). `marks_unreadable` says medrec could not read the
@@ -583,7 +600,7 @@ medrec writes both views for every person, even with nothing in them.
 
 `summary.json` is made without the payments: its bills are cut to 25 before
 a reader leaves the settled ones out. When it holds more than it lists and
-any bill is settled, this connector makes the bills section again from
+any bill is settled, or on a payment plan with none missed (medrec 0.12.0), this connector makes the bills section again from
 `documents.json`, by medrec's rule (the newest statement of each account
 with an amount due). From medrec 0.9.13 a bill whose amount due is an
 invoice's only amount carries `amount_due_from`, as its statement does, and

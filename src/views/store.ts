@@ -20,8 +20,9 @@ import type { Folder } from '../records/folder';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from '../records/model';
 import { isObject, parseExact } from '../records/numbers';
 import { OpenText, nameOf, notShown, shownClaim, type Parts, type SearchParts } from '../records/parts';
+import { planOf } from '../records/plans';
 import { atBase, sourcesOf } from '../records/sources';
-import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Account, type Bills, type Candidate, type CardRow, type SourceBillRow, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
+import { RawStore, eventOrder, eventsNotPrepared, merged, passes, recordOrder, upTo, type Account, type Bills, type Candidate, type CardRow, type PlannedBill, type SourceBillRow, type Events, type RecordFilter, type Skip, type Store } from '../records/store';
 import type { PaperFields } from '../records/fields';
 import type { Privacy } from '../records/private';
 import { SCHEDULE_SCHEMA, SCHEDULE_SINCE, type NoSchedule, type ScheduleView } from '../records/schedule';
@@ -212,20 +213,25 @@ export function privacyOf(view: PrivateView): Privacy {
 }
 
 /** bills.json as a reader needs it (medrec-bills/v1). */
-export type BillsView = { cards?: unknown; bills?: Record<string, { settled?: unknown; left?: unknown; conflict?: { event?: unknown } | null; record?: unknown; date?: unknown; organization?: unknown; title?: unknown; currency?: unknown; status?: unknown; amount_due?: unknown; papers?: Json }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
+export type BillsView = { cards?: unknown; bills?: Record<string, { settled?: unknown; left?: unknown; conflict?: { event?: unknown } | null; record?: unknown; date?: unknown; organization?: unknown; title?: unknown; currency?: unknown; status?: unknown; amount_due?: unknown; papers?: Json; plan?: unknown; plan_on?: unknown }>; in_error?: Record<string, { as?: unknown; bill?: unknown; not_applied?: { from?: unknown }[] }> };
 
 /** What bills.json gives of a person's bills, by document id. */
 export function billsOf(view: BillsView): Bills {
   const gone = new Map(Object.entries(view.in_error ?? {}));
   const kept = (id: string) => gone.get(id)?.not_applied ?? [];
+  const bills = view.bills ?? {};
+  const onPlan = (id: string) => {
+    const plan = planOf(bills, id);
+    return plan ? { plan } : {};
+  };
   return {
-    standing: new Map(Object.entries(view.bills ?? {}).map(([id, b]) => [id, { settled: b.settled === true, ...(typeof b.left === 'string' ? { left: b.left } : {}), ...(typeof b.conflict?.event === 'string' ? { conflict: b.conflict.event } : {}) }])),
+    standing: new Map(Object.entries(bills).map(([id, b]) => [id, { settled: b.settled === true, ...(typeof b.left === 'string' ? { left: b.left } : {}), ...(typeof b.conflict?.event === 'string' ? { conflict: b.conflict.event } : {}), ...onPlan(id) }])),
     lost: new Map([...gone].filter(([, g]) => g.as === 'bill').map(([id]) => [id, kept(id).some((x) => x.from === 'household')])),
     kept: (paper) => {
       const of = gone.get(paper)?.bill;
       return kept(typeof of === 'string' ? of : paper).length;
     },
-    sources: Object.entries(view.bills ?? {}).flatMap(([id, b]): SourceBillRow[] => {
+    sources: Object.entries(bills).flatMap(([id, b]): SourceBillRow[] => {
       if (!Object.hasOwn(b, 'record')) return [];
       const text = (v: unknown) => (typeof v === 'string' ? v : undefined);
       const row: SourceBillRow = { id, settled: b.settled === true };
@@ -245,7 +251,16 @@ export function billsOf(view: BillsView): Bills {
         if (t !== undefined) row[k] = t;
       }
       const a = Array.isArray(c.applied) ? c.applied[0] : undefined;
-      if (isObject(a)) row.paid = { ...(typeof a.event === 'string' ? { event: a.event } : {}), pending: a.pending === true, claim: a.equals === 'claim' };
+      if (isObject(a)) row.paid = { ...(typeof a.event === 'string' ? { event: a.event } : {}), pending: a.pending === true, claim: a.equals === 'claim', ...(Object.hasOwn(a, 'plan') ? { plan: { bill: typeof a.bill === 'string' ? a.bill : '' } } : {}) };
+      return [row];
+    }),
+    planned: Object.entries(bills).flatMap(([id, b]): PlannedBill[] => {
+      if (!isObject(b.plan as Json) || b.settled === true) return [];
+      const row: PlannedBill = { id, plan: b.plan as JsonObject };
+      for (const k of ['title', 'date', 'organization'] as const) {
+        const v = b[k];
+        if (typeof v === 'string') row[k] = v;
+      }
       return [row];
     }),
   };

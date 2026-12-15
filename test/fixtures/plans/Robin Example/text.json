@@ -1,0 +1,15 @@
+{
+  "schema": "medrec-text/v1",
+  "person": "p_fdgu5vjvdovg2esjyezp",
+  "texts": {
+    "d_ckdnzbs4ju523un3qxqr": "Example Harbor Hospital\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-11-20\nAccount number: EX-000123\nAmount due: $1160.00\nDue date: 2026-12-10\nInvented for tests\n",
+    "d_eambw3ktmzacu6gezlqm": "Example Walk-in Clinic\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-06-01\nAccount number: EX-000600\nAmount due: $35.00\nDue date: 2026-06-20\nInvented for tests\n",
+    "d_epf4v7ejwjfzir6pvf4e": "Example Dental Lab\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-08-06\nAccount number: EX-000500\nAmount due: $25.00\nDue date: 2026-08-26\nInvented for tests\n",
+    "d_jvthxbyi4hyip7zdc26r": "Example Harbor Hospital\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-09-20\nAccount number: EX-000123\nAmount due: $1200.00\nDue date: 2026-10-10\nInvented for tests\n",
+    "d_msg7zxmqwatzlzwuiztj": "Example Dental Studio\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-08-05\nAccount number: EX-000400\nAmount due: $50.00\nDue date: 2026-08-25\nInvented for tests\n",
+    "d_utgts6naf53hxeh6rqjd": "Example Harbor Hospital\nPatient: Robin Example\nPayment agreement\n60 payments, one each month\nInvented for tests\n",
+    "d_xxdcltydj6bfobdp7t3q": "Example Quiet Clinic\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-09-01\nAccount number: EX-000700\nAmount due: $60.00\nDue date: 2026-09-21\nInvented for tests\n",
+    "d_ygnypf7x54tt2dcthhco": "Sample Eye Room\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-05-20\nAccount number: EX-000300\nAmount due: $40.00\nDue date: 2026-06-10\nInvented for tests\n",
+    "d_ztme5j7fgg5hnfkewquq": "Sample Imaging Center\nPatient: Robin Example\nBILLING STATEMENT\nStatement date: 2026-07-20\nAccount number: EX-000200\nAmount due: $90.00\nDue date: 2026-08-10\nInvented for tests\n"
+  }
+}

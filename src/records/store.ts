@@ -107,6 +107,17 @@ export interface Standing {
   left?: string;
   /** The event of another visit whose claim's share is what was paid (bills.json `conflict`, medrec 0.9.13 and later); any reason is a conflict. */
   conflict?: string;
+  /** The payment plan that pays it, its own or another bill's (medrec 0.12.0 and later). */
+  plan?: JsonObject;
+}
+
+/** A bill with a payment plan of its own, as the summary lists it (medrec 0.12.0 and later). */
+export interface PlannedBill {
+  id: string;
+  title?: string;
+  date?: string;
+  organization?: string;
+  plan: JsonObject;
 }
 
 /** A person's bills, from their bills.json. */
@@ -121,6 +132,8 @@ export interface Bills {
   sources: readonly SourceBillRow[];
   /** The card charges kept as evidence of what was paid (bills.json `cards`, medrec 0.9.20 and later), in its order. */
   cards: readonly CardRow[];
+  /** Those on a payment plan of their own and not settled, in bills.json's order. */
+  planned: readonly PlannedBill[];
 }
 
 /** A card charge as bills.json has it: what the answers show of it. The card's digits are not kept here. */
@@ -137,7 +150,7 @@ export interface CardRow {
   otherPerson: boolean;
   conflict: boolean;
   /** What it paid, the first of `applied`: the event, whether pending, and whether it equals one claim and not the visit's share. */
-  paid?: { event?: string; pending: boolean; claim: boolean };
+  paid?: { event?: string; pending: boolean; claim: boolean; /** The bill whose payment plan it paid, and no event (medrec 0.12.0 and later). */ plan?: { bill: string } };
 }
 
 /** A source's bill as bills.json has it (a row with `record`): what the answers show of it, each as given. */

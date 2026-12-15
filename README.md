@@ -7,11 +7,11 @@ assistant that accepts remote MCP connectors (Claude on the web, phone and
 desktop, and others; see [Assistants](#assistants)) can then answer questions
 from the records, with no computer left on to serve them.
 
-It offers the four tools of `medrec mcp` 0.11.1 under the same names, with the
+It offers the four tools of `medrec mcp` 0.12.0 under the same names, with the
 same descriptions and schemas (`spec/medrec-tools.json`). The answers are the
-same too: `test/golden.test.ts` holds 889 recorded calls of `medrec mcp` to
+same too: `test/golden.test.ts` holds 917 recorded calls of `medrec mcp` to
 this connector's answers, to the character. No answer says how many items are
-private (below), as medrec 0.11.1 does not. What some of them need is in
+private (below), as medrec 0.12.0 does not. What some of them need is in
 medrec's views alone, and without those an answer differs as said below.
 
 The connector reads the records and medrec's views. It does not read what
@@ -242,7 +242,7 @@ Not affiliated with Anthropic, Google, OpenAI or Cloudflare.
 - **Public pages hold nothing of yours.** With no sign-in, `/` says what this
   is, `GET /terms` gives LOINC's notice, and `GET /version` gives the
   connector's version and the medrec contract it follows:
-  `{"version": "0.1.0", "medrec_contract": "0.11.1"}`. None says anything of
+  `{"version": "0.1.0", "medrec_contract": "0.12.0"}`. None says anything of
   the folder, the accounts or the records.
 
 What it cannot protect against: anyone who controls your Cloudflare account,
@@ -434,6 +434,20 @@ At the limits:
   leaves out a private charge, and one near no visit or fitting another
   person's visits too, even one its `name` names, since every charge has the
   same title. It names a visit only where it would show it.
+- **Payment plans.** From medrec 0.12.0 the household can record what they
+  agreed with a biller (`medrec bills plan --write`). The bill's `detail` in
+  `kind: "bills"` then says what is paid, left, next and missed, as of the day
+  of the answer: `on a payment plan: 2 of 12 paid, 750.00 USD left, next 75.00
+  on 2027-02-20`. A day medrec worked out is `about` that day, and one past
+  with nothing seen is `no payment seen yet for`, never missed. Another bill
+  the plan pays says the same: the two are one balance. A bill on a plan with
+  no payment missed is not past due and not in the summary's `bills`. The
+  summary lists each plan not paid in full in a section of its own,
+  `payment_plans`. A card charge that paid one says `paid a bill's payment
+  plan (<bill>)`, or `payment pending on` it, and names the bill only where the
+  answer would show it. No answer gives the card's digits. Without a current
+  `bills.json` no answer has a plan, and the `bills-not-prepared` warning says
+  so.
 - **Inferred amounts.** From medrec 0.9.13 an invoice no label gives an amount
   due for may take its only amount as one (`amount_due_from`). The connector
   says it is inferred, "the invoice's only amount", in the document's
@@ -576,12 +590,15 @@ what the script writes: the release's notes say so.
 
 Views from medrec 0.9.11 and later name the oldest medrec contract a reader
 must follow (`reader` in `views.json`; without it, the medrec that wrote them).
-This version follows 0.11.1's. Of views that name a later one, or a value it
+This version follows 0.12.0's. Of views that name a later one, or a value it
 cannot read, it reads nothing: every tool says the connector needs updating,
 and none falls back to the folder's own files. Views that `npm run views` wrote
 before 0.9.11's contract name none, and every tool asks for one more run of it.
 `GET /version` gives the contract a deployment follows (`medrec_contract`), so
-a script can check it before a newer medrec writes the views. medrec 0.10.0 to
+a script can check it before a newer medrec writes the views. medrec 0.12.0's
+views name 0.12.0: a connector of an earlier contract would call a bill on a
+payment plan unpaid or past due, so it reads none of them and asks to be
+updated. medrec 0.10.0 to
 0.11.1 changed nothing in the views or the records a reader reads, and their
 views name 0.9.23, as 0.9.23's do. medrec 0.9.23's
 views name 0.9.23: a connector of an earlier contract that read a person's own

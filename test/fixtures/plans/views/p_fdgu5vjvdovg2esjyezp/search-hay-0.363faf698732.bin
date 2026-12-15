@@ -1,0 +1,91 @@
+Sample Clinic East
+2026-01-01 99.0 USD Sample Clinic East 2026-01-01 2026-12-31 urn:example:payment|0000041 Sample Clinic East
+2026-01-15 Sample Clinic East 15.0 USD 15.0 USD 0.0 USD Synthetic nurse call 15.0 USD Sample Clinic East
+2026-04-02 Sample Clinic East 25.0 USD 25.0 USD Synthetic lab draw 25.0 USD Sample Clinic East
+2026-05-10 Sample Clinic East 2026-05-10 2026-05-10 60.0 USD 45.0 USD 45.0 USD 2026-05-10 Synthetic follow-up Example Clinician Two 60.0 USD 45.0 USD eye.pdf
+Sample Eye Room Bill
+Sample Eye Room
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-05-20
+Account number: EX-000300
+Amount due: $40.00
+Due date: 2026-06-10
+Invented for tests
+plain.pdf
+Example Walk-in Clinic Bill
+Example Walk-in Clinic
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-06-01
+Account number: EX-000600
+Amount due: $35.00
+Due date: 2026-06-20
+Invented for tests
+scan.pdf
+Sample Imaging Center Bill
+Sample Imaging Center
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-07-20
+Account number: EX-000200
+Amount due: $90.00
+Due date: 2026-08-10
+Invented for tests
+tooth.pdf
+Example Dental Studio Bill
+Example Dental Studio
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-08-05
+Account number: EX-000400
+Amount due: $50.00
+Due date: 2026-08-25
+Invented for tests
+toothlab.pdf
+Example Dental Lab Bill
+Example Dental Lab
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-08-06
+Account number: EX-000500
+Amount due: $25.00
+Due date: 2026-08-26
+Invented for tests
+held.pdf
+Example Quiet Clinic Bill
+Example Quiet Clinic
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-09-01
+Account number: EX-000700
+Amount due: $60.00
+Due date: 2026-09-21
+Invented for tests
+stay.pdf
+Example Harbor Hospital Bill
+Example Harbor Hospital
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-09-20
+Account number: EX-000123
+Amount due: $1200.00
+Due date: 2026-10-10
+Invented for tests
+terms.pdf
+Example Harbor Hospital Letter
+Example Harbor Hospital
+Patient: Robin Example
+Payment agreement
+60 payments, one each month
+Invented for tests
+staynext.pdf
+Example Harbor Hospital Bill
+Example Harbor Hospital
+Patient: Robin Example
+BILLING STATEMENT
+Statement date: 2026-11-20
+Account number: EX-000123
+Amount due: $1160.00
+Due date: 2026-12-10
+Invented for tests

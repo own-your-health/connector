@@ -12,9 +12,10 @@ import { Gate, PRIVATE_PER_PERSON, names, type Privacy } from './private';
 import { allOf, billsInError, inError, type Errors } from './errors';
 import { HEADING, heads } from './panels';
 import { withoutPapers } from './papers';
+import { kept as keptPlan, saidPlan } from './plans';
 import { STANDING_KINDS, differ, paperNote, type Line as StandingLine, type Standings } from './standing';
 import { each, mapped, standingRows, type ListRows } from './standing-rows';
-import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type CardRow, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why, type Account } from './store';
+import { NO_EVENTS, eventOrder, recordOrder, searchHousehold, searchTerms, takeMerged, type Bills, type CardRow, type PlannedBill, type RecordFilter, type SourceBillRow, type Standing, type Store, type Why, type Account } from './store';
 import { printedOfClaim, printedOfDocument, printedOfEvent, printedOfRecord, printedOfTitle, type LabelsFile, type Printed, type ProviderLabels } from './provider-labels';
 import type { DocumentEntry, Household, Json, JsonObject, ListedRecord, Note, Person, RecordEntry } from './model';
 import { addCounts, countsNothing, entryFields, historyUnreadable, said as historySaid, title as historyTitle } from './history';
@@ -411,7 +412,7 @@ async function changedOf(ctx: Context, h: Household, p: Person): Promise<Changed
   return recent.length === 0 ? undefined : { updates: recent.length, since, counts: addCounts(recent.map((e) => e.counts)) };
 }
 
-function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string>, area: (id: string) => string | undefined = () => undefined, names: CodeNames = NO_NAMES, changed: Changed = undefined): Record<string, unknown> {
+function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string>, area: (id: string) => string | undefined = () => undefined, names: CodeNames = NO_NAMES, changed: Changed = undefined, planned: readonly PlannedBill[] = []): Record<string, unknown> {
   const out: Record<string, unknown>[] = [];
   const section = (name: string, more: number, items: Line[], note = notes.get(name)) =>
     out.push({ section: name, items: items.map((l) => line({ ...l, plain_name: l.name_key === undefined ? undefined : plainName(names, l.name_key, false, false), private: l.id === undefined ? undefined : area(l.id) })), more, ...(note === undefined ? {} : { note }) });
@@ -441,6 +442,8 @@ function sections(s: Summary, current: Part[], notes: ReadonlyMap<string, string
       id: b.document ?? b.record,
     })),
   );
+  // The bills on a payment plan not paid in full (medrec 0.12.0), which bills.json alone knows. One with a payment missed is in `bills` too.
+  if (planned.length > 0) section('payment_plans', 0, planned.map((b) => ({ name: clip(b.title ?? BILL, CLIP), date: b.date, detail: saidPlan(b.plan, s.as_of), source: b.organization, id: b.id })));
   // A history that does not read has its section, of no line, to say so.
   if (changed === 'unreadable') out.push({ section: 'changes', items: [], more: 0, note: 'the history does not read: `medrec changes` names the file and what to do' });
   return { person: s.person.name, as_of: s.as_of, counts: s.counts, sources: s.sources.map((x) => ordered(x as unknown as Record<string, unknown>, ['source', 'records', 'newest'])), sections: out };
@@ -471,16 +474,17 @@ async function summaryTool(a: Args, ctx: Context): Promise<Record<string, unknow
   const current = currentParts(s, words, allOf(errors), ctx.today);
   // Last, so a request the labels take is never one the answer needs.
   const plain = current.some((x) => x.list.items.some((l) => l.name_key !== undefined)) ? await codeNames(ctx, h, p) : NO_NAMES;
-  return { people: rows, summary: sections(s, current, errorNotes(errors, bills), (id) => privacy.areas.get(id), plain, changed) };
+  return { people: rows, summary: sections(s, current, errorNotes(errors, bills), (id) => privacy.areas.get(id), plain, changed, bills?.planned) };
 }
 
 /**
- * The summary's bills without those bills.json has settled. The views' summary
+ * The summary's bills without those bills.json has settled, or has on a
+ * payment plan with none missed (medrec 0.12.0). The views' summary
  * is cut before they are known: when it holds more than it lists and any is
  * settled, the list is made again from the person's documents.
  */
 async function unsettled(ctx: Context, h: Household, p: Person, b: Summary['bills'], { standing, sources }: Bills): Promise<Summary['bills']> {
-  const settled = new Set([...standing].filter(([, x]) => x.settled).map(([id]) => id));
+  const settled = new Set([...standing].filter(([, x]) => x.settled || keptPlan(x.plan)).map(([id]) => id));
   if (settled.size === 0) return b;
   // A source's bill is settled under its record, a paper bill under its document.
   const isSettled = (x: Summary['bills']['items'][number]) => (x.record !== undefined ? settled.has(x.record) : x.document !== undefined && settled.has(x.document));
@@ -1059,8 +1063,10 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         if (!holdsRange(r, b.date) || !named(title)) continue;
         const currency = b.currency ?? 'USD';
         let detail = 'bill';
+        const plan = of?.standing.get(b.id)?.plan;
         if (b.status === 'cancelled') detail += ', cancelled';
         else if (b.settled) detail += ', paid';
+        else if (plan) detail += `, ${saidPlan(plan, ctx.today)}`;
         else if (b.left !== undefined) detail += `, ${b.left} ${currency} left`;
         const papers = b.papers === undefined ? undefined : shared ? withoutHeld(gate, p, { papers: b.papers }) : { papers: b.papers };
         const it: Item = { kind: 'bill', person: p.name, date: b.date, title: clip(title, CLIP), detail, not_shown: notShown(gate.part(p, b.id)), source: b.organization, id: b.id, amount_due: b.amount_due === undefined ? undefined : `${b.amount_due} ${currency}`, doc_type: 'bill' };
@@ -1073,7 +1079,7 @@ async function recordsTool(a: Args, ctx: Context): Promise<Record<string, unknow
         const title = `Card charge ${c.amount ?? ''} ${currency}`;
         // Asked for by where as well.
         if (!named(title) && !(c.provider !== undefined && named(c.provider))) continue;
-        rows.push({ p, it: { kind: 'payment', person: p.name, date: c.on, title, detail: `card charge, ${cardPaid(c, (event) => !shared || !gate.heldBack(p, event))}`, source: c.provider, id: c.card, doc_type: 'payment' } });
+        rows.push({ p, it: { kind: 'payment', person: p.name, date: c.on, title, detail: `card charge, ${cardPaid(c, (id) => !shared || !gate.heldBack(p, id))}`, source: c.provider, id: c.card, doc_type: 'payment' } });
       }
     }
   }
@@ -1115,7 +1121,7 @@ function billsNotPrepared(p: Person, ofSource = false): Warning {
     : '';
   return {
     code: 'bills-not-prepared',
-    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments may be missing.${sources} Tell the user medrec ${ofSource ? '0.9.15' : '0.9.1'} or later prepares them on its next pass on the household's computer (medrec refresh)`,
+    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments and payment plans may be missing.${sources} Tell the user medrec ${ofSource ? '0.9.15' : '0.9.1'} or later prepares them on its next pass on the household's computer (medrec refresh)`,
   };
 }
 
@@ -1358,7 +1364,8 @@ const cmpOptS = (a: unknown, b: unknown) => cmpOptRaw(a as string | undefined, b
 
 /**
  * A document as a list item; a bill with `standing` from bills.json says it is
- * paid or what is left, and a settled one is never past due. `conflict` is the
+ * paid, what its payment plan comes to or what is left; one settled, or on a
+ * plan with none missed, is never past due. `conflict` is the
  * event of another visit whose claim is what was paid, `null` when the answer
  * holds that event back.
  */
@@ -1366,13 +1373,14 @@ function documentItem(person: string, d: DocumentEntry, title: string, today: st
   const s = d.statement ?? undefined;
   const due = s?.due_date ?? undefined;
   const settled = standing?.settled === true;
-  const pastDue = !settled && due !== undefined && cmpS(due, today) < 0;
+  const pastDue = !settled && !keptPlan(standing?.plan) && due !== undefined && cmpS(due, today) < 0;
   let detail = label(d.doc_type);
   const how = inferred(s);
   if (how !== undefined) detail += `, amount due ${how}`;
   if (conflict !== undefined) detail += `, what was paid equals the share of another visit's claim${conflict === null ? '' : ` (${conflict})`}, so it may not be for this one`;
   if (pastDue) detail += ', past due';
   if (settled) detail += ', paid';
+  else if (standing?.plan) detail += `, ${saidPlan(standing.plan, today)}`;
   else if (standing?.left !== undefined && s?.amount_due && s.amount_due.amount !== standing.left) detail += `, ${standing.left} left`;
   return {
     kind: 'document',
@@ -1626,12 +1634,16 @@ export function marked(cs: string[], first: number): string {
   return out;
 }
 
-/** What a card charge paid, in medrec 0.9.20's words. The event it paid is named only where `shown` says the answer may name it. */
-export function cardPaid(c: CardRow, shown: (event: string) => boolean): string {
+/** What a card charge paid, in medrec's words. The event it paid, or the bill whose payment plan it paid (medrec 0.12.0), is named only where `shown` says the answer may name it. */
+export function cardPaid(c: CardRow, shown: (id: string) => boolean): string {
   if (c.sameAs !== undefined) return "the same as the source's payment";
   if (c.otherPerson) return "also fits another person's visits, so it pays none";
   if (c.conflict) return 'fits more than one visit or claim, so it pays none';
   if (c.paid === undefined) return 'paid no visit';
+  if (c.paid.plan) {
+    const { bill } = c.paid.plan;
+    return `${c.paid.pending ? 'payment pending on' : 'paid'} a bill's payment plan${shown(bill) ? ` (${bill})` : ''}`;
+  }
   const event = c.paid.event ?? '';
   const at = shown(event) ? ` (${event})` : '';
   if (c.paid.pending) return `payment pending at a visit${at}`;
