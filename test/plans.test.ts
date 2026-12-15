@@ -96,7 +96,9 @@ describe('a bill on a payment plan', () => {
     writeFileSync(join(at, VIEWS_INDEX), JSON.stringify(v));
     const got = await ask('medrec_records', { kind: 'bills', person: 'Robin', limit: 50 }, undefined, at);
     expect(JSON.stringify(got.items)).not.toContain('payment plan');
-    expect(got.warnings!.find((w) => w.code === 'bills-not-prepared')!.message).toContain('payment plans may be missing');
+    const warning = got.warnings!.find((w) => w.code === 'bills-not-prepared')!.message;
+    expect(warning).toContain('payment plans may be missing');
+    expect(warning).toContain('payment plans: 0.12.0 or later');
     expect((await ask('medrec_summary', { person: 'Robin' }, undefined, at)).summary.sections.map((s) => s.section)).not.toContain('payment_plans');
   });
 });

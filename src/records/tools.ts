@@ -1121,7 +1121,7 @@ function billsNotPrepared(p: Person, ofSource = false): Warning {
     : '';
   return {
     code: 'bills-not-prepared',
-    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments and payment plans may be missing.${sources} Tell the user medrec ${ofSource ? '0.9.15' : '0.9.1'} or later prepares them on its next pass on the household's computer (medrec refresh)`,
+    message: `medrec has not prepared ${p.name}'s payments for assistants: ${p.name}'s bills show what each statement asked, and payments and payment plans may be missing.${sources} Tell the user medrec ${ofSource ? '0.9.15' : '0.9.1'} or later prepares them (payment plans: 0.12.0 or later) on its next pass on the household's computer (medrec refresh)`,
   };
 }
 
