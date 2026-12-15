@@ -651,7 +651,7 @@ Cloud console.
 npm ci
 npm test            # parity with medrec, the Worker end to end, the pieces
 npm run verify      # what CI runs: types, tests, pinned copies, no personal data, bundle
-npm run golden      # re-record medrec's answers (needs `medrec` on PATH)
+npm run golden      # re-record medrec's answers (needs a debug medrec first on PATH: cargo build in medrec-cli, then PATH=<medrec-cli>/target/debug:$PATH)
 npm run bench:cpu   # CPU per call in Node: bench/views.cpu.ts (views), parts.cpu.ts (files read whole), request.cpu.ts
 npm run bench       # CPU per call in workerd under wrangler dev (its local KV and D1 add CPU)
 npm run views -- <folder>   # write the reference views into a records folder on disk; --force replaces medrec's
