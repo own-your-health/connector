@@ -7168,6 +7168,223 @@
       "arguments": {
         "query": "steps"
       }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_summary",
+      "arguments": {
+        "person": "Alex"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_summary",
+      "arguments": {}
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "response_format": "detailed"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Alex"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "doc_type": "bill"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "doc_type": "payment"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "doc_type": "payment"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "name": "Harbor"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "name": "Quiet"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "name": "Card charge"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "since": "2026-09-01",
+        "until": "2026-10-31"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "bills",
+        "person": "Robin",
+        "limit": 4
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "documents"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "documents",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "timeline",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_records",
+      "arguments": {
+        "kind": "events",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "payment plan"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_search",
+      "arguments": {
+        "query": "statement",
+        "person": "Robin"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_jvthxbyi4hyip7zdc26r"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_ckdnzbs4ju523un3qxqr"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_xxdcltydj6bfobdp7t3q"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "d_utgts6naf53hxeh6rqjd"
+      }
+    },
+    {
+      "folder": "plans",
+      "name": "medrec_document",
+      "arguments": {
+        "id": "r_f5wsogoutjpywp5673uf"
+      }
     }
   ]
 }

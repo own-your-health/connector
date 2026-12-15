@@ -1,0 +1,1509 @@
+{
+  "schema": "medrec-index/v1",
+  "person": "p_fdgu5vjvdovg2esjyezp",
+  "rev": 11,
+  "documents": [
+    {
+      "id": "d_jvthxbyi4hyip7zdc26r",
+      "path": "Robin Example/Claims/2026/2026-09-20_bill_example_harbor_hospital_stay.pdf",
+      "sha256": "925fb838ba684e6d39ab4fc8a34793bea40902c1e636e7eb9d9dbe5c1a52dc63",
+      "md5": "01bf8ce06cd95b65309e961accd25db8",
+      "size": 819,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "stay.pdf",
+      "doc_type": "bill",
+      "date": "2026-09-20",
+      "organization": "Example Harbor Hospital",
+      "filed_at": "2026-12-15T14:52:08Z",
+      "origin": {
+        "kind": "file",
+        "name": "stay.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 179,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        12673155,
+        188939400,
+        128775049,
+        582945372,
+        84360603,
+        37099081,
+        40625088,
+        80489677,
+        6450985,
+        19156741,
+        79843062,
+        155870605,
+        18903456,
+        179506104,
+        371454741,
+        163179235,
+        181956483,
+        145212872,
+        67019075,
+        5441030,
+        53856234,
+        541103261,
+        105315447,
+        342426985,
+        53680398,
+        43219668,
+        134594687,
+        677257512,
+        404371321,
+        3857840,
+        43342839,
+        88714789,
+        56902406,
+        94355384,
+        22352343,
+        219410341,
+        106486039,
+        1131376,
+        40455350,
+        143160661,
+        55146029,
+        87347313,
+        182891450,
+        126797433,
+        221354689,
+        313010710,
+        44318875,
+        210739944,
+        18036379,
+        421639738,
+        85135790,
+        76047921,
+        19606730,
+        195905520,
+        286239955,
+        236431023,
+        683438621,
+        284853552,
+        41051914,
+        101066349,
+        283169401,
+        39876641,
+        360923627,
+        319654371
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-09-20",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Example Harbor Hospital",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-09-20",
+        "amount_due": {
+          "amount": "1200.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-10-10",
+        "account": "EX-000123"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:08Z",
+        "raw_path": "Robin Example/Claims/2026/2026-09-20_bill_example_harbor_hospital_stay.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_ckdnzbs4ju523un3qxqr",
+      "path": "Robin Example/Claims/2026/2026-11-20_bill_example_harbor_hospital_staynext.pdf",
+      "sha256": "b0e1b1c7f8a55d5eca1be89fb5a17105b594c5e09dc9f0b99baa5737b401c53d",
+      "md5": "4e9a15de38aaa0f4bc0ed1f121026511",
+      "size": 819,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "staynext.pdf",
+      "doc_type": "bill",
+      "date": "2026-11-20",
+      "organization": "Example Harbor Hospital",
+      "filed_at": "2026-12-15T14:52:08Z",
+      "origin": {
+        "kind": "file",
+        "name": "staynext.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 179,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        12673155,
+        188939400,
+        128775049,
+        273535542,
+        84360603,
+        37099081,
+        40625088,
+        80489677,
+        6450985,
+        19156741,
+        79843062,
+        155870605,
+        18903456,
+        179506104,
+        284356647,
+        422713225,
+        181956483,
+        81350370,
+        67019075,
+        5441030,
+        53856234,
+        187781895,
+        158190324,
+        425346635,
+        53680398,
+        43219668,
+        134594687,
+        102172812,
+        404371321,
+        3857840,
+        43342839,
+        305193745,
+        56902406,
+        94355384,
+        22352343,
+        551696750,
+        106486039,
+        1131376,
+        150681570,
+        156283712,
+        98743880,
+        10710924,
+        182891450,
+        126797433,
+        218803219,
+        449133904,
+        421871536,
+        45373895,
+        642864572,
+        445256177,
+        85135790,
+        76047921,
+        190741265,
+        368955529,
+        7000019,
+        236431023,
+        307230407,
+        284853552,
+        36790975,
+        316124686,
+        155408525,
+        738467984,
+        122187573,
+        319654371
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-11-20",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Example Harbor Hospital",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-11-20",
+        "amount_due": {
+          "amount": "1160.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-12-10",
+        "account": "EX-000123"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:08Z",
+        "raw_path": "Robin Example/Claims/2026/2026-11-20_bill_example_harbor_hospital_staynext.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_ztme5j7fgg5hnfkewquq",
+      "path": "Robin Example/Claims/2026/2026-07-20_bill_sample_imaging_center_scan.pdf",
+      "sha256": "c305040fcdc468c17ba41abba2c07d34b12d7a6ccc2d3a0b6b459279fe11a1c3",
+      "md5": "1233b2fb987bf7a90dfbba8636e12561",
+      "size": 815,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "scan.pdf",
+      "doc_type": "bill",
+      "date": "2026-07-20",
+      "organization": "Sample Imaging Center",
+      "filed_at": "2026-12-15T14:52:08Z",
+      "origin": {
+        "kind": "file",
+        "name": "scan.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 175,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        189571717,
+        66846019,
+        73649461,
+        453307274,
+        75573446,
+        24571099,
+        8977001,
+        93165446,
+        6450985,
+        19156741,
+        79843062,
+        108290374,
+        11088639,
+        179506104,
+        330410109,
+        120866169,
+        181956483,
+        105202539,
+        67019075,
+        55312100,
+        53856234,
+        48209153,
+        813552,
+        59342849,
+        261790702,
+        43219668,
+        199892084,
+        79312326,
+        146944991,
+        3857840,
+        43342839,
+        202691733,
+        8951320,
+        35147756,
+        112536620,
+        4014965,
+        18233552,
+        1131376,
+        150681570,
+        216932147,
+        3360790,
+        78086939,
+        34037140,
+        69845367,
+        20452611,
+        168160450,
+        37533441,
+        34798267,
+        415840350,
+        180215511,
+        85135790,
+        76047921,
+        362293272,
+        186642404,
+        279490015,
+        236431023,
+        365741827,
+        748255473,
+        41051914,
+        316124686,
+        58804020,
+        110263947,
+        3797769,
+        124848492
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-07-20",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Sample Imaging Center",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-07-20",
+        "amount_due": {
+          "amount": "90.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-08-10",
+        "account": "EX-000200"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:08Z",
+        "raw_path": "Robin Example/Claims/2026/2026-07-20_bill_sample_imaging_center_scan.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_ygnypf7x54tt2dcthhco",
+      "path": "Robin Example/Claims/2026/2026-05-20_bill_sample_eye_room_eye.pdf",
+      "sha256": "5b678bde3ecb7494d7568c63c9eb2b7fd3a93dea5f5fd8a65b0dbf619a9366a5",
+      "md5": "07faf39f1f4eb905da91ec7b724365c1",
+      "size": 809,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "eye.pdf",
+      "doc_type": "bill",
+      "date": "2026-05-20",
+      "organization": "Sample Eye Room",
+      "filed_at": "2026-12-15T14:52:08Z",
+      "origin": {
+        "kind": "file",
+        "name": "eye.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 169,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        278484117,
+        159800249,
+        623035675,
+        147192320,
+        52877932,
+        37099081,
+        70310720,
+        93165446,
+        6450985,
+        19156741,
+        28066737,
+        59220355,
+        2383740,
+        90666121,
+        130448863,
+        171428894,
+        50079968,
+        173531580,
+        67019075,
+        55312100,
+        53856234,
+        204603845,
+        101977296,
+        59503712,
+        94775423,
+        43219668,
+        436105557,
+        486316702,
+        212890907,
+        3857840,
+        43342839,
+        17048380,
+        169031744,
+        20724414,
+        312715996,
+        155836299,
+        310433148,
+        1131376,
+        150681570,
+        149862044,
+        181850179,
+        5132434,
+        182891450,
+        85050091,
+        221354689,
+        336558389,
+        421871536,
+        126441989,
+        138792962,
+        70322522,
+        85135790,
+        76047921,
+        192714840,
+        129648125,
+        178674334,
+        47132130,
+        161851367,
+        181128441,
+        41051914,
+        105020047,
+        240594721,
+        27414417,
+        223332906,
+        304521865
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-05-20",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Sample Eye Room",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-05-20",
+        "amount_due": {
+          "amount": "40.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-06-10",
+        "account": "EX-000300"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:08Z",
+        "raw_path": "Robin Example/Claims/2026/2026-05-20_bill_sample_eye_room_eye.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_msg7zxmqwatzlzwuiztj",
+      "path": "Robin Example/Claims/2026/2026-08-05_bill_example_dental_studio_tooth.pdf",
+      "sha256": "51af87cb6ae75da37224b5ac8ef65a08b14fa12affe6821af7749401c00403c8",
+      "md5": "fc118c202c3f5127e9ca1fd5f090b8ae",
+      "size": 815,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "tooth.pdf",
+      "doc_type": "bill",
+      "date": "2026-08-05",
+      "organization": "Example Dental Studio",
+      "filed_at": "2026-12-15T14:52:09Z",
+      "origin": {
+        "kind": "file",
+        "name": "tooth.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 175,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        354442093,
+        39841802,
+        7416642,
+        8573604,
+        84360603,
+        37099081,
+        70310720,
+        102589885,
+        6450985,
+        19156741,
+        79843062,
+        155870605,
+        79324522,
+        463221711,
+        553743085,
+        505437852,
+        144161873,
+        432900980,
+        211718283,
+        55312100,
+        53856234,
+        23933810,
+        158190324,
+        425346635,
+        261790702,
+        43219668,
+        129015270,
+        31316028,
+        649264343,
+        3857840,
+        43342839,
+        254942338,
+        200786032,
+        67348252,
+        193975861,
+        174293494,
+        179516489,
+        1131376,
+        67873510,
+        216932147,
+        181850179,
+        2462144,
+        120744907,
+        126797433,
+        221354689,
+        186044347,
+        35379584,
+        191458535,
+        642864572,
+        627682775,
+        276740947,
+        250609879,
+        362293272,
+        48615975,
+        80723737,
+        66296106,
+        13231543,
+        41549841,
+        41051914,
+        316124686,
+        183114332,
+        171266706,
+        161300953,
+        41972876
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-08-05",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Example Dental Studio",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-08-05",
+        "amount_due": {
+          "amount": "50.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-08-25",
+        "account": "EX-000400"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:09Z",
+        "raw_path": "Robin Example/Claims/2026/2026-08-05_bill_example_dental_studio_tooth.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_epf4v7ejwjfzir6pvf4e",
+      "path": "Robin Example/Claims/2026/2026-08-06_bill_example_dental_lab_toothlab.pdf",
+      "sha256": "e7e008eb7f5b081c0092edb319a450f2398daa5d64aa6aa8c5a47342a691e4d3",
+      "md5": "8e00996f3a4170673fcf4ccceb93bfc0",
+      "size": 812,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "toothlab.pdf",
+      "doc_type": "bill",
+      "date": "2026-08-06",
+      "organization": "Example Dental Lab",
+      "filed_at": "2026-12-15T14:52:09Z",
+      "origin": {
+        "kind": "file",
+        "name": "toothlab.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 172,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        63822889,
+        84209105,
+        73649461,
+        225892269,
+        84360603,
+        37099081,
+        70310720,
+        102589885,
+        6450985,
+        19156741,
+        79843062,
+        155870605,
+        79324522,
+        10248035,
+        231124521,
+        339591162,
+        181956483,
+        432900980,
+        156839167,
+        19426952,
+        53856234,
+        160647088,
+        158190324,
+        170188510,
+        261790702,
+        43219668,
+        436105557,
+        96767258,
+        318974999,
+        3857840,
+        43342839,
+        5506377,
+        200786032,
+        366758136,
+        20103781,
+        378443225,
+        179516489,
+        1131376,
+        115282266,
+        216932147,
+        181850179,
+        185545794,
+        163178177,
+        126797433,
+        212348886,
+        353875144,
+        60087290,
+        191458535,
+        629612793,
+        38374861,
+        263853891,
+        250609879,
+        362293272,
+        139186883,
+        114299955,
+        195185927,
+        59435640,
+        727977798,
+        41051914,
+        78315710,
+        522845208,
+        664865395,
+        52134573,
+        92385164
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-08-06",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Example Dental Lab",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-08-06",
+        "amount_due": {
+          "amount": "25.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-08-26",
+        "account": "EX-000500"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:09Z",
+        "raw_path": "Robin Example/Claims/2026/2026-08-06_bill_example_dental_lab_toothlab.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_eambw3ktmzacu6gezlqm",
+      "path": "Robin Example/Claims/2026/2026-06-01_bill_example_walk_in_clinic_plain.pdf",
+      "sha256": "99f3b4b3ddf629625398ef7e14ca36300419a9f54071624d0d0e3ab82cbf32bf",
+      "md5": "fb480e54067c01b92f620c5074e5a1af",
+      "size": 816,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "plain.pdf",
+      "doc_type": "bill",
+      "date": "2026-06-01",
+      "organization": "Example Walk-in Clinic",
+      "filed_at": "2026-12-15T14:52:09Z",
+      "origin": {
+        "kind": "file",
+        "name": "plain.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 176,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        13927147,
+        81108595,
+        75777336,
+        152280941,
+        84360603,
+        37099081,
+        70310720,
+        102589885,
+        6450985,
+        6392176,
+        79843062,
+        21069168,
+        74594124,
+        28791851,
+        129138621,
+        282716059,
+        114425237,
+        56321966,
+        211718283,
+        55312100,
+        52376509,
+        34863666,
+        158190324,
+        103368112,
+        121628149,
+        43219668,
+        44209245,
+        531327642,
+        41538278,
+        3857840,
+        43342839,
+        182337417,
+        101862291,
+        155536690,
+        286270841,
+        172593431,
+        104005918,
+        1131376,
+        118471272,
+        216932147,
+        181850179,
+        165711009,
+        125537748,
+        126797433,
+        221354689,
+        7537629,
+        251935894,
+        210739944,
+        263280791,
+        474415678,
+        119940390,
+        30692441,
+        362293272,
+        88257598,
+        178674334,
+        4187492,
+        399222602,
+        37198305,
+        41051914,
+        53250037,
+        186936041,
+        7288020,
+        3757693,
+        544402604
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-06-01",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Example Walk-in Clinic",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-06-01",
+        "amount_due": {
+          "amount": "35.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-06-20",
+        "account": "EX-000600"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:09Z",
+        "raw_path": "Robin Example/Claims/2026/2026-06-01_bill_example_walk_in_clinic_plain.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_xxdcltydj6bfobdp7t3q",
+      "path": "Robin Example/Claims/2026/2026-09-01_bill_example_quiet_clinic_held.pdf",
+      "sha256": "f75a7c67903d1cdaf613a8cbdf388218a0da46cefb4c39c24f92193441ec9153",
+      "md5": "f85062da79927b5e0871745a524da75f",
+      "size": 814,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "held.pdf",
+      "doc_type": "bill",
+      "date": "2026-09-01",
+      "organization": "Example Quiet Clinic",
+      "filed_at": "2026-12-15T14:52:09Z",
+      "origin": {
+        "kind": "file",
+        "name": "held.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 174,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        13927147,
+        188939400,
+        215025279,
+        152280941,
+        84360603,
+        37099081,
+        70310720,
+        102589885,
+        6450985,
+        19156741,
+        79843062,
+        72167545,
+        79324522,
+        349359066,
+        129138621,
+        505437852,
+        4323878,
+        432900980,
+        211718283,
+        55312100,
+        52376509,
+        244798288,
+        107917907,
+        111374598,
+        156663439,
+        43219668,
+        223310331,
+        283072583,
+        241252579,
+        3857840,
+        43342839,
+        44598029,
+        10977437,
+        378155737,
+        245679571,
+        345280235,
+        54804670,
+        1131376,
+        150681570,
+        11391640,
+        23504966,
+        439264871,
+        12771480,
+        126797433,
+        221354689,
+        176685245,
+        163852264,
+        210739944,
+        263280791,
+        21865979,
+        205634055,
+        59235179,
+        63150639,
+        134854703,
+        286239955,
+        151029117,
+        36700944,
+        313496407,
+        41051914,
+        159045543,
+        322262483,
+        4616319,
+        402948580,
+        285732247
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-09-01",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "bill",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Example Quiet Clinic",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "statement": {
+        "statement_date": "2026-09-01",
+        "amount_due": {
+          "amount": "60.00",
+          "currency": "USD"
+        },
+        "due_date": "2026-09-21",
+        "account": "EX-000700"
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:09Z",
+        "raw_path": "Robin Example/Claims/2026/2026-09-01_bill_example_quiet_clinic_held.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    },
+    {
+      "id": "d_utgts6naf53hxeh6rqjd",
+      "path": "Robin Example/Documents/2026/2026-10-01_letter_example_harbor_hospital_terms.pdf",
+      "sha256": "8c3f2ab831345f8d7615c0b4d924bec5292a3bb6088530c42e4067310520eb4e",
+      "md5": "9b151fd67f5250a27bdb3e393a3b6bcf",
+      "size": 728,
+      "media_type": "application/pdf",
+      "pages": 1,
+      "original_name": "terms.pdf",
+      "doc_type": "letter",
+      "date": "2026-10-01",
+      "organization": "Example Harbor Hospital",
+      "filed_at": "2026-12-15T14:52:09Z",
+      "origin": {
+        "kind": "file",
+        "name": "terms.pdf",
+        "action": "copied"
+      },
+      "text": {
+        "chars": 112,
+        "engines": [
+          "pdftotext 26.10.0"
+        ]
+      },
+      "minhash": [
+        464290358,
+        813182133,
+        374360308,
+        621933476,
+        257529830,
+        286765706,
+        70310720,
+        16511662,
+        6450985,
+        109749183,
+        537306268,
+        242261223,
+        35626545,
+        7680109,
+        339433488,
+        131771039,
+        111967684,
+        206062731,
+        293430486,
+        5441030,
+        233155302,
+        610391940,
+        158190324,
+        425346635,
+        53680398,
+        686375354,
+        326559639,
+        272323070,
+        600924693,
+        87632629,
+        317088119,
+        37533088,
+        302970106,
+        94355384,
+        158544266,
+        185922539,
+        226383798,
+        98684420,
+        198869759,
+        1036396369,
+        46170715,
+        79039009,
+        483966747,
+        372010882,
+        71676197,
+        342951475,
+        295070108,
+        55371042,
+        642864572,
+        1233828070,
+        118680444,
+        153983173,
+        56406482,
+        70259390,
+        256086785,
+        49269260,
+        609111438,
+        169614680,
+        411669599,
+        239581330,
+        308720981,
+        136940221,
+        73514659,
+        339372865
+      ],
+      "classification": {
+        "person": {
+          "proposal": {
+            "value": "p_fdgu5vjvdovg2esjyezp",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "date": {
+          "proposal": {
+            "value": "2026-10-01",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "doc_type": {
+          "proposal": {
+            "value": "letter",
+            "score": 99,
+            "confidence": "given"
+          }
+        },
+        "organization": {
+          "proposal": {
+            "value": "Example Harbor Hospital",
+            "score": 99,
+            "confidence": "given"
+          }
+        }
+      },
+      "provenance": {
+        "source": {
+          "kind": "scan"
+        },
+        "method": "file",
+        "filed_at": "2026-12-15T14:52:09Z",
+        "raw_path": "Robin Example/Documents/2026/2026-10-01_letter_example_harbor_hospital_terms.pdf",
+        "classified_by": "hand",
+        "filed_by": "medrec 0.12.0"
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "r_7e2flv7quuox6lsk4mkw",
+      "kind": "bill",
+      "key": "bill|urn:example:bill|0000031|2026-04-02",
+      "date": "2026-04-02",
+      "display": "Sample Clinic East",
+      "status": "cancelled",
+      "fields": {
+        "when": "2026-04-02",
+        "provider": "Sample Clinic East",
+        "billed": {
+          "amount": "25.0",
+          "currency": "USD"
+        },
+        "owed": {
+          "amount": "25.0",
+          "currency": "USD"
+        },
+        "lines": [
+          {
+            "code": {
+              "text": "Synthetic lab draw"
+            },
+            "billed": {
+              "amount": "25.0",
+              "currency": "USD"
+            }
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "east",
+            "fhir_base": "https://east.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Invoice",
+            "id": "inv-e1",
+            "version_id": "1",
+            "last_updated": "2026-06-01T11:00:00Z"
+          },
+          "fetched_at": "2026-06-01T12:00:00Z",
+          "filed_at": "2026-12-15T14:52:06Z",
+          "raw_path": "Robin Example/Records/fakeprov-east/Invoice/inv-e1.json",
+          "filed_by": "medrec 0.12.0"
+        }
+      ]
+    },
+    {
+      "id": "r_f5wsogoutjpywp5673uf",
+      "kind": "bill",
+      "key": "bill|urn:example:bill|0000032|2026-05-10",
+      "date": "2026-05-10",
+      "display": "Sample Clinic East",
+      "status": "issued",
+      "fields": {
+        "when": "2026-05-10",
+        "provider": "Sample Clinic East",
+        "service_period": {
+          "start": "2026-05-10",
+          "end": "2026-05-10"
+        },
+        "billed": {
+          "amount": "60.0",
+          "currency": "USD"
+        },
+        "patient_responsibility": {
+          "amount": "45.0",
+          "currency": "USD"
+        },
+        "owed": {
+          "amount": "45.0",
+          "currency": "USD"
+        },
+        "lines": [
+          {
+            "date": "2026-05-10",
+            "code": {
+              "text": "Synthetic follow-up"
+            },
+            "performer": "Example Clinician Two",
+            "billed": {
+              "amount": "60.0",
+              "currency": "USD"
+            },
+            "patient_responsibility": {
+              "amount": "45.0",
+              "currency": "USD"
+            }
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "east",
+            "fhir_base": "https://east.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Invoice",
+            "id": "inv-e2",
+            "version_id": "1",
+            "last_updated": "2026-06-01T11:00:00Z"
+          },
+          "fetched_at": "2026-06-01T12:00:00Z",
+          "filed_at": "2026-12-15T14:52:06Z",
+          "raw_path": "Robin Example/Records/fakeprov-east/Invoice/inv-e2.json",
+          "filed_by": "medrec 0.12.0"
+        }
+      ]
+    },
+    {
+      "id": "r_5cqzm32bhecczwcvq44q",
+      "kind": "bill",
+      "key": "bill|urn:example:bill|0000033|2026-01-15",
+      "date": "2026-01-15",
+      "display": "Sample Clinic East",
+      "status": "balanced",
+      "fields": {
+        "when": "2026-01-15",
+        "provider": "Sample Clinic East",
+        "billed": {
+          "amount": "15.0",
+          "currency": "USD"
+        },
+        "patient_paid": {
+          "amount": "15.0",
+          "currency": "USD"
+        },
+        "owed": {
+          "amount": "0.0",
+          "currency": "USD"
+        },
+        "lines": [
+          {
+            "code": {
+              "text": "Synthetic nurse call"
+            },
+            "billed": {
+              "amount": "15.0",
+              "currency": "USD"
+            }
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "east",
+            "fhir_base": "https://east.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "Invoice",
+            "id": "inv-e3",
+            "version_id": "1",
+            "last_updated": "2026-06-01T11:00:00Z"
+          },
+          "fetched_at": "2026-06-01T12:00:00Z",
+          "filed_at": "2026-12-15T14:52:06Z",
+          "raw_path": "Robin Example/Records/fakeprov-east/Invoice/inv-e3.json",
+          "filed_by": "medrec 0.12.0"
+        }
+      ]
+    },
+    {
+      "id": "r_xoheji3q4qq6r2cpfud7",
+      "kind": "payment",
+      "key": "payment|id|https://east.example.test/fhir|fakeprov|east|pay-e1|2026-01-01",
+      "date": "2026-01-01",
+      "display": "Sample Clinic East",
+      "status": "active",
+      "fields": {
+        "when": "2026-01-01",
+        "amount": {
+          "amount": "99.0",
+          "currency": "USD"
+        },
+        "provider": "Sample Clinic East",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "identifier": "urn:example:payment|0000041"
+      },
+      "provenance": [
+        {
+          "source": {
+            "kind": "fhir",
+            "cli": "fakeprov",
+            "cli_version": "0.0.1",
+            "organization_id": "east",
+            "fhir_base": "https://east.example.test/fhir"
+          },
+          "method": "fhir-api",
+          "source_resource": {
+            "type": "PaymentReconciliation",
+            "id": "pay-e1",
+            "version_id": "1",
+            "last_updated": "2026-06-01T11:00:00Z"
+          },
+          "fetched_at": "2026-06-01T12:00:00Z",
+          "filed_at": "2026-12-15T14:52:06Z",
+          "raw_path": "Robin Example/Records/fakeprov-east/PaymentReconciliation/pay-e1.json",
+          "filed_by": "medrec 0.12.0"
+        }
+      ]
+    }
+  ],
+  "studies": [],
+  "imports": [
+    {
+      "id": "i_mclfxg7qhki2752ve5jh",
+      "source_dir": "Robin Example/Records/fakeprov-east",
+      "stream_sha256": "8be01ac101d77e8531fe17bacc7681f1aa72ad1b175862143843d6ed441c448b",
+      "stream_bytes": 3971,
+      "cli": "fakeprov",
+      "cli_version": "0.0.1",
+      "organization": "east",
+      "patient_id": "pat-0001",
+      "pulled_at": "2026-06-01T12:00:00Z",
+      "from_files": false,
+      "imported_at": "2026-12-15T14:52:06Z",
+      "counts": {
+        "Invoice": 3,
+        "Patient": 1,
+        "PaymentReconciliation": 1
+      },
+      "records_added": 4,
+      "records_updated": 0,
+      "records_unchanged": 0,
+      "records_older": 0,
+      "records_not_served": 0,
+      "resources_written": 5,
+      "resources_unchanged": 0,
+      "documents_added": 0
+    }
+  ]
+}

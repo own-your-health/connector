@@ -1,0 +1,216 @@
+{
+  "schema": "medrec-marks/v1",
+  "person": "p_fdgu5vjvdovg2esjyezp",
+  "payments": [],
+  "plans": [
+    {
+      "id": "o_2tlwnz6toft6an73jgh5",
+      "document": "d_jvthxbyi4hyip7zdc26r",
+      "amount": {
+        "amount": "20.00",
+        "currency": "USD"
+      },
+      "payments": 60,
+      "first": "2026-10-15",
+      "last": "2031-09-15",
+      "last_derived": true,
+      "card_last4": "0000",
+      "agreement": "d_utgts6naf53hxeh6rqjd",
+      "at": "2026-12-15T14:52:10Z"
+    },
+    {
+      "id": "o_joeponlphhz5kmgshg3k",
+      "document": "d_ztme5j7fgg5hnfkewquq",
+      "amount": {
+        "amount": "30.00",
+        "currency": "USD"
+      },
+      "payments": 3,
+      "first": "2026-08-15",
+      "last": "2026-10-15",
+      "last_derived": true,
+      "card_last4": "0000",
+      "at": "2026-12-15T14:52:11Z",
+      "checked": [
+        "2026-09-15"
+      ]
+    },
+    {
+      "id": "o_w4oamlpzzqtsqcngyay5",
+      "document": "d_ygnypf7x54tt2dcthhco",
+      "amount": {
+        "amount": "25.00",
+        "currency": "USD"
+      },
+      "last_amount": "15.00",
+      "payments": 2,
+      "first": "2026-06-15",
+      "last": "2026-07-15",
+      "last_derived": true,
+      "card_last4": "0000",
+      "at": "2026-12-15T14:52:11Z"
+    },
+    {
+      "id": "o_2krqqu2xfzfqppccrtbp",
+      "document": "d_msg7zxmqwatzlzwuiztj",
+      "also": [
+        "d_epf4v7ejwjfzir6pvf4e"
+      ],
+      "amount": {
+        "amount": "25.00",
+        "currency": "USD"
+      },
+      "payments": 3,
+      "first": "2026-09-01",
+      "last": "2026-11-01",
+      "card_last4": "0000",
+      "at": "2026-12-15T14:52:11Z",
+      "checked": [
+        "2026-11-01"
+      ]
+    },
+    {
+      "id": "o_4bkp7gperw3yi3hrsceb",
+      "document": "d_xxdcltydj6bfobdp7t3q",
+      "amount": {
+        "amount": "20.00",
+        "currency": "USD"
+      },
+      "payments": 3,
+      "first": "2026-10-01",
+      "last": "2026-12-01",
+      "last_derived": true,
+      "at": "2026-12-15T14:52:12Z"
+    },
+    {
+      "id": "o_wmpkbkkxvswkhlcqo2a5",
+      "document": "r_f5wsogoutjpywp5673uf",
+      "amount": {
+        "amount": "15.00",
+        "currency": "USD"
+      },
+      "payments": 3,
+      "first": "2026-11-20",
+      "last": "2027-01-20",
+      "last_derived": true,
+      "card_last4": "0000",
+      "at": "2026-12-15T14:52:12Z"
+    }
+  ],
+  "private": [
+    {
+      "id": "o_5o3jjiafypnj5e7lupz7",
+      "item": "d_xxdcltydj6bfobdp7t3q",
+      "private": true,
+      "at": "2026-12-15T14:52:13Z"
+    }
+  ],
+  "cards": [
+    {
+      "transaction": "t_plan_05",
+      "merchant": "Sample Eye Room",
+      "date": "2026-06-15",
+      "amount": {
+        "amount": "25.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_06",
+      "merchant": "Sample Eye Room",
+      "date": "2026-07-15",
+      "amount": {
+        "amount": "15.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_03",
+      "merchant": "Sample Imaging Center",
+      "date": "2026-08-15",
+      "amount": {
+        "amount": "30.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_07",
+      "merchant": "Example Dental Studio",
+      "date": "2026-09-01",
+      "amount": {
+        "amount": "25.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_09",
+      "merchant": "Example Quiet Clinic",
+      "date": "2026-10-01",
+      "amount": {
+        "amount": "20.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_08",
+      "merchant": "Example Dental Studio",
+      "date": "2026-10-02",
+      "amount": {
+        "amount": "25.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000",
+      "pending": true
+    },
+    {
+      "transaction": "t_plan_04",
+      "merchant": "Sample Imaging Center",
+      "date": "2026-10-14",
+      "amount": {
+        "amount": "30.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_01",
+      "merchant": "Example Harbor Hospital",
+      "date": "2026-10-15",
+      "amount": {
+        "amount": "20.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_02",
+      "merchant": "Example Harbor Hospital",
+      "date": "2026-11-16",
+      "amount": {
+        "amount": "20.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    },
+    {
+      "transaction": "t_plan_10",
+      "merchant": "Sample Clinic East",
+      "date": "2026-11-20",
+      "amount": {
+        "amount": "15.00",
+        "currency": "USD"
+      },
+      "card_last4": "0000"
+    }
+  ],
+  "cards_read": {
+    "at": "2026-12-15T14:52:13Z",
+    "from": "2026-05-01",
+    "to": "2026-12-15"
+  }
+}
