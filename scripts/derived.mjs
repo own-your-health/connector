@@ -13,7 +13,8 @@
 // tests/fixtures/papers/index.json as `medrec reindex` writes it, with each
 // paper's fields: medrec reads them from its text.json. medrec runs from a
 // throwaway profile in a scratch home, so nothing of this machine's medrec is
-// read or changed.
+// read or changed, and its keychain is medrec's stand-in, never the real
+// Keychain (scripts/medrec-bin.mjs: a debug build of medrec on PATH).
 //
 //   node scripts/derived.mjs
 
@@ -22,6 +23,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { keepCdsi } from './cdsi.mjs';
+import { debugMedrec, standIn } from './medrec-bin.mjs';
 import { labelsFolder } from './labels-folder.mjs';
 import { OWN, TABLED, ownFolder } from './own-folder.mjs';
 import { synth } from './synth.mjs';
@@ -30,14 +32,15 @@ const ROOT = join(import.meta.dirname, '..');
 const VIEWS = ['events.json', 'bills.json', 'private.json', 'providers.json', 'standing.json', 'medicines.json', 'changes.json'];
 const OPTIONAL = new Set(['providers.json']);
 
+const MEDREC = debugMedrec();
 const scratch = mkdtempSync(join(tmpdir(), 'derived-'));
 try {
   /** A medrec on a machine of its own, with a profile `t`. */
   const machine = (name) => {
     const home = join(scratch, name);
     mkdirSync(home);
-    const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_CACHE_HOME: join(home, '.cache') };
-    const run = (...args) => execFileSync('medrec', args, { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+    const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: join(home, '.config'), XDG_CACHE_HOME: join(home, '.cache'), ...standIn(home) };
+    const run = (...args) => execFileSync(MEDREC, args, { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
     run('profiles', 'add', 't', '--json');
     return run;
   };

@@ -8,11 +8,15 @@
 // test/golden/medrec.json, a call a line. test/golden.test.ts then holds this
 // connector's answers to the same calls equal to medrec's.
 //
-//   node scripts/golden.mjs        (needs `medrec` on PATH)
+//   node scripts/golden.mjs        (needs a debug build of medrec on PATH:
+//                                   `cargo build` in medrec's checkout, then
+//                                   PATH=<checkout>/target/debug:$PATH)
 //
-// medrec runs in a scratch HOME with its own config and a keychain service
-// that holds nothing, over copies of the folders: it never sees a real
-// profile, folder or credential. The folders in TABLED have a HOME of their
+// medrec runs in a scratch HOME with its own config, over copies of the
+// folders: it never sees a real profile, folder or credential. Its keychain is
+// medrec's test stand-in (MEDREC_TEST_KEYCHAIN_LOG), which holds no key and
+// never reaches the real Keychain. medrec reads that variable in a debug build
+// only, so a medrec that is not one is refused before it runs. The folders in TABLED have a HOME of their
 // own, which keeps the invented vaccine schedule of medrec's tests
 // (scripts/cdsi.mjs).
 
@@ -25,11 +29,14 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { parseExact } from '../src/records/numbers.ts';
 import { keepCdsi } from './cdsi.mjs';
+import { debugMedrec, standIn } from './medrec-bin.mjs';
 import { labelsFolder } from './labels-folder.mjs';
 import { OWN, TABLED, ownFolder } from './own-folder.mjs';
 import { synth } from './synth.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+const MEDREC = debugMedrec();
 const scratch = mkdtempSync(join(tmpdir(), 'oyh-golden-'));
 /** A machine's environment, its HOME under the scratch directory. */
 const machine = (home) => ({
@@ -39,6 +46,7 @@ const machine = (home) => ({
   XDG_CACHE_HOME: join(home, 'cache'),
   XDG_DATA_HOME: join(home, 'data'),
   MEDREC_KEYCHAIN_SERVICE: 'own-your-health-connector-golden-none',
+  ...standIn(home),
   NO_COLOR: '1',
   TZ: 'UTC',
 });
@@ -46,7 +54,7 @@ const plain = machine(scratch);
 const tabled = machine(join(scratch, 'tabled'));
 mkdirSync(tabled.HOME);
 const envOf = (name) => (TABLED.includes(name) ? tabled : plain);
-const run = (env, ...args) => execFileSync('medrec', args, { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const run = (env, ...args) => execFileSync(MEDREC, args, { env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 const medrec = (...args) => run(plain, ...args);
 keepCdsi((...args) => run(tabled, ...args), join(scratch, 'cdsi.zip'));
 
@@ -84,7 +92,7 @@ const today = new Date().toISOString().slice(0, 10);
 
 /** One `medrec mcp` per folder and viewer (`--viewer`), spoken to over stdio, one request at a time. */
 function server(profile, viewer) {
-  const child = spawn('medrec', ['--profile', profile, 'mcp', ...(viewer === undefined ? [] : ['--viewer', viewer])], { env: envOf(profile), stdio: ['pipe', 'pipe', 'inherit'] });
+  const child = spawn(MEDREC, ['--profile', profile, 'mcp', ...(viewer === undefined ? [] : ['--viewer', viewer])], { env: envOf(profile), stdio: ['pipe', 'pipe', 'inherit'] });
   const lines = createInterface({ input: child.stdout });
   const waiting = [];
   // Numbers as medrec prints them: JSON.parse would write its 4.0 as 4.
@@ -136,6 +144,11 @@ for (const s of Object.values(servers)) s.child.stdin.end();
 const out = join(ROOT, 'test/golden/medrec.json');
 /** A list with each of its items on a line. */
 const lines = (list) => `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]`;
+// medrec answers as of the day it runs (UTC): a run that crossed midnight has two.
+if (new Date().toISOString().slice(0, 10) !== today) {
+  rmSync(scratch, { recursive: true, force: true });
+  throw new Error(`the run began on ${today} and ended on another day (UTC), so its answers name two days: run it again.`);
+}
 const head = {
   about: 'What `medrec mcp` answered, written by scripts/golden.mjs. Every record in these folders is invented.',
   medrec_version: version,

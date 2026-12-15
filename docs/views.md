@@ -129,7 +129,7 @@ private by `private.json` `cards` and `unjudged_cards`; from 0.9.21, `viewers` i
 `views.json` (Who sees everything, below); from 0.9.23, `wearable` records in
 `index.json`, which a reader that falls back to it leaves out of every answer
 but their own (`wearables.json`, below). medrec 0.9.12 added none, and named
-0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15; 0.9.22 added none, and named 0.9.21. This connector follows 0.9.23's contract (`MEDREC_CONTRACT` in `src/version.ts`,
+0.9.11; 0.9.16 and 0.9.17 added none, and named 0.9.15; 0.9.22 added none, and named 0.9.21; 0.10.0 to 0.11.1 added none, and named 0.9.23. This connector follows 0.11.1's contract (`MEDREC_CONTRACT` in `src/version.ts`,
 which `GET /version` gives). Of views that name a later one, or a value it
 cannot parse, it reads nothing, not even a small person's own files, and every
 tool says the connector needs updating. This version's `npm run views` writes
