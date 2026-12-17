@@ -6,7 +6,7 @@
   "license": "AGPL-3.0-only",
   "description": "A read-only MCP connector over a medrec records folder in Google Drive, as a Cloudflare Worker in your own account",
   "engines": {
-    "node": ">=22.18.0"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
@@ -34,11 +34,11 @@
     "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "vitest": "5.1.1",
-    "wrangler": "4.166.0"
+    "wrangler": "4.173.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "workerd@1.20261119.1": true,
+    "workerd@1.20261208.1": true,
     "fsevents": false
   }
 }
