@@ -445,7 +445,7 @@ At the limits:
 ## Set it up
 
 You need: a Cloudflare account, a GitHub account, the Google Cloud project
-your medrec signs in with, and Node 22.18 or newer.
+your medrec signs in with, and Node 22.19 or newer.
 
 ### 1. Cloudflare
 
